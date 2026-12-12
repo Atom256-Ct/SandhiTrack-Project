@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Practitioner sign in · SandhiTrack</title><meta name="theme-color" content="#f7f5ee"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="/app.webmanifest"><link rel="apple-touch-icon" href="/touch-icon.png"><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/styles.css"><script defer src="/signin.js"></script><script defer src="/install.js"></script></head>
+<body class="signin-page">
+<header class="masthead"><div class="mast-inner"><div class="brand"><img src="/mark.svg" width="36" height="36" alt=""><strong>SandhiTrack</strong></div><span class="edition">Practitioner edition</span></div></header>
+<main class="signin-main">
+<div class="signin-form-page"><section class="signin-card" aria-labelledby="authTitle">
+<h1 id="authTitle">Practitioner sign in</h1><p id="authIntro">Open your case notes and follow-up visits.</p>
+<div class="auth-modes" role="group" aria-label="Account access"><button type="button" id="loginMode" aria-pressed="true">Sign in</button><button type="button" id="registerMode" aria-pressed="false">Create an account</button></div>
+<form id="authForm">
+<label id="nameLabel" hidden>Display name<input name="name" maxlength="48" autocomplete="name"></label>
+<label>Username<input name="username" required maxlength="24" autocapitalize="none" spellcheck="false" autocomplete="username"></label>
+<label for="authPassword">Password</label><div class="password-field">
+<input id="authPassword" name="password" type="password" required maxlength="256" autocomplete="current-password" aria-describedby="passwordHint">
+<button type="button" id="showPassword" aria-controls="authPassword" aria-label="Show password">Show</button></div>
+<p id="passwordHint" class="helper" hidden>Use at least 10 characters.</p>
+<p class="error" id="authError" role="alert"></p>
+<button class="primary auth-submit" id="authSubmit">Sign in</button></form>
+</section><p class="signin-foot">Demo workspace · Fictional cases only</p></div>
+<section class="book-cover" aria-label="The Ayurveda casebook">
+<div class="cover-title"><p class="book-title">The Ayurveda<br>casebook</p><p class="book-edition">Knee osteoarthritis</p></div>
+<div class="book-plate"><img class="herbarium" src="/botanical.webp" width="720" height="480" alt=""></div>
+</section></main>
+<noscript>Enable JavaScript to sign in.</noscript></body></html>

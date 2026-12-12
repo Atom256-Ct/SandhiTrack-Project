@@ -1,0 +1,42 @@
+[
+  {
+    "id": "CS-CI-28-37",
+    "title": "Charaka Samhita",
+    "locator": "Chikitsa Sthana 28.37, second half",
+    "span": "प्रसारणाकुञ्चनयोः प्रवृत्तिश्च सवेदना",
+    "edition": "Maharishi University of Management, Vedic Literature Collection, Charaka 94",
+    "url": "https://vedicreserve.miu.edu/charaka/charaka_chikitsa_16_to_30.pdf#page=187",
+    "terms": ["flexion", "extension", "bending", "straightening", "movement pain", "prasaarana", "akunchana", "मोड़ने", "सीधा", "फैलाने", "प्रसारण", "आकुञ्चन"],
+    "concept": "The verse describes pain during extension and flexion."
+  },
+  {
+    "id": "SS-NI-1-JOINT",
+    "title": "Sushruta Samhita",
+    "locator": "Nidana Sthana 1, grouped verses 16–23, vol. II, p. 5",
+    "span": "a painful inflammatory swelling",
+    "edition": "Kaviraj Kunja Lal Bhishagratna, Calcutta, 1911",
+    "url": "https://lakshminarayanlenasia.com/articles/Bhishagratna-K-K-L-Susruta-Samhita-English-Translation-2.pdf#page=61",
+    "terms": ["joint swelling", "inflamed joint", "inflammatory", "inflammation", "long joint", "sandhigata", "जोड़", "सूजन", "शोथ", "सन्धि"],
+    "concept": "The long-joint passage describes painful swelling."
+  },
+  {
+    "id": "SS-NI-1-61",
+    "title": "Sushruta Samhita",
+    "locator": "Nidana Sthana 1.61, vol. II, pp. 14–15",
+    "span": "painful swelling in the knee-joints",
+    "edition": "Kaviraj Kunja Lal Bhishagratna, Calcutta, 1911",
+    "url": "https://lakshminarayanlenasia.com/articles/Bhishagratna-K-K-L-Susruta-Samhita-English-Translation-2.pdf#page=70",
+    "terms": ["knee", "swollen knee", "knee swelling", "synovitis", "kroshtukashirsha", "घुटना", "घुटने", "जानु", "क्रोष्टुकशीर्ष"],
+    "concept": "The Kroshtukashirsha passage describes a painful swelling at the knee."
+  },
+  {
+    "id": "SS-NI-1-62-63",
+    "title": "Sushruta Samhita",
+    "locator": "Nidana Sthana 1.62–63, vol. II, p. 15",
+    "span": "legs tremble before starting for a walk",
+    "edition": "Kaviraj Kunja Lal Bhishagratna, Calcutta, 1911",
+    "url": "https://lakshminarayanlenasia.com/articles/Bhishagratna-K-K-L-Susruta-Samhita-English-Translation-2.pdf#page=71",
+    "terms": ["tremble", "trembling", "walk", "walking", "limp", "limping", "gait", "khanja", "चलना", "चलने", "लंगड़ाना", "कांपना", "काँपना", "खञ्ज"],
+    "concept": "The Khanja passage describes trembling legs when starting to walk."
+  }
+]

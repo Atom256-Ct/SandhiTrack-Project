@@ -1,0 +1,241 @@
+"""Loopback-only HTTP application for the synthetic SandhiTrack demonstration."""
+import argparse
+import json
+import mimetypes
+import os
+import re
+import sqlite3
+import ssl
+import subprocess
+import threading
+import urllib.error
+import urllib.request
+from contextlib import closing
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+import ledger
+import accounts
+from grounding import corpus, lookup, retrieve
+from worker import MODEL_ID, spans
+
+ROOT = Path(__file__).resolve().parent
+WORKER = "http://127.0.0.1:8742"
+worker_lock = threading.Lock()
+started_worker = None
+
+
+def drafting_status(start=False):
+    global started_worker
+    try:
+        return local_worker("/health")
+    except RuntimeError:
+        pass
+    with worker_lock:
+        if started_worker is not None and started_worker.poll() is None:
+            return {"ready":False, "starting":True}
+        if start:
+            configured = os.environ.get("SANDHITRACK_MODEL_DIR")
+            choices = [Path(configured)] if configured else [ROOT/"local/AyurParam", Path("D:/Ayurparam")]
+            folder = next((p for p in choices if (p/"config.json").is_file()),None)
+            runtime = ROOT/".venv-gpu"/("Scripts/python.exe" if os.name=="nt" else "bin/python")
+            if folder and runtime.is_file():
+                try:
+                    started_worker = subprocess.Popen(
+                        [str(runtime),str(ROOT/"worker.py"),"--model-dir",str(folder.resolve()),"--device","cuda4"],
+                        cwd=ROOT, creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+                    return {"ready":False,"starting":True}
+                except OSError:
+                    pass
+    return {"ready":False,"starting":False}
+
+
+def local_worker(path, note=None):
+    req = urllib.request.Request(WORKER + path, data=None if note is None else json.dumps({"note":note}).encode(),
+                                 headers={"Content-Type":"application/json"})
+    # Never route local notes through a configured HTTP proxy.
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        with opener.open(req, timeout=1 if note is None else 180) as response:
+            data = json.load(response)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 422:
+            raise ValueError("We couldn’t prepare a draft from this note. Try up to nine short sentences or enter the fields yourself.") from exc
+        raise RuntimeError("The draft could not be prepared. You can still enter the fields yourself.") from exc
+    except (OSError, ValueError) as exc:
+        raise RuntimeError("Drafting is temporarily unavailable. You can still enter the fields yourself.") from exc
+    if not isinstance(data, dict) or data.get("model") != MODEL_ID:
+        raise RuntimeError("Drafting is unavailable. You can still enter the fields yourself.")
+    return data
+
+
+def checked_draft(note, raw):
+    allowed = spans(note)
+    fields = raw.get("fields")
+    if not isinstance(fields, dict) or set(fields) != set(ledger.FIELDS):
+        raise ValueError("Draft failed the field check. Use manual entry.")
+    if all(value is None for value in fields.values()):
+        raise ValueError("No source-backed fields were extracted. Use manual entry.")
+    for value in fields.values():
+        if value is not None and value not in allowed:
+            raise ValueError("Draft failed the source-span check. Use manual entry.")
+    return fields
+
+
+class Handler(BaseHTTPRequestHandler):
+    def respond(self, status, data, mime="application/json; charset=utf-8", headers=()):
+        body = data if isinstance(data, bytes) else json.dumps(data, ensure_ascii=False).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control","no-store")
+        for key,value in headers:
+            self.send_header(key,value)
+        self.send_header("X-Content-Type-Options","nosniff")
+        self.send_header("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def dispatch(self, method):
+        bound_host = self.server.server_address[0]
+        hosts = ("127.0.0.1","localhost") if bound_host=="127.0.0.1" else (bound_host,)
+        if self.headers.get("Host","").split(":")[0] not in hosts:
+            return self.respond(403, {"error":"Local requests only."})
+        p = urlsplit(self.path).path
+        token = accounts.cookie_token(self.headers.get("Cookie"))
+        with closing(ledger.connection()) as auth_db:
+            user = accounts.practitioner(auth_db,token) if token else None
+        if method == "GET" and ((p=="/" and not user) or (p=="/signin" and user)):
+            return self.respond(303,b"","text/plain",headers=[("Location","/" if user else "/signin")])
+        if method == "GET" and p in ("/","/signin","/signin.js","/app.js","/styles.css","/mark.svg","/report","/report.css","/sources",
+                                     "/app.webmanifest","/app-192.png","/app-512.png","/touch-icon.png","/botanical.webp","/sw.js","/install.js"):
+            file = {"/": ROOT/"web/index.html", "/report": ROOT/"docs/technical-clinical-report.html",
+                    "/signin": ROOT/"web/signin.html",
+                    "/report.css": ROOT/"docs/report.css",
+                    "/sources": ROOT/"data/SOURCES.md"}.get(p, ROOT/"web"/p[1:])
+            mime = {".md":"text/plain",".js":"text/javascript",".webmanifest":"application/manifest+json",
+                    ".webp":"image/webp"}.get(file.suffix, mimetypes.guess_type(file)[0]) or "application/octet-stream"
+            return self.respond(200, file.read_bytes(), mime+("; charset=utf-8" if mime.startswith("text/") else ""))
+        obj = {}
+        if method == "POST":
+            origin = self.headers.get("Origin")
+            https = isinstance(self.connection,ssl.SSLSocket)
+            if origin and origin != ("https://" if https else "http://") + self.headers.get("Host",""):
+                return self.respond(403, {"error":"Local form requests only."})
+            if self.headers.get_content_type() != "application/json":
+                return self.respond(415, {"error":"JSON body required."})
+            length = int(self.headers.get("Content-Length",0))
+            if not 0 < length <= 32000:
+                return self.respond(413, {"error":"Invalid request size."})
+            obj = json.loads(self.rfile.read(length))
+            if not isinstance(obj,dict):
+                raise ValueError("Expected a form object.")
+        if method=="POST" and p in ("/api/register","/api/signin","/api/signout"):
+            with closing(ledger.connection()) as db, db:
+                if p=="/api/signout":
+                    fresh, age = "", 0
+                else:
+                    fresh = accounts.authenticate(db,obj,p=="/api/register")
+                    if not fresh:
+                        return self.respond(401,{"error":"Check your username and password."})
+                    age = accounts.TTL
+                db.execute("DELETE FROM sessions WHERE digest=?", (accounts.fingerprint(token),))
+                db.commit()
+                cookie = f"{accounts.COOKIE}={fresh}; Path=/; HttpOnly; SameSite=Strict; Max-Age={age}"
+                if https:
+                    cookie += "; Secure"
+                return self.respond(200,{"ok":True},headers=[("Set-Cookie",cookie)])
+        if not user:
+            return self.respond(401,{"error":"Sign in to open the practitioner workspace."})
+        if method=="GET" and p=="/api/session":
+            return self.respond(200,user)
+        if method=="POST" and p=="/api/profile":
+            name = ledger.required(obj,"name",48)
+            with closing(ledger.connection()) as db, db:
+                db.execute("UPDATE accounts SET name=? WHERE username=?", (name,user["username"]))
+            return self.respond(200,dict(user,name=name))
+        if (method,p) in (("GET","/api/model"),("POST","/api/drafting/start")):
+            return self.respond(200,drafting_status(method=="POST"))
+        if method == "GET" and p == "/api/sources":
+            return self.respond(200, corpus())
+        if method == "POST" and p == "/api/lookup":
+            return self.respond(200, lookup(ledger.required(obj,"query",500)))
+        if method == "POST" and p == "/api/candidates":
+            return self.respond(200, retrieve(ledger.required(obj,"finding")))
+        with closing(ledger.connection()) as db, db:
+            if p == "/api/cases" and method == "GET":
+                return self.respond(200, [dict(r) for r in db.execute("SELECT * FROM cases ORDER BY id")])
+            if method == "POST" and p == "/api/cases":
+                if obj.get("synthetic") is not True:
+                    raise ValueError("Confirm that this is a fictional case.")
+                name = ledger.required(obj,"name",60)
+                joint = ledger.required(obj,"joint",30)
+                if joint not in ("Right knee","Left knee","Both knees"):
+                    raise ValueError("Select the affected knee.")
+                db.execute("BEGIN IMMEDIATE")
+                n = db.execute("SELECT count(*)+1 FROM cases").fetchone()[0]
+                case = f"ST-{n:03d}"
+                db.execute("INSERT INTO cases VALUES(?,?,?,?,?,?)",(case,name,"".join(w[0] for w in name.split()[:2]).upper(),
+                           joint,ledger.required(obj,"age",20),"Synthetic demonstration"))
+                db.commit()
+                return self.respond(201,{"id":case})
+            m = re.fullmatch(r"/api/cases/(ST-\d+)/(timeline|decisions|followup|extract|reject)", p)
+            if not m:
+                return self.respond(404, {"error":"Unknown route."})
+            case, action = m.groups()
+            if action in ("decisions","followup"):
+                obj["reviewer"] = f"{user['name']} (@{user['username']})"
+            ledger.case_exists(db,case)
+            if method == "GET" and action == "timeline":
+                return self.respond(200,ledger.timeline(db,case))
+            if method != "POST":
+                return self.respond(405, {"error":"Method unavailable."})
+            if action == "extract":
+                note = ledger.required(obj,"note",3000)
+                fields = checked_draft(note,local_worker("/extract",note))
+                payload = {"model":MODEL_ID, "fields":fields}
+                id_ = db.execute("INSERT INTO proposals(case_id,note,payload,state,created) VALUES(?,?,?,'draft',?)",
+                                 (case,note,json.dumps(payload,ensure_ascii=False),ledger.stamp())).lastrowid
+                result = {"id":id_, **payload}
+            else:
+                db.execute("BEGIN IMMEDIATE")
+                if action == "decisions":
+                    result = {"id":ledger.save_decision(db,case,obj)}
+                elif action == "followup":
+                    result = {"ids":ledger.save_followup(db,case,obj)}
+                elif action == "reject":
+                    changed = db.execute("UPDATE proposals SET state='rejected' WHERE id=? AND case_id=? AND state='draft'",
+                                         (obj.get("proposal_id"),case)).rowcount
+                    if not changed:
+                        raise ValueError("No pending proposal.")
+                    result = {"rejected":True}
+                else:
+                    return self.respond(405, {"error":"Method unavailable."})
+            db.commit()
+            return self.respond(201,result)
+
+    def handle_method(self, method):
+        try:
+            self.dispatch(method)
+        except (ValueError, TypeError, KeyError) as exc:
+            self.respond(400, {"error":str(exc)})
+        except RuntimeError as exc:
+            self.respond(503, {"error":str(exc)})
+        except (OSError, sqlite3.Error):
+            self.respond(500, {"error":"Local storage unavailable. Check the server console and disk space."})
+
+    def do_GET(self):
+        self.handle_method("GET")
+
+    def do_POST(self):
+        self.handle_method("POST")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port",type=int,default=8741)
+    args = parser.parse_args()
+    ledger.initialize()
+    server = ThreadingHTTPServer(("127.0.0.1",args.port),Handler)
+    print(f"SandhiTrack at http://127.0.0.1:{server.server_port}",flush=True)
+    server.serve_forever()

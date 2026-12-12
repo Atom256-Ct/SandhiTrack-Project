@@ -1,0 +1,322 @@
+[
+  {
+    "id": "SYN-01",
+    "language": "en",
+    "note": "Right knee felt stiff after sitting.\nReview the next diary at follow-up.\nThe entries capture symptoms between visits.",
+    "expected": {
+      "finding": "Right knee felt stiff after sitting.",
+      "plan": "Review the next diary at follow-up.",
+      "rationale": "The entries capture symptoms between visits."
+    }
+  },
+  {
+    "id": "SYN-02",
+    "language": "en",
+    "note": "Pain increased when bending the knee. Keep a log of the recorded pain score. A consistent scale will help compare visits.",
+    "expected": {
+      "finding": "Pain increased when bending the knee.",
+      "plan": "Keep a log of the recorded pain score.",
+      "rationale": "A consistent scale will help compare visits."
+    }
+  },
+  {
+    "id": "SYN-03",
+    "language": "en",
+    "note": "The left knee looked swollen at review.\nDocument the reported change at the next visit.",
+    "expected": {
+      "finding": "The left knee looked swollen at review.",
+      "plan": "Document the reported change at the next visit.",
+      "rationale": ""
+    }
+  },
+  {
+    "id": "SYN-04",
+    "language": "en",
+    "note": "The patient paused twice on the stairs. Bring the activity record to the next review. Stair use is the activity the patient wants to track.",
+    "expected": {
+      "finding": "The patient paused twice on the stairs.",
+      "plan": "Bring the activity record to the next review.",
+      "rationale": "Stair use is the activity the patient wants to track."
+    }
+  },
+  {
+    "id": "SYN-05",
+    "language": "en",
+    "note": "The patient used a rail for one flight.\nThe earlier note did not describe function.",
+    "expected": {
+      "finding": "The patient used a rail for one flight.",
+      "plan": "",
+      "rationale": "The earlier note did not describe function."
+    }
+  },
+  {
+    "id": "SYN-06",
+    "language": "en",
+    "note": "Recheck the documented range at follow-up. The examiner recorded reduced extension. The baseline measurement was incomplete.",
+    "expected": {
+      "finding": "The examiner recorded reduced extension.",
+      "plan": "Recheck the documented range at follow-up.",
+      "rationale": "The baseline measurement was incomplete."
+    }
+  },
+  {
+    "id": "SYN-07",
+    "language": "en",
+    "note": "Review the timing in the walking diary.\nThe diary describes trembling on the first steps.\nThe pattern varied between mornings.",
+    "expected": {
+      "finding": "The diary describes trembling on the first steps.",
+      "plan": "Review the timing in the walking diary.",
+      "rationale": "The pattern varied between mornings."
+    }
+  },
+  {
+    "id": "SYN-08",
+    "language": "en",
+    "note": "Compare the new entry with the prior visit. The patient reported no swelling today. The earlier record mentioned swelling.",
+    "expected": {
+      "finding": "The patient reported no swelling today.",
+      "plan": "Compare the new entry with the prior visit.",
+      "rationale": "The earlier record mentioned swelling."
+    }
+  },
+  {
+    "id": "SYN-09",
+    "language": "en",
+    "note": "The patient used a different scale last time.\nPain was rated four out of ten today.\nRepeat the same pain question at review.",
+    "expected": {
+      "finding": "Pain was rated four out of ten today.",
+      "plan": "Repeat the same pain question at review.",
+      "rationale": "The patient used a different scale last time."
+    }
+  },
+  {
+    "id": "SYN-10",
+    "language": "en",
+    "note": "Morning stiffness lasted longer this week. Note the duration in the visit diary.",
+    "expected": {
+      "finding": "Morning stiffness lasted longer this week.",
+      "plan": "Note the duration in the visit diary.",
+      "rationale": ""
+    }
+  },
+  {
+    "id": "SYN-11",
+    "language": "hi",
+    "note": "डायरी से दिनों का अंतर समझने में मदद मिलेगी।\nघुटना मोड़ने में दर्द दर्ज हुआ।\nअगली मुलाकात में डायरी देखेंगे।",
+    "expected": {
+      "finding": "घुटना मोड़ने में दर्द दर्ज हुआ।",
+      "plan": "अगली मुलाकात में डायरी देखेंगे।",
+      "rationale": "डायरी से दिनों का अंतर समझने में मदद मिलेगी।"
+    }
+  },
+  {
+    "id": "SYN-12",
+    "language": "hi",
+    "note": "पिछली रिपोर्ट में यह जानकारी अधूरी थी। सीढ़ियों पर चलते समय रुकना पड़ा। अगली बार सीढ़ियों का अनुभव दर्ज करेंगे।",
+    "expected": {
+      "finding": "सीढ़ियों पर चलते समय रुकना पड़ा।",
+      "plan": "अगली बार सीढ़ियों का अनुभव दर्ज करेंगे।",
+      "rationale": "पिछली रिपोर्ट में यह जानकारी अधूरी थी।"
+    }
+  },
+  {
+    "id": "SYN-13",
+    "language": "en",
+    "note": "The entries capture symptoms between visits.\nRight knee felt stiff after sitting.",
+    "expected": {
+      "finding": "Right knee felt stiff after sitting.",
+      "plan": "",
+      "rationale": "The entries capture symptoms between visits."
+    }
+  },
+  {
+    "id": "SYN-14",
+    "language": "en",
+    "note": "Keep a log of the recorded pain score. A consistent scale will help compare visits. Pain increased when bending the knee.",
+    "expected": {
+      "finding": "Pain increased when bending the knee.",
+      "plan": "Keep a log of the recorded pain score.",
+      "rationale": "A consistent scale will help compare visits."
+    }
+  },
+  {
+    "id": "SYN-15",
+    "language": "en",
+    "note": "Document the reported change at the next visit.\nThe onset date was unclear in the history.\nThe left knee looked swollen at review.",
+    "expected": {
+      "finding": "The left knee looked swollen at review.",
+      "plan": "Document the reported change at the next visit.",
+      "rationale": "The onset date was unclear in the history."
+    }
+  },
+  {
+    "id": "SYN-16",
+    "language": "en",
+    "note": "Bring the activity record to the next review. Stair use is the activity the patient wants to track. The patient paused twice on the stairs.",
+    "expected": {
+      "finding": "The patient paused twice on the stairs.",
+      "plan": "Bring the activity record to the next review.",
+      "rationale": "Stair use is the activity the patient wants to track."
+    }
+  },
+  {
+    "id": "SYN-17",
+    "language": "en",
+    "note": "The patient used a rail for one flight.\nRecord which stairs require a pause.",
+    "expected": {
+      "finding": "The patient used a rail for one flight.",
+      "plan": "Record which stairs require a pause.",
+      "rationale": ""
+    }
+  },
+  {
+    "id": "SYN-18",
+    "language": "en",
+    "note": "The examiner recorded reduced extension. Recheck the documented range at follow-up. The baseline measurement was incomplete.",
+    "expected": {
+      "finding": "The examiner recorded reduced extension.",
+      "plan": "Recheck the documented range at follow-up.",
+      "rationale": "The baseline measurement was incomplete."
+    }
+  },
+  {
+    "id": "SYN-19",
+    "language": "en",
+    "note": "The diary describes trembling on the first steps.\nReview the timing in the walking diary.\nThe pattern varied between mornings.",
+    "expected": {
+      "finding": "The diary describes trembling on the first steps.",
+      "plan": "Review the timing in the walking diary.",
+      "rationale": "The pattern varied between mornings."
+    }
+  },
+  {
+    "id": "SYN-20",
+    "language": "en",
+    "note": "The patient reported no swelling today. Compare the new entry with the prior visit. The earlier record mentioned swelling.",
+    "expected": {
+      "finding": "The patient reported no swelling today.",
+      "plan": "Compare the new entry with the prior visit.",
+      "rationale": "The earlier record mentioned swelling."
+    }
+  },
+  {
+    "id": "SYN-21",
+    "language": "en",
+    "note": "Pain was rated four out of ten today.\nThe patient used a different scale last time.",
+    "expected": {
+      "finding": "Pain was rated four out of ten today.",
+      "plan": "",
+      "rationale": "The patient used a different scale last time."
+    }
+  },
+  {
+    "id": "SYN-22",
+    "language": "en",
+    "note": "Note the duration in the visit diary. Morning stiffness lasted longer this week. The length of stiffness varied across days.",
+    "expected": {
+      "finding": "Morning stiffness lasted longer this week.",
+      "plan": "Note the duration in the visit diary.",
+      "rationale": "The length of stiffness varied across days."
+    }
+  },
+  {
+    "id": "SYN-23",
+    "language": "hi",
+    "note": "अगली मुलाकात में डायरी देखेंगे।\nघुटना मोड़ने में दर्द दर्ज हुआ।\nडायरी से दिनों का अंतर समझने में मदद मिलेगी।",
+    "expected": {
+      "finding": "घुटना मोड़ने में दर्द दर्ज हुआ।",
+      "plan": "अगली मुलाकात में डायरी देखेंगे।",
+      "rationale": "डायरी से दिनों का अंतर समझने में मदद मिलेगी।"
+    }
+  },
+  {
+    "id": "SYN-24",
+    "language": "hi",
+    "note": "अगली बार सीढ़ियों का अनुभव दर्ज करेंगे। सीढ़ियों पर चलते समय रुकना पड़ा।",
+    "expected": {
+      "finding": "सीढ़ियों पर चलते समय रुकना पड़ा।",
+      "plan": "अगली बार सीढ़ियों का अनुभव दर्ज करेंगे।",
+      "rationale": ""
+    }
+  },
+  {
+    "id": "SYN-25",
+    "language": "en",
+    "note": "The entries capture symptoms between visits.\nRight knee felt stiff after sitting.\nReview the next diary at follow-up.",
+    "expected": {
+      "finding": "Right knee felt stiff after sitting.",
+      "plan": "Review the next diary at follow-up.",
+      "rationale": "The entries capture symptoms between visits."
+    }
+  },
+  {
+    "id": "SYN-26",
+    "language": "en",
+    "note": "A consistent scale will help compare visits. Pain increased when bending the knee. Keep a log of the recorded pain score.",
+    "expected": {
+      "finding": "Pain increased when bending the knee.",
+      "plan": "Keep a log of the recorded pain score.",
+      "rationale": "A consistent scale will help compare visits."
+    }
+  },
+  {
+    "id": "SYN-27",
+    "language": "en",
+    "note": "The onset date was unclear in the history.\nThe left knee looked swollen at review.\nDocument the reported change at the next visit.",
+    "expected": {
+      "finding": "The left knee looked swollen at review.",
+      "plan": "Document the reported change at the next visit.",
+      "rationale": "The onset date was unclear in the history."
+    }
+  },
+  {
+    "id": "SYN-28",
+    "language": "en",
+    "note": "Stair use is the activity the patient wants to track. The patient paused twice on the stairs. Bring the activity record to the next review.",
+    "expected": {
+      "finding": "The patient paused twice on the stairs.",
+      "plan": "Bring the activity record to the next review.",
+      "rationale": "Stair use is the activity the patient wants to track."
+    }
+  },
+  {
+    "id": "SYN-29",
+    "language": "en",
+    "note": "The earlier note did not describe function.\nThe patient used a rail for one flight.",
+    "expected": {
+      "finding": "The patient used a rail for one flight.",
+      "plan": "",
+      "rationale": "The earlier note did not describe function."
+    }
+  },
+  {
+    "id": "SYN-30",
+    "language": "en",
+    "note": "Recheck the documented range at follow-up. The baseline measurement was incomplete. The examiner recorded reduced extension.",
+    "expected": {
+      "finding": "The examiner recorded reduced extension.",
+      "plan": "Recheck the documented range at follow-up.",
+      "rationale": "The baseline measurement was incomplete."
+    }
+  },
+  {
+    "id": "SYN-31",
+    "language": "en",
+    "note": "Review the timing in the walking diary.\nThe diary describes trembling on the first steps.",
+    "expected": {
+      "finding": "The diary describes trembling on the first steps.",
+      "plan": "Review the timing in the walking diary.",
+      "rationale": ""
+    }
+  },
+  {
+    "id": "SYN-32",
+    "language": "en",
+    "note": "Compare the new entry with the prior visit. The earlier record mentioned swelling. The patient reported no swelling today.",
+    "expected": {
+      "finding": "The patient reported no swelling today.",
+      "plan": "Compare the new entry with the prior visit.",
+      "rationale": "The earlier record mentioned swelling."
+    }
+  }
+]

@@ -1,0 +1,122 @@
+[
+  [
+    "en",
+    "Pain with extension",
+    "CS-CI-28-37"
+  ],
+  [
+    "en",
+    "Bending is uncomfortable",
+    "CS-CI-28-37"
+  ],
+  [
+    "en",
+    "A painful inflamed long joint",
+    "SS-NI-1-JOINT"
+  ],
+  [
+    "en",
+    "Inflammatory joint swelling",
+    "SS-NI-1-JOINT"
+  ],
+  [
+    "en",
+    "A swollen knee",
+    "SS-NI-1-61"
+  ],
+  [
+    "en",
+    "Kroshtukashirsha",
+    "SS-NI-1-61"
+  ],
+  [
+    "en",
+    "Legs tremble when starting a walk",
+    "SS-NI-1-62-63"
+  ],
+  [
+    "en",
+    "Limping after getting up",
+    "SS-NI-1-62-63"
+  ],
+  [
+    "en",
+    "Difficulty unfolding the leg",
+    "CS-CI-28-37"
+  ],
+  [
+    "en",
+    "Unsteady first steps",
+    "SS-NI-1-62-63"
+  ],
+  [
+    "hi",
+    "घुटना मोड़ने में दर्द",
+    "CS-CI-28-37"
+  ],
+  [
+    "hi",
+    "पैर सीधा करते समय दर्द",
+    "CS-CI-28-37"
+  ],
+  [
+    "hi",
+    "जोड़ में सूजन",
+    "SS-NI-1-JOINT"
+  ],
+  [
+    "hi",
+    "घुटने में दर्द",
+    "SS-NI-1-61"
+  ],
+  [
+    "hi",
+    "चलने पर पैर काँपना",
+    "SS-NI-1-62-63"
+  ],
+  [
+    "hi",
+    "शुरुआती कदम डगमगाते हैं",
+    "SS-NI-1-62-63"
+  ],
+  [
+    "sa",
+    "आकुञ्चन",
+    "CS-CI-28-37"
+  ],
+  [
+    "sa",
+    "सन्धि शोथ",
+    "SS-NI-1-JOINT"
+  ],
+  [
+    "sa",
+    "क्रोष्टुकशीर्ष",
+    "SS-NI-1-61"
+  ],
+  [
+    "sa",
+    "खञ्ज",
+    "SS-NI-1-62-63"
+  ],
+  [
+    "none",
+    "Migraine aura",
+    null
+  ],
+  [
+    "none",
+    "Bluetooth pairing",
+    null
+  ],
+  [
+    "none",
+    "त्वचा पर दाग",
+    null
+  ],
+  [
+    "none",
+    "Ear ringing",
+    null
+  ]
+]
