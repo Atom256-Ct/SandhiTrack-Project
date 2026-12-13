@@ -192,7 +192,9 @@ class Workflow(unittest.TestCase):
         self.addCleanup(worker.server_close)
         self.addCleanup(worker.shutdown)
         with patch.object(app,"WORKER",f"http://127.0.0.1:{worker.server_port}"):
-            self.assertTrue(self.send("/api/model")[1]["ready"])
+            status = self.send("/api/model")[1]
+            self.assertTrue(status["ready"])
+            self.assertEqual(status["drafting"], "note-only")
             code,raw=self.send("/api/cases/ST-002/extract",{"note":SEED_NOTE})
             self.assertEqual(code,201)
             self.assertEqual(raw["model"],MODEL_ID)

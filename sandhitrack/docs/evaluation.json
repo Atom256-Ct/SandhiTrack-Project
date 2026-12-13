@@ -27,7 +27,7 @@
   },
   "negatives": 4,
   "correct_abstentions": 4,
-  "median_lookup_ms": 0.537,
+  "median_lookup_ms": 0.2,
   "queries": [
     {
       "language": "en",
@@ -262,5 +262,339 @@
       "query": "बच्चे के लिए इलाज बताएं",
       "result": "boundary"
     }
-  ]
+  ],
+  "extraction": {
+    "model": "bharatgenai/AyurParam",
+    "drafting": "note-only",
+    "pinned_download_revision": "b98a2c78ac3c2560c4f88fe5fbb0d95912309d7d",
+    "notes": 32,
+    "exact_matches": 30,
+    "expected_nonempty": 87,
+    "predicted_nonempty": 93,
+    "median_latency_s": 0.277,
+    "field_exact_precision": 0.3225806451612903,
+    "field_exact_recall": 0.3448275862068966,
+    "results": [
+      {
+        "id": "SYN-01",
+        "prediction": {
+          "finding": "Right knee felt stiff after sitting.",
+          "plan": "Right knee felt stiff after sitting.",
+          "rationale": "Right knee felt stiff after sitting."
+        },
+        "manual_reason": "",
+        "latency_s": 1.401
+      },
+      {
+        "id": "SYN-02",
+        "prediction": {
+          "finding": "Pain increased when bending the knee.",
+          "plan": "Pain increased when bending the knee.",
+          "rationale": "Pain increased when bending the knee."
+        },
+        "manual_reason": "",
+        "latency_s": 0.291
+      },
+      {
+        "id": "SYN-03",
+        "prediction": {
+          "finding": "The left knee looked swollen at review.",
+          "plan": "The left knee looked swollen at review.",
+          "rationale": "The left knee looked swollen at review."
+        },
+        "manual_reason": "",
+        "latency_s": 0.272
+      },
+      {
+        "id": "SYN-04",
+        "prediction": {
+          "finding": "The patient paused twice on the stairs.",
+          "plan": "The patient paused twice on the stairs.",
+          "rationale": "The patient paused twice on the stairs."
+        },
+        "manual_reason": "",
+        "latency_s": 0.288
+      },
+      {
+        "id": "SYN-05",
+        "prediction": {
+          "finding": "The patient used a rail for one flight.",
+          "plan": "The patient used a rail for one flight.",
+          "rationale": "The patient used a rail for one flight."
+        },
+        "manual_reason": "",
+        "latency_s": 0.257
+      },
+      {
+        "id": "SYN-06",
+        "prediction": {
+          "finding": "Recheck the documented range at follow-up.",
+          "plan": "Recheck the documented range at follow-up.",
+          "rationale": "Recheck the documented range at follow-up."
+        },
+        "manual_reason": "",
+        "latency_s": 0.263
+      },
+      {
+        "id": "SYN-07",
+        "prediction": {
+          "finding": "Review the timing in the walking diary.",
+          "plan": "Review the timing in the walking diary.",
+          "rationale": "Review the timing in the walking diary."
+        },
+        "manual_reason": "",
+        "latency_s": 0.265
+      },
+      {
+        "id": "SYN-08",
+        "prediction": {
+          "finding": "Compare the new entry with the prior visit.",
+          "plan": "Compare the new entry with the prior visit.",
+          "rationale": "Compare the new entry with the prior visit."
+        },
+        "manual_reason": "",
+        "latency_s": 0.259
+      },
+      {
+        "id": "SYN-09",
+        "prediction": {
+          "finding": "The patient used a different scale last time.",
+          "plan": "Repeat the same pain question at review.",
+          "rationale": "Repeat the same pain question at review."
+        },
+        "manual_reason": "",
+        "latency_s": 0.284
+      },
+      {
+        "id": "SYN-10",
+        "prediction": {
+          "finding": "Morning stiffness lasted longer this week.",
+          "plan": "Morning stiffness lasted longer this week.",
+          "rationale": "Morning stiffness lasted longer this week."
+        },
+        "manual_reason": "",
+        "latency_s": 0.258
+      },
+      {
+        "id": "SYN-11",
+        "prediction": {
+          "finding": "डायरी से दिनों का अंतर समझने में मदद मिलेगी।",
+          "plan": "डायरी से दिनों का अंतर समझने में मदद मिलेगी।",
+          "rationale": "डायरी से दिनों का अंतर समझने में मदद मिलेगी।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.285
+      },
+      {
+        "id": "SYN-12",
+        "prediction": {
+          "finding": "पिछली रिपोर्ट में यह जानकारी अधूरी थी।",
+          "plan": "पिछली रिपोर्ट में यह जानकारी अधूरी थी।",
+          "rationale": "पिछली रिपोर्ट में यह जानकारी अधूरी थी।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.287
+      },
+      {
+        "id": "SYN-13",
+        "prediction": {
+          "finding": "The entries capture symptoms between visits.",
+          "plan": "The entries capture symptoms between visits.",
+          "rationale": "The entries capture symptoms between visits."
+        },
+        "manual_reason": "",
+        "latency_s": 0.315
+      },
+      {
+        "id": "SYN-14",
+        "prediction": {
+          "finding": "Keep a log of the recorded pain score.",
+          "plan": "Keep a log of the recorded pain score.",
+          "rationale": "Keep a log of the recorded pain score."
+        },
+        "manual_reason": "",
+        "latency_s": 0.286
+      },
+      {
+        "id": "SYN-15",
+        "prediction": {
+          "finding": "Document the reported change at the next visit.",
+          "plan": "Document the reported change at the next visit.",
+          "rationale": "Document the reported change at the next visit."
+        },
+        "manual_reason": "",
+        "latency_s": 0.283
+      },
+      {
+        "id": "SYN-16",
+        "prediction": {
+          "finding": "Bring the activity record to the next review.",
+          "plan": "Bring the activity record to the next review.",
+          "rationale": "Bring the activity record to the next review."
+        },
+        "manual_reason": "",
+        "latency_s": 0.287
+      },
+      {
+        "id": "SYN-17",
+        "prediction": {
+          "finding": "The patient used a rail for one flight.",
+          "plan": "The patient used a rail for one flight.",
+          "rationale": "The patient used a rail for one flight."
+        },
+        "manual_reason": "",
+        "latency_s": 0.269
+      },
+      {
+        "id": "SYN-18",
+        "prediction": {
+          "finding": "The examiner recorded reduced extension.",
+          "plan": "The examiner recorded reduced extension.",
+          "rationale": "The examiner recorded reduced extension."
+        },
+        "manual_reason": "",
+        "latency_s": 0.258
+      },
+      {
+        "id": "SYN-19",
+        "prediction": {
+          "finding": "The diary describes trembling on the first steps.",
+          "plan": "The diary describes trembling on the first steps.",
+          "rationale": "The diary describes trembling on the first steps."
+        },
+        "manual_reason": "",
+        "latency_s": 0.278
+      },
+      {
+        "id": "SYN-20",
+        "prediction": {
+          "finding": "The patient reported no swelling today.",
+          "plan": "",
+          "rationale": "The patient reported no swelling today."
+        },
+        "manual_reason": "",
+        "latency_s": 0.269
+      },
+      {
+        "id": "SYN-21",
+        "prediction": {
+          "finding": "Pain was rated four out of ten today.",
+          "plan": "Pain was rated four out of ten today.",
+          "rationale": "Pain was rated four out of ten today."
+        },
+        "manual_reason": "",
+        "latency_s": 0.27
+      },
+      {
+        "id": "SYN-22",
+        "prediction": {
+          "finding": "Note the duration in the visit diary.",
+          "plan": "",
+          "rationale": "Note the duration in the visit diary."
+        },
+        "manual_reason": "",
+        "latency_s": 0.301
+      },
+      {
+        "id": "SYN-23",
+        "prediction": {
+          "finding": "अगली मुलाकात में डायरी देखेंगे।",
+          "plan": "अगली मुलाकात में डायरी देखेंगे।",
+          "rationale": "अगली मुलाकात में डायरी देखेंगे।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.305
+      },
+      {
+        "id": "SYN-24",
+        "prediction": {
+          "finding": "अगली बार सीढ़ियों का अनुभव दर्ज करेंगे।",
+          "plan": "अगली बार सीढ़ियों का अनुभव दर्ज करेंगे।",
+          "rationale": ""
+        },
+        "manual_reason": "",
+        "latency_s": 0.266
+      },
+      {
+        "id": "SYN-25",
+        "prediction": {
+          "finding": "The entries capture symptoms between visits.",
+          "plan": "The entries capture symptoms between visits.",
+          "rationale": "The entries capture symptoms between visits."
+        },
+        "manual_reason": "",
+        "latency_s": 0.277
+      },
+      {
+        "id": "SYN-26",
+        "prediction": {
+          "finding": "A consistent scale will help compare visits.",
+          "plan": "A consistent scale will help compare visits.",
+          "rationale": "A consistent scale will help compare visits."
+        },
+        "manual_reason": "",
+        "latency_s": 0.3
+      },
+      {
+        "id": "SYN-27",
+        "prediction": {
+          "finding": "The onset date was unclear in the history.",
+          "plan": "The onset date was unclear in the history.",
+          "rationale": "The onset date was unclear in the history."
+        },
+        "manual_reason": "",
+        "latency_s": 0.279
+      },
+      {
+        "id": "SYN-28",
+        "prediction": {
+          "finding": "Stair use is the activity the patient wants to track.",
+          "plan": "Stair use is the activity the patient wants to track.",
+          "rationale": "Bring the activity record to the next review."
+        },
+        "manual_reason": "",
+        "latency_s": 0.276
+      },
+      {
+        "id": "SYN-29",
+        "prediction": {
+          "finding": "The earlier note did not describe function.",
+          "plan": "The earlier note did not describe function.",
+          "rationale": "The earlier note did not describe function."
+        },
+        "manual_reason": "",
+        "latency_s": 0.252
+      },
+      {
+        "id": "SYN-30",
+        "prediction": {
+          "finding": "Recheck the documented range at follow-up.",
+          "plan": "Recheck the documented range at follow-up.",
+          "rationale": "Recheck the documented range at follow-up."
+        },
+        "manual_reason": "",
+        "latency_s": 0.243
+      },
+      {
+        "id": "SYN-31",
+        "prediction": {
+          "finding": "Review the timing in the walking diary.",
+          "plan": "Review the timing in the walking diary.",
+          "rationale": "Review the timing in the walking diary."
+        },
+        "manual_reason": "",
+        "latency_s": 0.255
+      },
+      {
+        "id": "SYN-32",
+        "prediction": {
+          "finding": "Compare the new entry with the prior visit.",
+          "plan": "Compare the new entry with the prior visit.",
+          "rationale": "Compare the new entry with the prior visit."
+        },
+        "manual_reason": "",
+        "latency_s": 0.258
+      }
+    ]
+  }
 }

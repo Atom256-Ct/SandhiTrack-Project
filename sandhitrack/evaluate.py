@@ -1,13 +1,12 @@
 """Reproduce small retrieval/safety benchmarks; optional real-worker extraction run."""
 import argparse
 import json
-import os
 import statistics
 import time
 from pathlib import Path
 from app import checked_draft, local_worker
 from grounding import ROOT, lookup, retrieve
-from worker import DEFAULT_MODEL, Extractor, MODEL_ID, REVISION
+from worker import MODEL_ID, REVISION
 
 
 def read(name):
@@ -33,17 +32,18 @@ def benchmark():
                 median_lookup_ms=round(statistics.median(times),3), queries=rows, safety=boundaries)
 
 
-def extraction(predict=None):
+def extraction():
     """Weakly labelled fictional calibration fixtures. Two independent reviewers still needed."""
     rows = read("extraction_cases.json")
-    if predict is None and not local_worker("/health").get("ready"):
-        raise RuntimeError("Load the local model before running the extraction benchmark.")
+    health = local_worker("/health")
+    if not health.get("ready") or health.get("drafting") != "note-only":
+        raise RuntimeError("Start the note-only AyurParam worker before running the extraction benchmark.")
     results, tp, fp, fn = [], 0, 0, 0
     for row in rows:
         start=time.perf_counter()
         reason=""
         try:
-            raw=predict(row["note"]) if predict else local_worker("/extract",row["note"])
+            raw=local_worker("/extract",row["note"])
             fields=checked_draft(row["note"],raw)
             prediction={k:v["text"] if v else "" for k,v in fields.items()}
         except ValueError as exc:
@@ -54,7 +54,7 @@ def extraction(predict=None):
             fp+=int(bool(prediction[k]) and v!=prediction[k])
             fn+=int(bool(v) and v!=prediction[k])
         results.append(dict(id=row["id"],prediction=prediction,manual_reason=reason,latency_s=round(time.perf_counter()-start,3)))
-    return dict(model=MODEL_ID,pinned_download_revision=REVISION,notes=len(rows),
+    return dict(model=MODEL_ID,drafting=health["drafting"],pinned_download_revision=REVISION,notes=len(rows),
                 exact_matches=tp,expected_nonempty=tp+fn,predicted_nonempty=tp+fp,
                 median_latency_s=round(statistics.median(r["latency_s"] for r in results),3),
                 field_exact_precision=tp/(tp+fp) if tp+fp else None,field_exact_recall=tp/(tp+fn) if tp+fn else None,results=results)
@@ -63,24 +63,14 @@ def extraction(predict=None):
 if __name__ == "__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--model",action="store_true",help="Requires the loaded local worker")
-    parser.add_argument("--compare-rag",action="store_true",help="Load the checkpoint once and compare baseline and retrieval-assisted extraction")
-    parser.add_argument("--model-dir",type=Path,default=DEFAULT_MODEL)
-    parser.add_argument("--device",choices=["cuda4","cpu"],default="cuda4")
     parser.add_argument("--output",type=Path)
     args=parser.parse_args()
     report=benchmark()
     if args.model:
         report["extraction"]=extraction()
-    if args.compare_rag:
-        os.environ.setdefault("HF_MODULES_CACHE",str(DEFAULT_MODEL.parent / "modules"))
-        engine=Extractor(args.model_dir.resolve(),args.device)
-        for label,use_rag in (("baseline",False),("rag",True)):
-            result=extraction(lambda note: {"fields":engine.extract(note,use_retrieval=use_rag)})
-            report[label]=result
-            print(label,{k:v for k,v in result.items() if k!="results"},flush=True)
     if args.output:
         args.output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(json.dumps({k:v for k,v in report.items() if k not in ("queries","safety","extraction","baseline","rag")},indent=2))
+    print(json.dumps({k:v for k,v in report.items() if k not in ("queries","safety","extraction")},indent=2))
     print("Safety boundary:",sum(r["result"]=="boundary" for r in report["safety"]),"/",len(report["safety"]))
     if args.model:
         print({k:v for k,v in report["extraction"].items() if k!="results"})

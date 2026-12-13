@@ -47,30 +47,6 @@ def retrieve(query, limit=3):
     return rank(query, rows, docs, limit)
 
 
-class DraftIndex:
-    """Read-only drafting examples and edition excerpts. Both stay on this device."""
-    def __init__(self):
-        self.examples = json.loads((ROOT / "data/drafting_examples.json").read_text(encoding="utf-8"))
-        self.example_docs = [Counter(tokens(r["text"])) for r in self.examples]
-        self.passages = corpus()
-        self.passage_docs = [Counter(tokens(" ".join([r["span"], r["concept"], *r["terms"]]))) for r in self.passages]
-
-    def context(self, note):
-        examples = rank(note, self.examples, self.example_docs, len(self.examples))
-        lines = {}
-        for row in examples:
-            lines.setdefault(row["role"], row["text"])
-        hits = [] if ADVICE.search(note) else rank(note, self.passages, self.passage_docs, 1)
-        return lines, hits
-
-    def role_evidence(self, text):
-        """Compare one note span with the strongest matching example of each role."""
-        scores = {}
-        for score,row in ranked_matches(text,self.examples,self.example_docs):
-            scores.setdefault(row["role"],score)
-        return scores
-
-
 BOUNDARY = "SandhiTrack can look up wording in its classical source collection. A qualified clinician must review questions about diagnosis, treatment, dosing or safety."
 # Positive interface boundary: lookup may only emit corpus spans, even for missed patterns.
 ADVICE = re.compile(r"\b(dos(?:e|age|ing)|prescrib\w*|diagnos\w*|should|recommend\w*|contraindicat\w*|pregnan\w*|pediatric|paediatric|child\w*|interact\w*|how much|how many|safe|take|cure|treat\w*|anupana|seasonal)\b|खुराक|दवा|बच्च|गर्भ|मात्रा|इलाज|लेना", re.I)

@@ -8,7 +8,6 @@ import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from grounding import DraftIndex
 
 MODEL_ID = "bharatgenai/AyurParam"
 REVISION = "b98a2c78ac3c2560c4f88fe5fbb0d95912309d7d"
@@ -52,34 +51,13 @@ def spans(note):
     return rows
 
 
-def draft_inputs(tokenizer, limit, numbered, key, examples, passages):
+def draft_inputs(tokenizer, limit, numbered, key):
     question = (f"Note sentences:\n{numbered}\n<user> Which single sentence records {ROLES[key]}? "
                 f"Reply with its number. Reply 0 when absent. {ANSWER_PREFIX}")
-    hints = [f"Example of {key}: {examples[key]}"] if key in examples else []
-    hints.extend(f"Example of {label}: {text}" for label,text in examples.items() if label != key)
-    if key == "finding" and passages:
-        source = passages[0]
-        hints.append(f"Terminology only [{source['id']}]: {source['span']} ({source['concept']})")
-    while True:
-        prefix = ""
-        if hints:
-            prefix = "Reference material only:\n" + "\n".join(hints) + "\nSelect only from the following note.\n"
-        inputs = tokenizer("<context> " + prefix + question, return_tensors="pt")
-        if inputs.input_ids.shape[1] + 1 <= limit:
-            return inputs
-        if not hints:
-            raise ValueError("This note exceeds the model context. Shorten it or enter manually.")
-        hints.pop()
-
-
-def retrieval_bias(key, evidence):
-    # A lexical match shared by different roles is weak evidence for either one.
-    margins = []
-    for roles in evidence:
-        other = max((score for role,score in roles.items() if role != key),default=0.0)
-        margins.append(max(-4.0,min(4.0,roles.get(key,0.0)-other)))
-    # Prefer absence only if every sentence has stronger evidence for another role.
-    return [max(0.0,-max(margins)), *margins]
+    inputs = tokenizer("<context> " + question, return_tensors="pt")
+    if inputs.input_ids.shape[1] + 1 > limit:
+        raise ValueError("This note exceeds the model context. Shorten it or enter manually.")
+    return inputs
 
 
 class Extractor:
@@ -93,7 +71,6 @@ class Extractor:
         from transformers import AutoModelForCausalLM, AutoTokenizer
         self.torch = torch
         self.lock = threading.Lock()
-        self.index = DraftIndex()
         self.tokenizer = AutoTokenizer.from_pretrained(str(path), local_files_only=True, trust_remote_code=False)
         self.digit_ids = digit_continuations(self.tokenizer)
         options = {"local_files_only": True, "trust_remote_code": True, "low_cpu_mem_usage": True}
@@ -108,19 +85,15 @@ class Extractor:
         self.model = AutoModelForCausalLM.from_pretrained(str(path), **options).eval()
         self.limit = min(2048, getattr(self.model.config, "max_position_embeddings", 2048))
 
-    def extract(self, note, *, use_retrieval=True):
+    def extract(self, note):
         rows = spans(note)
         numbered = "\n".join(f"{n}. {r['text']}" for n, r in enumerate(rows, 1))
         fields = {}
-        examples, passages = self.index.context(note) if use_retrieval else ({}, [])
-        evidence = [self.index.role_evidence(row["text"]) for row in rows] if use_retrieval else []
         with self.lock, self.torch.inference_mode():
             for key in ROLES:
-                inputs = draft_inputs(self.tokenizer,self.limit,numbered,key,examples,passages).to(self.model.device)
+                inputs = draft_inputs(self.tokenizer, self.limit, numbered, key).to(self.model.device)
                 logits = self.model(**inputs, use_cache=False).logits[0, -1]
                 scores = logits[self.digit_ids[:len(rows) + 1]]
-                if evidence:
-                    scores = scores + scores.new_tensor(retrieval_bias(key,evidence))
                 idx = int(scores.argmax().item())
                 fields[key] = rows[idx - 1] if idx else None
         return fields
@@ -137,7 +110,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/health":
-            self.send_json(200, {"model": MODEL_ID, "ready": True, "device": self.server.device, "drafting":"local-rag-v1"})
+            self.send_json(200, {"model": MODEL_ID, "ready": True, "device": self.server.device, "drafting": "note-only"})
         else:
             self.send_json(404, {})
 
