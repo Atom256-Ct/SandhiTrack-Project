@@ -1,0 +1,11 @@
+.env*
+.venv*/
+local/
+*.sqlite*
+*.db
+*.safetensors
+*.pem
+*.key
+*.exe
+node_modules/
+sandhitrack/
