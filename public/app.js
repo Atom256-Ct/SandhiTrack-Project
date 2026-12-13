@@ -18,7 +18,7 @@ const decision = () => state.events.filter(e=>e.kind==="Decision").sort((a,b)=>b
 const today = () => {const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
 const niceDate = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
 async function api(path, data) {
- const r=await fetch("/api/bridge?route="+encodeURIComponent(path),data===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+ const r=await fetch("/api/"+path,data===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
  if(r.status===401){location.replace("/signin");throw Error("Please sign in again.");}
  const value=await r.json();if(!r.ok) throw Error(value.error || "Request failed.");return value;
 }

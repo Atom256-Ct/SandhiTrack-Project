@@ -5,6 +5,7 @@
   "buildCommand": "",
   "installCommand": "",
   "rewrites": [
+    { "source": "/api/:route*", "destination": "/api/bridge?route=:route*" },
     { "source": "/signin", "destination": "/signin.html" },
     { "source": "/report", "destination": "/report.html" },
     { "source": "/sources", "destination": "/sources.txt" }

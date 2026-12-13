@@ -3,18 +3,21 @@
 // Pass only the casebook's documented routes and its own session cookie.
 const routes = {
   GET: /^(session|model|cases|sources|cases\/ST-\d+\/timeline)$/,
-  POST: /^(signin|signout|profile|cases|lookup|candidates|drafting\/start|cases\/ST-\d+\/(decisions|followup|extract|reject))$/
+  POST: /^(register|signin|signout|profile|cases|lookup|candidates|drafting\/start|cases\/ST-\d+\/(decisions|followup|extract|reject))$/
 };
 
 module.exports = async function bridge(req, res) {
   res.setHeader("Cache-Control", "private, no-store");
   const fail = (status, error) => res.status(status).json({ error });
-  const route = new URL(req.url, "https://localhost").searchParams.get("route");
+  const requestUrl = new URL(req.url, "https://localhost");
+  const route = requestUrl.pathname === "/api/bridge"
+    ? requestUrl.searchParams.get("route") : requestUrl.pathname.slice("/api/".length);
   if (!Object.hasOwn(routes, req.method) || !routes[req.method].test(route)) {
     return fail(404, "Unknown route.");
   }
   const session = req.headers.cookie?.match(/(?:^|;\s*)__Host-sandhi_session=([\w-]{43})(?:;|$)/);
-  if (!session && route !== "signin" && route !== "signout") {
+  const issuesSession = route === "signin" || route === "register";
+  if (!session && !issuesSession && route !== "signout") {
     return fail(401, "Please sign in.");
   }
   let body;
@@ -45,9 +48,9 @@ module.exports = async function bridge(req, res) {
       return fail(503, "The laptop service is unavailable. Check the connection and try again.");
     }
     const data = await result.json();
-    if (result.ok && (route === "signin" || route === "signout")) {
+    if (result.ok && (issuesSession || route === "signout")) {
       const cookie = result.headers.get("set-cookie")?.match(/^sandhi_session=([\w-]*);/);
-      if (!cookie || (route === "signin" && cookie[1].length !== 43)) {
+      if (!cookie || (issuesSession && cookie[1].length !== 43)) {
         return fail(502, "The sign-in session could not be verified.");
       }
       const age = route === "signout" ? 0 : 28800;
