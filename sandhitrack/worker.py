@@ -81,16 +81,32 @@ def assign_roles(rows, scores):
     return {key: rows[n] if n >= 0 else None for key, n in zip(ROLES, choice)}
 
 
-def spans(note):
+def spans(note, max_sentences=9):
     rows = []
     for match in re.finditer(r"[^\n.!?।]+(?:[.!?।]+|(?=\n|$))", note):
         value = match.group().strip()
         if value:
             start = match.start() + len(match.group()) - len(match.group().lstrip())
             rows.append({"text": value, "start": start, "end": start + len(value)})
-    if not 1 <= len(rows) <= 9:
+    if not rows:
+        raise ValueError("Use one to nine short sentences, or enter the decision manually.")
+    if max_sentences is not None and len(rows) > max_sentences:
         raise ValueError("Use one to nine short sentences, or enter the decision manually.")
     return rows
+
+
+def extract_spans(note):
+    rows = spans(note, max_sentences=None)
+    if len(rows) <= 9:
+        return rows
+    # Keep first, last, and highest clinical-cue sentences within the 9-row decoder ceiling.
+    scored = []
+    for idx, r in enumerate(rows):
+        cue_hits = sum(bool(re.search(pat, r["text"], re.I)) for pat in CUES)
+        boundary_bonus = 2 if idx in (0, len(rows) - 1) else 0
+        scored.append((cue_hits + boundary_bonus, idx, r))
+    top_indices = sorted(idx for _, idx, _ in sorted(scored, key=lambda x: (-x[0], x[1]))[:9])
+    return [rows[i] for i in top_indices]
 
 
 class Extractor:
@@ -125,8 +141,14 @@ class Extractor:
         self.model = AutoModelForCausalLM.from_pretrained(str(path), **options).eval()
         self.limit = min(2048, getattr(self.model.config, "max_position_embeddings", 2048))
 
+    def warm(self):
+        with self.lock, self.torch.inference_mode():
+            prompt = f"<context> {SCHEMA}\nReference wording only: \n<user> \"Pain at rest.\"\n{PREFIX}"
+            inputs = self.tokenizer(prompt, return_tensors="pt").to(self.model.device)
+            _ = self.model(**inputs, use_cache=False).logits[0, -1]
+
     def extract(self, note, context=()):
-        rows = spans(note)
+        rows = extract_spans(note)
         if len(self.tokenizer.encode(note)) > 450:
             raise ValueError("Shorten the note.")
         evidence = "\n".join(context[:3])
@@ -182,7 +204,7 @@ class Handler(BaseHTTPRequestHandler):
         if not authorized(self):
             return self.send_json(403, {})
         if self.path == "/health":
-            self.send_json(200, {"model": MODEL_ID, "ready": True, "device": self.server.device, "drafting": "structured", "context": "optional"})
+            self.send_json(200, {"model": MODEL_ID, "ready": True, "warmed": getattr(self.server, "warmed", True), "device": self.server.device, "drafting": "structured", "context": "optional"})
         else:
             self.send_json(404, {})
 
@@ -191,7 +213,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(403, {})
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if not 0 < length <= 20000:
+            if not 0 < length <= 32768:
                 raise ValueError("Invalid input size.")
             payload = json.loads(self.rfile.read(length))
             note = payload["note"]
@@ -219,8 +241,10 @@ def main():
     os.environ.setdefault("HF_MODULES_CACHE", str(DEFAULT_MODEL.parent / "modules"))
     secret = worker_secret(create=True)
     extractor = Extractor(args.model_dir.resolve(), args.device)
+    extractor.warm()
     server = ThreadingHTTPServer(("127.0.0.1", 8742), Handler)
     server.secret = secret
+    server.warmed = True
     server.extractor, server.device = extractor, args.device
     print("AyurParam loaded on http://127.0.0.1:8742", flush=True)
     server.serve_forever()

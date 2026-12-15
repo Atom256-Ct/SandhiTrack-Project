@@ -4,20 +4,26 @@ import privacy
 import clinical
 import os
 import sqlite3
+import threading
 from contextlib import closing
 from datetime import date, datetime, timezone
 from pathlib import Path
 from demo import CASES, SEED_FIELDS, SEED_NOTE
-from grounding import retrieve
+from grounding import corpus, retrieve
 
 DB = Path(os.environ.get("SANDHITRACK_DB", Path(__file__).resolve().parent / "local" / "workspace.sqlite3"))
 FIELDS = ("finding", "plan", "rationale")
+_INIT_LOCK = threading.Lock()
+_INITIALIZED = set()
 
 
 def connection(path=None):
-    db = sqlite3.connect(path or DB, timeout=5)
+    db = sqlite3.connect(path or DB, timeout=15)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys=ON")
+    db.execute("PRAGMA busy_timeout=10000")
+    db.execute("PRAGMA synchronous=NORMAL")
+    db.execute("PRAGMA temp_store=MEMORY")
     return db
 
 
@@ -26,40 +32,53 @@ def stamp():
 
 
 def initialize(path=None):
-    (path or DB).parent.mkdir(parents=True, exist_ok=True)
-    with closing(connection(path)) as db, db:
-        privacy.setup(db)
-        db.executescript("""
-        CREATE TABLE IF NOT EXISTS accounts(username TEXT PRIMARY KEY, name TEXT NOT NULL,
-          salt BLOB NOT NULL, digest BLOB NOT NULL);
-        CREATE TABLE IF NOT EXISTS sessions(digest TEXT PRIMARY KEY, username TEXT NOT NULL REFERENCES accounts(username),
-          expires REAL NOT NULL);
-        CREATE TABLE IF NOT EXISTS cases(id TEXT PRIMARY KEY, name TEXT NOT NULL, initials TEXT NOT NULL,
-          joint TEXT NOT NULL, age TEXT NOT NULL, consent TEXT NOT NULL);
-        CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY, case_id TEXT REFERENCES cases(id),
-          kind TEXT NOT NULL, day TEXT NOT NULL, author TEXT NOT NULL, payload TEXT NOT NULL, created TEXT NOT NULL);
-        CREATE TABLE IF NOT EXISTS proposals(id INTEGER PRIMARY KEY, case_id TEXT REFERENCES cases(id),
-          note TEXT NOT NULL, payload TEXT NOT NULL, state TEXT NOT NULL, created TEXT NOT NULL);
-        CREATE TABLE IF NOT EXISTS visits(request_id TEXT PRIMARY KEY, case_id TEXT REFERENCES cases(id),
-          request TEXT NOT NULL, event_ids TEXT NOT NULL);
-        CREATE TRIGGER IF NOT EXISTS no_edit BEFORE UPDATE ON events BEGIN SELECT RAISE(ABORT,'append-only'); END;
-        CREATE TRIGGER IF NOT EXISTS no_delete BEFORE DELETE ON events BEGIN SELECT RAISE(ABORT,'append-only'); END;
-        """)
-        db.execute("BEGIN IMMEDIATE")
-        if db.execute("SELECT count(*) FROM cases").fetchone()[0]:
-            return
-        db.executemany("INSERT INTO cases VALUES(?,?,?,?,?,'Synthetic demonstration')", CASES)
-        add(db, "ST-001", "Decision", "2026-11-18", "Demo reviewer", {
-            "note": SEED_NOTE, **SEED_FIELDS, "references": [], "origin": "Manual entry", "revises": None})
-        for day, pain, function in [("2026-11-18", 7, "Needed the rail on each step."),
-                                    ("2026-11-27", 6, "Paused halfway up one flight."),
-                                    ("2026-12-04", 4, "Used the rail for the last few steps.")]:
-            add(db, "ST-001", "Outcome", day, "Demo reviewer", {
-                "pain": pain, "function": function, "instrument": "Patient-reported NRS 0–10",
-                "interval": "At this visit", "missing": ""})
-        add(db, "ST-001", "Delivery", "2026-12-04", "Demo reviewer", {
-            "actual": "Activity diary completed on four days.", "adherence": "Partial",
-            "changes": "Two entries missed while travelling.", "medicines": "Not recorded", "decision_id": 1})
+    target = (path or DB).resolve()
+    if target.is_file():
+        st = target.stat()
+        key = (str(target), st.st_dev, st.st_ino, st.st_ctime_ns)
+        with _INIT_LOCK:
+            if key in _INITIALIZED:
+                return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with _INIT_LOCK:
+        if target.is_file():
+            st = target.stat()
+            if (str(target), st.st_dev, st.st_ino, st.st_ctime_ns) in _INITIALIZED:
+                return
+        with closing(connection(target)) as db, db:
+            privacy.setup(db)
+            db.executescript("""
+            CREATE TABLE IF NOT EXISTS accounts(username TEXT PRIMARY KEY, name TEXT NOT NULL,
+              salt BLOB NOT NULL, digest BLOB NOT NULL);
+            CREATE TABLE IF NOT EXISTS sessions(digest TEXT PRIMARY KEY, username TEXT NOT NULL REFERENCES accounts(username),
+              expires REAL NOT NULL);
+            CREATE TABLE IF NOT EXISTS cases(id TEXT PRIMARY KEY, name TEXT NOT NULL, initials TEXT NOT NULL,
+              joint TEXT NOT NULL, age TEXT NOT NULL, consent TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY, case_id TEXT REFERENCES cases(id),
+              kind TEXT NOT NULL, day TEXT NOT NULL, author TEXT NOT NULL, payload TEXT NOT NULL, created TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS proposals(id INTEGER PRIMARY KEY, case_id TEXT REFERENCES cases(id),
+              note TEXT NOT NULL, payload TEXT NOT NULL, state TEXT NOT NULL, created TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS visits(request_id TEXT PRIMARY KEY, case_id TEXT REFERENCES cases(id),
+              request TEXT NOT NULL, event_ids TEXT NOT NULL);
+            CREATE TRIGGER IF NOT EXISTS no_edit BEFORE UPDATE ON events BEGIN SELECT RAISE(ABORT,'append-only'); END;
+            CREATE TRIGGER IF NOT EXISTS no_delete BEFORE DELETE ON events BEGIN SELECT RAISE(ABORT,'append-only'); END;
+            """)
+            if not db.execute("SELECT 1 FROM cases LIMIT 1").fetchone():
+                db.execute("BEGIN IMMEDIATE")
+                db.executemany("INSERT INTO cases VALUES(?,?,?,?,?,'Synthetic demonstration')", CASES)
+                add(db, "ST-001", "Decision", "2026-11-18", "Demo reviewer", {
+                    "note": SEED_NOTE, **SEED_FIELDS, "references": [], "origin": "Manual entry", "revises": None})
+                for day, pain, function in [("2026-11-18", 7, "Needed the rail on each step."),
+                                            ("2026-11-27", 6, "Paused halfway up one flight."),
+                                            ("2026-12-04", 4, "Used the rail for the last few steps.")]:
+                    add(db, "ST-001", "Outcome", day, "Demo reviewer", {
+                        "pain": pain, "function": function, "instrument": "Patient-reported NRS 0–10",
+                        "interval": "At this visit", "missing": ""})
+                add(db, "ST-001", "Delivery", "2026-12-04", "Demo reviewer", {
+                    "actual": "Activity diary completed on four days.", "adherence": "Partial",
+                    "changes": "Two entries missed while travelling.", "medicines": "Not recorded", "decision_id": 1})
+        st = target.stat()
+        _INITIALIZED.add((str(target), st.st_dev, st.st_ino, st.st_ctime_ns))
 
 
 def add(db, case, kind, day, author, payload):
@@ -119,9 +138,15 @@ def save_decision(db, case, obj):
     if obj.get("reference_id"):
         candidates = retrieve(fields["finding"])
         ref = next((r for r in candidates if r["id"] == obj["reference_id"]), None)
+        if not ref:
+            ref = next((r for r in corpus() if r["id"] == obj["reference_id"]), None)
         if not ref or obj.get("support_confirmed") is not True:
             raise ValueError("Check the passage against the finding and confirm support.")
-        refs.append({k: ref[k] for k in ("id","span","url","edition","locator","title","concept")} | {
+        ref_snap = {k: ref[k] for k in ("id","span","url","edition","locator","title","concept")}
+        for opt_k in ("iast", "hi"):
+            if ref.get(opt_k):
+                ref_snap[opt_k] = ref[opt_k]
+        refs.append(ref_snap | {
             "finding": fields["finding"], "scope": "Historical wording only", "reviewer": author})
     payload = dict(fields, **clinical.structured(obj), safety=obj.get("_screen"), note=note, references=refs, revises=previous.get("id"),
                    origin="Reviewed AyurParam draft" if source else "Manual entry")
@@ -167,3 +192,35 @@ def save_followup(db, case, obj):
     ids = [add(db,case,kind,day,author,dict(data,decision_id=decision["id"])) for kind,data in events]
     db.execute("INSERT INTO visits VALUES(?,?,?,?)", (request_id, case, privacy.store(obj), json.dumps(ids)))
     return ids
+
+
+def save_outcome(db, case, obj):
+    case_exists(db, case)
+    day, author = validate_date(obj), required(obj, "reviewer", 80)
+    decision = current_decision(db, case)
+    outcome = {k: required(obj, k, optional=k in ("function", "missing")) for k in ("function", "interval", "missing")}
+    pain = obj.get("pain")
+    if pain is not None and (type(pain) is not int or not 0 <= pain <= 10):
+        raise ValueError("Pain must be 0–10 or missing.")
+    if (pain is None or not outcome["function"]) and not outcome["missing"]:
+        raise ValueError("Explain the missing outcome data.")
+    outcome.update(**clinical.outcomes(obj), pain=pain, instrument="Patient-reported NRS 0–10",
+                   decision_id=decision.get("id"))
+    return add(db, case, "Outcome", day, author, outcome)
+
+
+def save_adverse_event(db, case, obj):
+    case_exists(db, case)
+    day, author = validate_date(obj), required(obj, "reviewer", 80)
+    decision = current_decision(db, case)
+    adverse = {k: required(obj, k) for k in ("onset", "seriousness", "association", "action")}
+    date.fromisoformat(adverse["onset"])
+    if adverse["onset"] > day:
+        raise ValueError("Onset cannot follow the visit.")
+    if adverse["seriousness"] not in ("Unassessed", "Non-serious", "Serious"):
+        raise ValueError("Select a seriousness value.")
+    causality = obj.get("causality", "")
+    if causality:
+        adverse["causality"] = required(obj, "causality", 120)
+    adverse["decision_id"] = decision.get("id")
+    return add(db, case, "Adverse event", day, author, adverse)

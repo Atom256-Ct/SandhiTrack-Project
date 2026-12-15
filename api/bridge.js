@@ -2,8 +2,8 @@
 
 // Pass only the casebook's documented routes and its own session cookie.
 const routes = {
-  GET: /^(session|model|cases|sources|cases\/ST-\d+\/timeline)$/,
-  POST: /^(patient-checkin|register|signin|signout|profile|cases|lookup|candidates|drafting\/start|cases\/ST-\d+\/(decisions|followup|extract|reject|safety|consent|export|invite))$/
+  GET: /^(session|model|cases|sources|cases\/ST-\d+\/timeline|v1\/cases\/ST-\d+\/timeline|v1\/corpus\/verses\/[A-Za-z0-9._-]+)$/,
+  POST: /^(patient-checkin|register|signin|signout|profile|cases|lookup|candidates|safety\/check|drafting\/start|cases\/ST-\d+\/(decisions|followup|followups|outcomes|adverse-events|extract|reject|safety|consent|export|invite|checkin-token)|v1\/cases|v1\/ai\/extract|v1\/ai-proposals\/\d+\/review|v1\/cases\/ST-\d+\/(decisions|followups|outcomes|adverse-events))$/
 };
 
 module.exports = async function bridge(req, res) {
@@ -45,8 +45,16 @@ module.exports = async function bridge(req, res) {
       method: req.method, headers, body, redirect: "error", signal: AbortSignal.timeout(route.endsWith("/extract") ? 9000 : 8000)
     });
     if (result.status === 503 && route.endsWith("/extract")) return fail(503, "Draft unavailable. Enter the visit manually.");
-    if (!result.headers.get("content-type")?.startsWith("application/json") || result.status >= 500) {
+    const ctype = result.headers.get("content-type") || "";
+    if (result.status >= 500 || (!ctype.startsWith("application/json") && !ctype.startsWith("text/csv"))) {
       return fail(503, "The laptop service is unavailable. Check the connection and try again.");
+    }
+    if (ctype.startsWith("text/csv")) {
+      const csvText = await result.text();
+      res.setHeader("Content-Type", "text/csv; charset=utf-8");
+      const disp = result.headers.get("content-disposition");
+      if (disp) res.setHeader("Content-Disposition", disp);
+      return res.status(result.status).send(csvText);
     }
     const data = await result.json();
     if (result.ok && (issuesSession || route === "signout")) {

@@ -7,6 +7,7 @@
   "rewrites": [
     { "source": "/api/:route*", "destination": "/api/bridge?route=:route*" },
     { "source": "/signin", "destination": "/signin.html" },
+    { "source": "/checkin", "destination": "/checkin.html" },
     { "source": "/report", "destination": "/report.html" },
     { "source": "/sources", "destination": "/sources.txt" }
   ],

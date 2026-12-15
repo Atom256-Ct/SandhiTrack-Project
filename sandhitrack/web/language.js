@@ -2,6 +2,66 @@
 // Translate interface labels only. Never rewrite saved notes or source text.
 (()=>{
  const terms={
+  "Sandhigata Vata demo": [
+    "संधिगत वात डेमो",
+    "सन्धिगतवातनिदर्शनम्"
+  ],
+  "Export CSV": [
+    "CSV डाउनलोड करें",
+    "CSV अवतारयत"
+  ],
+  "CSV export failed.": [
+    "CSV निर्यात विफल रहा।",
+    "CSV निर्यातः विफलः।"
+  ],
+  "Clinical quick tags": [
+    "त्वरित नैदानिक टैग",
+    "शीघ्रचिकित्सासङ्केताः"
+  ],
+  "Quick tags:": [
+    "त्वरित टैग",
+    "त्वरितसङ्केताः"
+  ],
+  "AyurParam is ready. Select Prepare draft to review the extracted fields.": [
+    "AyurParam तैयार है। जानकारी जाँचने के लिए प्रारूप बनाएँ।",
+    "AyurParam सज्जम्। विवरणपरीक्षणाय प्रारूपं रचयत।"
+  ],
+  "Copy only documented information. Review all flags before signing.": [
+    "केवल दर्ज जानकारी लिखें। हस्ताक्षर से पहले सभी संकेत जाँचें।",
+    "केवलं लिखितविवरणं योजयत। हस्ताक्षरात् पूर्वं सर्वसूचनाः परीक्षध्वम्।"
+  ],
+  "Exact corpus span verified": [
+    "संग्रह से सटीक अंश मिला",
+    "सङ्ग्रहे यथावत् पाठः प्राप्तः"
+  ],
+  "Corpus ID verified": [
+    "संग्रह की पहचान सत्यापित",
+    "सङ्ग्रहस्य परिचयः प्रमाणितः"
+  ],
+  "Invalid server response.": [
+    "सर्वर का उत्तर अमान्य है।",
+    "सेवकस्य प्रत्युत्तरम् अमान्यम्।"
+  ],
+  "WARNING": [
+    "चेतावनी",
+    "चेतावनी"
+  ],
+  "HOLD": [
+    "रोक",
+    "स्थगनम्"
+  ],
+  "REVIEW": [
+    "समीक्षा",
+    "समीक्षा"
+  ],
+  "HIGH": [
+    "उच्च",
+    "उच्चम्"
+  ],
+  "Blocked by deterministic safety rules. Correct the regimen or enter manually.": [
+    "सुरक्षा नियमों ने रोका। विवरण जाँचें या स्वयं दर्ज करें।",
+    "सुरक्षानियमैः अवरुद्धम्। विवरणं परीक्षध्वं स्वयं वा लिखत।"
+  ],
   "+ Add another complaint":["+ दूसरी समस्या जोड़ें", "+ अन्यलक्षणं योजयत"],
   "+ New case":["+ नया केस", "+ नूतनवृत्तम्"],
   "A revision must be dated on or after the decision it revises.":["संशोधन की तारीख निर्णय के दिन या उसके बाद की हो।", "संशोधनदिनाङ्कः निर्णयदिने तदनन्तरं वा भवेत्।"],
@@ -395,7 +455,7 @@
   }
   return key;
  }
- const selector="h1,h2,h3,button,label,summary,[data-copy],.notice small,span[id^='label-'],option,dt,.event-type,.entry-heading strong,.kicker,.pill,.helper,.trend-empty,.cardhead p,.error,.statusbox,.empty p,.signin-foot,.book-title,.book-edition,.skip,#authIntro,#announce,#error,#flags,#draftAvailability,.sourceurl,.clinical p,.sub";
+ const selector="h1,h2,h3,button,label,summary,[data-copy],.notice small,span[id^='label-'],option,dt,.event-type,.entry-heading strong,.kicker,.pill,.helper,.trend-empty,.cardhead p,.error,.statusbox,.empty p,.signin-foot,.book-title,.book-edition,.skip,#authIntro,#announce,#error,#flags,.flagitem,.flagitem strong,#draftAvailability,.sourceurl,.clinical p,.sub";
  function translate(){
   document.documentElement.lang=picker.value;
   for(const el of document.querySelectorAll(selector)){

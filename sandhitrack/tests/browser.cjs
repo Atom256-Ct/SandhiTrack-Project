@@ -95,6 +95,9 @@ async function main() {
     await page.getByLabel("This is a fictional").check();
     await page.getByRole("button",{name:"Create case"}).click();
     await page.waitForFunction(()=>document.querySelector("#caseSelect")?.selectedOptions[0].text==="Demo Test");
+    await page.getByRole("button",{name:"Sandhigata Vata demo"}).click();
+    assert.match(await page.locator("#note").inputValue(),/Yogaraja Guggulu 500 mg BD/);
+    assert.equal(await page.getByLabel("Use source context for drafting").isChecked(),true);
     await page.getByRole("button",{name:"Use sample note"}).click();
     assert.match(await page.locator("#note").inputValue(),/shoulder pain/i);
     if(process.env.SANDHI_TEST_LIVE_MODEL==="1"){
@@ -152,7 +155,10 @@ async function main() {
     await page.getByRole("button",{name:"Sources",exact:true}).click();
     const summary=page.getByText("Where do the passages come from?",{exact:true});
     await summary.click();
-    assert.equal(await page.locator(".source-breakdown li").count(),4);
+    const expectedBooks=process.env.SANDHI_TEST_HOSTED==="1"?4:6;
+    const expectedRecords=process.env.SANDHI_TEST_HOSTED==="1"?26:38;
+    assert.equal(await page.locator(".source-breakdown li").count(),expectedBooks);
+    assert.equal(await page.locator("#results article").count(),expectedRecords);
     const counts=await page.locator(".source-breakdown strong").allTextContents();
     assert.equal(counts.reduce((total,v)=>total+Number(v),0),await page.locator("#results article").count());
     assert.equal(await page.locator('a[href="/sources"]').count(),0);

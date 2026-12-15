@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>SandhiTrack · Patient check-in</title><link rel="stylesheet" href="/styles.css">
+<script defer src="/language.js"></script><script defer src="/checkin.js"></script></head>
+<body><main id="checkin"><div class="notice"><b>SandhiTrack</b><select aria-label="Language" id="language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="sa">संस्कृतम्</option></select></div>
+<section class="card"><h1>Patient check-in</h1><div class="notice"><small>Fictional cases only. Practitioner review required. No medical advice.</small></div>
+<form id="responses"><label>Adherence<select name="adherence"><option>Unknown</option><option>Full</option><option>Partial</option><option>None</option></select></label>
+<label>Reported pain (0–10)<input type="number" min="0" max="10" name="pain"></label>
+<label>Daily activity<textarea maxlength="500" name="function"></textarea></label>
+<label>New or unwanted symptoms<textarea maxlength="500" name="association"></textarea></label>
+<button class="primary">Send responses</button></form><p role="status" id="error"></p></section></main></body></html>
