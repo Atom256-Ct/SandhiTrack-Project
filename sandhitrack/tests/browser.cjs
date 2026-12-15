@@ -74,6 +74,9 @@ async function main() {
     await page.getByLabel("This is a fictional").check();
     await page.getByRole("button",{name:"Create case"}).click();
     await page.waitForFunction(()=>document.querySelector("#caseSelect")?.selectedOptions[0].text==="Demo Test");
+    await page.getByRole("button",{name:"Sandhigata Vata demo"}).click();
+    assert.match(await page.locator("#note").inputValue(),/Yogaraja Guggulu 500 mg BD/);
+    assert.equal(await page.getByLabel("Use source context for drafting").isChecked(),true);
     await page.getByRole("button",{name:"Use sample note"}).click();
     assert.match(await page.locator("#note").inputValue(),/shoulder pain/i);
     if(process.env.SANDHI_TEST_LIVE_MODEL==="1"){

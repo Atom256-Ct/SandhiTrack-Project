@@ -311,9 +311,20 @@ class Workflow(unittest.TestCase):
         )
         code, rec = self.send(path+"decisions", safe_obj)
         self.assertEqual(code, 201, rec)
+        # Safe Yogaraja Guggulu within 3 g/day + Ushna Jala + external Mahanarayana Taila -> review (NOT hold!)
+        combo_prose = (
+            "58F with Vata-Kapha Janu Sandhigata Vata, Mandagni, taking Ibuprofen 400 mg PRN. "
+            "Advise Yogaraja Guggulu 500 mg BD with warm water and external Mahanarayana Taila Abhyanga."
+        )
+        combo_ext = clinical.extract_ayurvedic_fields(combo_prose)
+        self.assertEqual(combo_ext["matra"], "500 mg BD")
+        combo_chk = clinical.check({"note": combo_prose}, "55–64")
+        self.assertEqual(combo_chk["status"], "review")
+        self.assertNotIn("route_violation", [f["code"] for f in combo_chk["flags"]])
         # Hard blocks: oral Mahanarayana Taila, >3g/day Yogaraja Guggulu, Schedule E1 Vatsanabha
         for bad in [
             dict(plan="Mahanarayana Taila oral 10 ml BD"),
+            dict(plan="Mahanarayana Taila 10 ml orally with warm water"),
             dict(plan="Yogaraja Guggulu 3 g BD with Ushna Jala"),
             dict(plan="Vatsanabha 30 mg BD"),
         ]:

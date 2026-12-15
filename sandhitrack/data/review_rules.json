@@ -60,7 +60,7 @@
       "pattern": "maha\\s*narayan|महानारायण",
       "route": "external",
       "external_terms": ["abhyanga", "janu basti", "basti", "external", "topical", "massage", "lepa", "अभ्यंग", "बाह्य", "जानु बस्ति"],
-      "oral_block_terms": ["oral", "orally", "drink", "swallow", "ingest", "internal", "with warm water", "mouth", "पीने", "मुंह से"],
+      "oral_block_terms": ["oral", "orally", "drink", "swallow", "ingest", "internal", "mouth", "पीने", "मुंह से"],
       "allowed_anupana": [],
       "incompatible_anupana": [],
       "pregnancy_block": false,

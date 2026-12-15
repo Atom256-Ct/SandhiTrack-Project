@@ -278,3 +278,5 @@ dialog::backdrop { background: #182f2a80; }
 .sev-high {background:#b55d3d}
 .sev-warning {background:#8c6419}
 .sev-info {background:var(--forest)}
+.pillrow {display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.note-heading .actionrow {margin-top:0}

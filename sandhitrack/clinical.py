@@ -60,7 +60,6 @@ def extract_ayurvedic_fields(note):
         "ama": r"\b(Sama|Nirama|Ama)\b|साम|निराम|आम",
         "dravya": r"\b(Shallaki|Boswellia|Ashwagandha|Withania|Shunthi|Eranda\s+Taila|Guggulu|Nirgundi)\b|शल्लकी|अश्वगंधा|शुण्ठी|एरण्ड",
         "yoga": r"\b((?:Maha\s*)?Yogaraj(?:a)?\s*Guggul(?:u)?|Maharasnadi\s*Kwath(?:a)?|Mahanarayan(?:a)?\s*Taila|Janu\s*Basti|Abhyanga)\b|योगराज\s*गुग्गुलु|महायोगराज\s*गुग्गुलु|महारास्नादि\s*क्वाथ|महानारायण\s*तैल|जानु\s*बस्ति",
-        "matra": r"\b(\d+(?:\.\d+)?\s*(?:mg|g|gm|grams?|ml|tabs?|tablets?|caps?|capsules?)(?:\s*(?:OD|BD|TID|BID|twice\s+daily|once\s+daily|daily))?)\b",
         "anupana": r"\b(Ushna\s+Jala|Sheeta\s+Jala|Warm\s+water|Cold\s+water|Rasnadi\s+Kwatha|Eranda\s+Taila|Dugdha|Ghrita)\b|उष्ण\s*जल|शीत\s*जल|दुग्ध",
         "pathya": r"\b(Pathya|warm\s+(?:light|unctuous)\s+diet|avoid\s+cold\s+exposure)\b|पथ्य",
         "season": r"\b(Grishma|Sharad|Varsha|Hemanta|Shishira|Vasanta)\b|ग्रीष्म|शरद|वर्षा|हेमंत",
@@ -71,6 +70,18 @@ def extract_ayurvedic_fields(note):
             m = re.search(pat, norm, re.I)
             if m:
                 values[key] = m.group(0).strip()
+    if "matra" not in values:
+        # Strip allopathic drug + dose tokens first so NSAID mg never shadows Ayurvedic matra.
+        cleaned_for_dose = re.sub(
+            r"\b(?:Ibuprofen|Diclofenac|Aspirin|Naproxen|Paracetamol|Prednisolone)\s+\d+(?:\.\d+)?\s*(?:mg|g|ml)\b",
+            "", norm, flags=re.I,
+        )
+        m_dose = re.search(
+            r"\b(\d+(?:\.\d+)?\s*(?:mg|g|gm|grams?|ml|tabs?|tablets?|caps?|capsules?)(?:\s*(?:OD|BD|TID|BID|twice\s+daily|once\s+daily|daily))?)\b",
+            cleaned_for_dose, re.I,
+        )
+        if m_dose:
+            values["matra"] = m_dose.group(1).strip()
     return values
 
 
@@ -175,12 +186,19 @@ def check(obj, age=""):
             hard_blocks.append(RULES["messages"]["lactation"])
 
         for _, mono in matched_monographs:
-            if mono["route"] == "external" and any(re.search(rf"\b{t}\b", combined, re.I) for t in mono.get("oral_block_terms", [])):
-                flag("route_violation", "block", mono["label"])
+            m_mono = re.search(mono["pattern"], combined, re.I)
+            win_start = max(0, (m_mono.start() if m_mono else 0) - 25)
+            win_end = min(len(combined), (m_mono.end() if m_mono else len(combined)) + 65)
+            local_win = combined[win_start:win_end]
+            if mono["route"] == "external":
+                has_ext = any(re.search(rf"\b{t}\b", local_win, re.I) for t in mono.get("external_terms", []))
+                has_oral = any(re.search(rf"\b{t}\b", local_win, re.I) for t in mono.get("oral_block_terms", []))
+                if has_oral and not has_ext:
+                    flag("route_violation", "block", mono["label"])
             anu_text = attrs.get("anupana", "") + " " + combined
             if mono.get("incompatible_anupana") and any(t in anu_text for t in mono["incompatible_anupana"]):
                 flag("anupana_mismatch", "warning", mono["label"])
-            dose_src = attrs.get("matra", "") or combined
+            dose_src = attrs.get("matra", "") or local_win
             unit = mono.get("max_daily_unit")
             if unit:
                 daily = _parse_daily_dose(dose_src, unit)

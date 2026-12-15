@@ -54,9 +54,8 @@ function participant(){
 async function featureAction(act,id,f){
  const path="cases/"+id+"/";
  if(act==="screen"){
-  const el=$("flags");
   f.safety=await api(path+"safety",Object.fromEntries(new FormData($("decisionForm"))));
-  el.innerHTML=reviewText(f.safety);
+  render();
  }
  if(act==="invite"){
   const dest=$("invitation");

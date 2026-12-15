@@ -212,7 +212,7 @@
   },
   "negatives": 4,
   "correct_abstentions": 4,
-  "median_lookup_ms": 0.363,
+  "median_lookup_ms": 0.328,
   "queries": [
     {
       "language": "en",

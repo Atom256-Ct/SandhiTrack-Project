@@ -18,6 +18,13 @@ function sampleNote() {
   : "The visit note lists “"+complaint+"” as the main complaint.";
  return [finding,"Review the symptom diary at the next visit.","The diary records how symptoms affect daily activities."].join("\n");
 }
+function sandhiDemoNote() {
+ return [
+  "58-year-old female with Vata-Kapha Janu Sandhigata Vata, Mandagni, and knee pain on flexion and stairs, taking Ibuprofen 400 mg PRN.",
+  "Advise Yogaraja Guggulu 500 mg BD with Ushna Jala Anupana and external Mahanarayana Taila Abhyanga for 4 weeks.",
+  "Samprapti shows Asthi-Majja Vata prakopa with Sandhishoola; monitor GI tolerability because of concurrent NSAID use."
+ ].join("\n");
+}
 function formState() { return state.forms[state.id] ||= {case:{},follow:{}}; }
 const current = () => state.cases.find(c=>c.id===state.id);
 const decision = () => state.events.filter(e=>e.kind==="Decision").sort((a,b)=>b.id-a.id)[0];
@@ -26,7 +33,9 @@ const niceDate = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{day:"n
 async function api(path, data) {
  const r=await fetch("/api/"+path,data===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
  if(r.status===401){location.replace("/signin");throw Error("Please sign in again.");}
- const value=await r.json();if(!r.ok) throw Error(value.error || "Request failed.");return value;
+ const raw=await r.text();let value={};
+ try{value=raw?JSON.parse(raw):{};}catch{value={error:r.ok?"Invalid server response.":"Service temporarily unavailable ("+r.status+"). Try again or enter manually."};}
+ if(!r.ok) throw Error(value.error || "Request failed.");return value;
 }
 function notify(msg) { $("announce").textContent=msg;clearTimeout(notify.timer);notify.timer=setTimeout(()=>$("announce").textContent="",6000); }
 function nav(view) { if(state.view!==view)history.pushState(null,"","#"+view); state.view=view; render(); window.scrollTo({top:0,behavior:"auto"}); }
@@ -55,7 +64,7 @@ function updateDraftControl() {
  const button=document.querySelector('[data-act="extract"]');
  if(button && !button.dataset.busy)button.disabled=!state.model.ready;
  const hint=$("draftAvailability");
- if(hint)hint.textContent=state.model.ready?"":state.model.starting?"Preparing the note assistant… You can enter the visit yourself.":"Drafting is unavailable right now. You can enter the visit yourself.";
+ if(hint)hint.textContent=state.model.ready?"AyurParam 2.9B ready — click Prepare draft to extract and check safety.":state.model.starting?"Preparing the note assistant… You can enter the visit yourself.":"Drafting is unavailable right now. You can enter the visit yourself.";
 }
 async function checkDrafting(start=false) {
  try {state.model=start?await api("drafting/start",{}):await api("model");}
@@ -74,9 +83,10 @@ function draftContext(f) {
  if(!f.proposal)return "";
  const records=(f.contextIds||[]).map(id=>state.sources.find(r=>r.id===id)).filter(Boolean);
  if(!records.length)return `<p class="helper" data-copy>${f.assisted?"No matching passages. AyurParam received the note alone.":"AyurParam received the note alone."}</p>`;
+ const verMap=new Map((f.citationVerification||[]).map(v=>[v.id,v]));
  return `<details class="draft-context"><summary>Context for this draft</summary>
   <p class="sub" data-copy>AyurParam received these passages with the note. Review citations separately before signing.</p>
-  ${records.map(refCard).join("")}</details>`;
+  ${records.map(r=>{const v=verMap.get(r.id);return (v&&!v.fabricated?`<span class="pill">${v.span_verified?"Exact corpus span verified":"Corpus ID verified"}</span>`:"")+refCard(r);}).join("")}</details>`;
 }
 function reviewForm(f) {
  if(!f.review)return "";
@@ -92,7 +102,7 @@ function reviewForm(f) {
 function caseView() {
  if(current().permissions?.care===false)return '<div class="grid"><section class="card"><h2>Case permissions</h2><p>Care documentation is off.</p></section>'+side()+'</div>';
  const f=formState().case;
- return `<div class="grid"><form id="decisionForm" class="stack"><section class="card"><div class="note-heading"><h2><label for="note">Consultation note</label></h2>${f.review?"":btn("example","Use sample note","quiet")}</div>
+ return `<div class="grid"><form id="decisionForm" class="stack"><section class="card"><div class="note-heading"><h2><label for="note">Consultation note</label></h2>${f.review?"":`<div class="actionrow">${btn("demoCase","Sandhigata Vata demo","quiet")}${btn("example","Use sample note","quiet")}</div>`}</div>
  <textarea id="note" class="notearea" name="note" maxlength="3000" placeholder="What did you observe? Record the plan and your reason for it." required ${f.review?"readonly":""}>${esc(f.note)}</textarea>
  ${clinicalChips(f)}
  <div class="row"><p class="helper">Fictional observations only.</p><span id="count" class="stamp">${(f.note||"").length}/3000</span></div>
@@ -108,11 +118,20 @@ function followView() {
  <section class="card"><h2>Adverse event review</h2>${check("ae","A suspected adverse event was reported.",f.ae)}<div id="aeFields" ${f.ae?"":"hidden"}>${input("onset","Date of onset",f.onset,"date",f.ae?"required":"")}${select("seriousness","Seriousness",["Unassessed","Non-serious","Serious"],f.seriousness)}${textArea("association","Event and suspected association",f.association,f.ae?"required":"")}${textArea("action","Reviewer action",f.action,f.ae?"required":"")}</div><hr class="rule"><div class="twocol">${input("reviewer","Reviewer name",state.user.name,"text","readonly")}${input("day","Visit date",f.day||today(),"date","required")}</div><div class="actionrow"><button class="primary">Record follow-up</button></div><p class="error" id="followStatus" role="status"></p></section></form>${side()}</div>`;
 }
 const fieldLabels={...clinicalLabels,...scoreLabels,finding:"Finding",plan:"Planned care",rationale:"Rationale",actual:"Delivered care",adherence:"Adherence",changes:"Deviations",medicines:"Other medicines",pain:"Pain (0–10)",function:"Function",interval:"Interval",instrument:"Instrument",missing:"Missing data",onset:"Onset",seriousness:"Seriousness",association:"Suspected association",action:"Reviewer action",origin:"Entry method",revises:"Revises event",decision_id:"Linked decision"};
+function ayurBadges(p) {
+ const items=[];
+ for(const [k,lbl] of [["dosha","Dosha"],["agni","Agni"],["ama","Ama"],["yoga","Yoga"],["dravya","Dravya"],["anupana","Anupana"]]){if(p[k])items.push(`${lbl}: ${p[k]}`);}
+ if(Number.isInteger(p.womac))items.push(`WOMAC ${p.womac}/96`);
+ if(Number.isInteger(p.shoola))items.push(`Shoola ${p.shoola}/3`);
+ if(p.safety?.status)items.push(`Safety: ${p.safety.status.toUpperCase()}`);
+ if(!items.length)return "";
+ return '<div class="pillrow">'+items.map(t=>`<span class="pill">${esc(t)}</span>`).join("")+'</div>';
+}
 function eventCard(e) {
  const p=e.payload;
  const fields=Object.entries(fieldLabels).filter(([k])=>Object.hasOwn(p,k) && p[k]!=="" && (p[k]!==null || k==="pain")).map(([k,label])=>`<div class="fieldrow"><dt>${label}</dt><dd>${esc(p[k]??"Missing")}</dd></div>`).join("");
  const extraction=p.original_extraction?.fields;
- return `<article class="card event" data-kind="${esc(e.kind)}"><div class="row"><span class="event-type">${esc(e.kind)}</span><span class="stamp">${niceDate(e.day)}</span></div><h3>${esc(eventSummary(e))}</h3><p class="sub">Recorded by ${esc(e.author)}</p><details><summary>View signed entry</summary><dl>${fields}</dl>${p.note?`<h3>Original note</h3><blockquote>${esc(p.note)}</blockquote>`:""}${extraction?`<h3>Original suggested draft</h3><dl>${Object.entries(extraction).map(([k,v])=>`<div class="fieldrow"><dt>${esc(k)}</dt><dd>${v?esc(v.text):"Missing"}</dd></div>`).join("")}</dl>`:""}${(p.references||[]).map(refCard).join("")}<p class="stamp">Entry #${e.id} · ${esc(current().consent)} · Recorded ${esc(e.created)}</p></details></article>`;
+ return `<article class="card event" data-kind="${esc(e.kind)}"><div class="row"><span class="event-type">${esc(e.kind)}</span><span class="stamp">${niceDate(e.day)}</span></div><h3>${esc(eventSummary(e))}</h3>${ayurBadges(p)}<p class="sub">Recorded by ${esc(e.author)}</p><details><summary>View signed entry</summary><dl>${fields}</dl>${p.note?`<h3>Original note</h3><blockquote>${esc(p.note)}</blockquote>`:""}${extraction?`<h3>Original suggested draft</h3><dl>${Object.entries(extraction).map(([k,v])=>`<div class="fieldrow"><dt>${esc(k)}</dt><dd>${v?esc(v.text):"Missing"}</dd></div>`).join("")}</dl>`:""}${(p.references||[]).map(refCard).join("")}<p class="stamp">Entry #${e.id} · ${esc(current().consent)} · Recorded ${esc(e.created)}</p></details></article>`;
 }
 function timelineView() {
  return `<div class="grid"><section class="timeline"><div class="sectionHead"><h2>Visit history</h2><label class="history-filter">Show <select id="filter">${["All events","Decision","Delivery","Outcome","Adverse event","Check-in"].map(k=>`<option>${k}</option>`).join("")}</select></label></div><div id="eventList" class="stack">${state.events.map(eventCard).join("")||'<div class="empty"><h3>No signed visits yet</h3><p>Sign the first visit to start this case history.</p><button type="button" class="linkbtn" data-act="case">Open visit notes</button></div>'}</div></section><aside class="stack"><section class="card"><h2>Current decision</h2><p class="smallnote">${esc(decision()?.payload.plan||"No decision signed yet.")}</p>${btn("case",decision()?"Record a revision":"Record a decision","primary")}</section></aside></div>`;
@@ -197,13 +216,14 @@ document.addEventListener("click", async e=>{
  try {
   if(["invite","reload","import","screen","export","exportCsv"].includes(act))await featureAction(act,caseId,f);
   if(act==="example"){f.note=sampleNote();f.message="";render();$("note").focus();}
+  if(act==="demoCase"){f.note=sandhiDemoNote();f.assisted=true;f.message="";render();$("note").focus();}
   if(act==="manual"||act==="extract"){
    const note=(f.note||"").trim();if(!note)throw Error("Enter a fictional note or use the sample first.");
    f.note=note;f.message="";
    const baseId=decision()?.id??null;
    if(act==="extract"){b.dataset.busy="1";b.textContent="Preparing draft…";const data=await api("cases/"+caseId+"/extract",{note,assisted:!!f.assisted});
     if(f.note.trim()!==note)throw Error("The note changed during extraction. Extract the updated note.");
-    Object.assign(f,data.clinical);f.clinicalOpen=!!Object.keys(data.clinical||{}).length;f.safety=data.safety;f.contextIds=data.context_ids;f.proposal=data.id;for(const k of ["finding","plan","rationale"])f[k]=data.fields[k]?.text||"";state.model.ready=true;}
+    Object.assign(f,data.clinical);f.clinicalOpen=!!Object.keys(data.clinical||{}).length;f.safety=data.safety;f.contextIds=data.context_ids;f.citationVerification=data.citation_verification;f.proposal=data.id;for(const k of ["finding","plan","rationale"])f[k]=data.fields[k]?.text||"";state.model.ready=true;}
    f.review=true;f.revises=baseId;if(state.id===caseId){render();$("reviewSection")?.scrollIntoView({block:"start"});}
   }
   if(act==="discard"){
