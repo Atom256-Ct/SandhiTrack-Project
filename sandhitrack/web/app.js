@@ -43,7 +43,7 @@ function chart() {
  return `<div class="trend"><span class="kicker">Latest reported pain</span><div class="trend-score"><strong>${outcomes.at(-1).payload.pain}</strong><span>/10</span></div><svg viewBox="0 0 180 48" role="img" aria-label="${esc(desc)}" preserveAspectRatio="none"><path d="M4 10H176M4 26H176M4 42H176" stroke="#c6c8bc" stroke-dasharray="2 5"/><polyline points="${points}" fill="none" stroke="#667449" stroke-width="2.4"/>${xy.map(([x,y])=>`<rect x="${x-3}" y="${y-3}" width="6" height="6" fill="#667449"/>`).join("")}</svg></div>`;
 }
 function hero() {
- const c=current();return `<section class="casebanner" aria-label="Active case"><div class="caseinfo"><div class="avatar" aria-hidden="true">${esc(c.initials)}</div><div><div class="kicker">Demo case · ${esc(c.id)}</div><div class="case-picker"><select id="caseSelect" aria-label="Select synthetic case">${state.cases.map(x=>`<option value="${esc(x.id)}" ${x.id===c.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div><small>${esc(c.complaint || c.joint)} · <span class="age-band">Age ${esc(c.age)}</span></small></div></div>${chart()}</section>`;
+ const c=current();return `<section class="casebanner" aria-label="Active case"><div class="caseinfo"><div class="avatar" aria-hidden="true">${esc(c.initials)}</div><div><div class="kicker">Demo case · ${esc(c.id)}</div><div class="case-picker"><select id="caseSelect" aria-label="Select synthetic case">${state.cases.map(x=>`<option value="${esc(x.id)}" ${x.id===c.id?"selected":""}>${esc(x.name)}</option>`).join("")}<option value="new">+ Add another complaint</option></select></div><small>${esc(c.complaint || c.joint)} · <span class="age-band">Age ${esc(c.age)}</span></small></div></div>${chart()}</section>`;
 }
 const cardTitle = (k,title,sub="")=>`<div class="cardhead"><div class="cardlabel"><span class="iconbox">${icon(k)}</span><div><h2>${title}</h2>${sub?`<p>${sub}</p>`:""}</div></div></div>`;
 const btn=(name,label,style="secondary")=>`<button type="button" class="${style}" data-act="${name}">${label}</button>`;
@@ -70,10 +70,18 @@ function side() {
 function refCard(r) {
  return `<article class="sourceitem"><span class="kicker">${esc(r.title)}</span><h3>${esc(r.locator)}</h3><blockquote>${esc(r.span)}</blockquote>${r.iast?`<details><summary>IAST</summary><blockquote>${esc(r.iast)}</blockquote></details>`:""}<p>${esc(r.concept)}</p><p lang="hi">${esc(r.hi)}</p><p class="stamp">${esc(r.edition)}</p><a class="sourceurl" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">View source edition</a></article>`;
 }
+function draftContext(f) {
+ if(!f.proposal)return "";
+ const records=(f.contextIds||[]).map(id=>state.sources.find(r=>r.id===id)).filter(Boolean);
+ if(!records.length)return `<p class="helper" data-copy>${f.assisted?"No matching passages. AyurParam received the note alone.":"AyurParam received the note alone."}</p>`;
+ return `<details class="draft-context"><summary>Context for this draft</summary>
+  <p class="sub" data-copy>AyurParam received these passages with the note. Review citations separately before signing.</p>
+  ${records.map(refCard).join("")}</details>`;
+}
 function reviewForm(f) {
  if(!f.review)return "";
  const refs=f.refs||[];
- return `<section class="card" id="reviewSection">${cardTitle("case","Review decision",f.proposal?"Check each field against your visit note.":"Enter the practitioner’s documented observations and reasoning.")}<span class="pill">${f.proposal?"Draft for review":"Unsigned manual entry"}</span>
+ return `<section class="card" id="reviewSection">${cardTitle("case","Review decision",f.proposal?"Check each field against your visit note.":"Enter the practitioner’s documented observations and reasoning.")}<span class="pill">${f.proposal?"Draft for review":"Unsigned manual entry"}</span>${draftContext(f)}
  ${["finding","plan","rationale"].map((k,i)=>textArea(k,["Finding","Planned care","Practitioner’s rationale"][i],f[k],"required")).join("")}
  ${structuredForm(f)}<hr class="rule"><h3>Classical reference</h3><p class="sub">Search the local collection separately. Leave the reference blank if no passage supports the finding.</p><div class="actionrow">${btn("findrefs","Find candidate passages")}</div>
  ${f.searched?`<div class="refbox">${refs.length?`<label>Candidate passage<select name="reference_id"><option value="">Leave unlinked</option>${refs.map(r=>`<option value="${r.id}" ${f.reference_id===r.id?"selected":""}>${esc(r.title)} · ${esc(r.locator)}</option>`).join("")}</select></label>${refs.filter(r=>r.id===f.reference_id).map(refCard).join("")}${f.reference_id?check("support_confirmed","I checked the quoted passage and its context against the recorded finding.",f.support_confirmed,"required"):""}`:"No matching passage in this collection."}</div>`:""}
@@ -109,9 +117,15 @@ function timelineView() {
  return `<div class="grid"><section class="timeline"><div class="sectionHead"><h2>Visit history</h2><label class="history-filter">Show <select id="filter">${["All events","Decision","Delivery","Outcome","Adverse event","Check-in"].map(k=>`<option>${k}</option>`).join("")}</select></label></div><div id="eventList" class="stack">${state.events.map(eventCard).join("")||'<div class="empty"><h3>No signed visits yet</h3><p>Sign the first visit to start this case history.</p><button type="button" class="linkbtn" data-act="case">Open visit notes</button></div>'}</div></section><aside class="stack"><section class="card"><h2>Current decision</h2><p class="smallnote">${esc(decision()?.payload.plan||"No decision signed yet.")}</p>${btn("case",decision()?"Record a revision":"Record a decision","primary")}</section></aside></div>`;
 }
 function libraryView() {
- return `<div class="grid"><section class="card">${cardTitle("library","Find a passage","Search by wording or a clinical observation in English, Hindi or Sanskrit.")}
+ const counts=new Map();
+ for(const r of state.sources)counts.set(r.title,(counts.get(r.title)||0)+1);
+ return `<div class="grid"><section class="card">${cardTitle("library","Find a passage","Search the local collection in English, Hindi or Sanskrit.")}
  <form id="lookupForm"><label for="query">Search the collection</label><div class="searchrow"><input id="query" name="query" maxlength="500" required type="search" enterkeyhint="search" placeholder="Search wording or an observation"><button class="primary">Search</button></div></form><div class="search-shortcuts" role="group" aria-label="Browse passages">${["Pain when bending","Knee swelling","Dry cough","Headache","Itching","Sleep"].map(term=>`<button type="button" data-query="${term}">${term}</button>`).join("")}${btn("allSources","Show all passages","quiet")}</div><div id="results" aria-live="polite">${state.sources.map(refCard).join("")}</div></section>
- <aside class="stack"><section class="card sidecard"><span class="kicker">Collection</span><h2>${state.sources.length} passages</h2><p class="smallnote">Three classical texts and one CCRAS protocol heading. Assisted drafting can use up to three passages. A match does not establish a diagnosis.</p><a href="/sources" target="_blank" rel="noopener">About these sources</a></section><section class="card"><h2>About this casebook</h2><p class="smallnote">Read how passages were selected and tested.</p><a href="/report" target="_blank" rel="noopener">Open report</a></section></aside></div>`;
+ <aside class="stack"><section class="card sidecard"><span class="kicker">Collection</span><h2>${state.sources.length} passages</h2><p class="smallnote" data-copy>SandhiTrack searches a curated local library. AyurParam does not fetch or generate these passages.</p>
+ <details class="source-breakdown"><summary>Where do the passages come from?</summary>
+ <ul>${Array.from(counts,([title,n])=>`<li><span>${esc(title)}</span><strong>${n}</strong></li>`).join("")}</ul>
+ <p class="smallnote" data-copy>The CCRAS entry is a protocol heading. Each record links to its source edition.</p>
+ <p class="smallnote" data-copy>Enable “Use source context for drafting” to send up to three matching passages to AyurParam. Some complaints have no match.</p></details></section><section class="card"><h2>About this casebook</h2><p class="smallnote">Read how passages were selected and tested.</p><a href="/report" target="_blank" rel="noopener">Open report</a></section></aside></div>`;
 }
 function render() {
  if(!current())return;
@@ -139,7 +153,13 @@ function syncField(el) {
 }
 document.addEventListener("input",e=>syncField(e.target));
 document.addEventListener("change",async e=>{
- if(e.target.id==="caseSelect"){try{await refreshCase(e.target.value);}catch(err){notify(err.message);render();}}
+ if(e.target.id==="caseSelect"){
+  if(e.target.value==="new"){
+   e.target.value=state.id;
+   $("newCase").click();
+   return;
+  }
+  try{await refreshCase(e.target.value);}catch(err){notify(err.message);render();}}
  if(e.target.id==="filter"){const filtered=state.events.filter(r=>e.target.value==="All events"||r.kind===e.target.value);$("eventList").innerHTML=filtered.map(eventCard).join("")||'<p class="empty">No events of this type.</p>';}
 });
 let searchVersion=0;
@@ -172,7 +192,7 @@ document.addEventListener("click", async e=>{
    const baseId=decision()?.id??null;
    if(act==="extract"){b.dataset.busy="1";b.textContent="Preparing draft…";const data=await api("cases/"+caseId+"/extract",{note,assisted:!!f.assisted});
     if(f.note.trim()!==note)throw Error("The note changed during extraction. Extract the updated note.");
-    Object.assign(f,data.clinical);f.clinicalOpen=!!Object.keys(data.clinical||{}).length;f.safety=data.safety;f.proposal=data.id;for(const k of ["finding","plan","rationale"])f[k]=data.fields[k]?.text||"";state.model.ready=true;}
+    Object.assign(f,data.clinical);f.clinicalOpen=!!Object.keys(data.clinical||{}).length;f.safety=data.safety;f.contextIds=data.context_ids;f.proposal=data.id;for(const k of ["finding","plan","rationale"])f[k]=data.fields[k]?.text||"";state.model.ready=true;}
    f.review=true;f.revises=baseId;if(state.id===caseId){render();$("reviewSection")?.scrollIntoView({block:"start"});}
   }
   if(act==="discard"){

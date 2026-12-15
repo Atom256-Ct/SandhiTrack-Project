@@ -2,6 +2,15 @@
 // Translate interface labels only. Never rewrite saved notes or source text.
 (()=>{
  const terms={
+ "+ Add another complaint":["+ दूसरी समस्या जोड़ें","+ अन्यलक्षणं योजयत"],
+ "Where do the passages come from?":["ये अंश कहाँ से आए हैं?","एते अंशाः कुतः आगताः?"],
+ "SandhiTrack searches a curated local library. AyurParam does not fetch or generate these passages.":["SandhiTrack स्थानीय संग्रह में खोजता है। AyurParam इन अंशों को न तो ढूँढता है, न बनाता है।","SandhiTrack स्थानीयसङ्ग्रहे अन्वेषणं करोति। AyurParam एतान् अंशान् न अन्विष्यति न च रचयति।"],
+ "The CCRAS entry is a protocol heading. Each record links to its source edition.":["CCRAS की प्रविष्टि एक प्रोटोकॉल का शीर्षक है। प्रत्येक अंश के साथ मूल स्रोत का लिंक है।","CCRAS इत्यस्य प्रविष्टिः प्रोटोकॉलस्य शीर्षकम्। प्रत्येकस्य अंशस्य मूलस्रोतसः सम्पर्कसूत्रम् अस्ति।"],
+ "Enable “Use source context for drafting” to send up to three matching passages to AyurParam. Some complaints have no match.":["प्रारूप में स्रोत जोड़ने पर अधिकतम तीन संबंधित अंश AyurParam को भेजे जाते हैं। कुछ समस्याओं के लिए कोई अंश नहीं मिलता।","स्रोतांसि योजयत इति विकल्पेन अधिकतमं त्रयः अंशाः AyurParam प्रति प्रेष्यन्ते। केषाञ्चित् लक्षणानां सन्दर्भः न लभ्यते।"],
+ "Context for this draft":["इस प्रारूप के स्रोत","प्रारूपस्य स्रोतांसि"],
+ "AyurParam received these passages with the note. Review citations separately before signing.":["ये अंश नोट के साथ AyurParam को भेजे गए थे। हस्ताक्षर से पहले संदर्भ अलग से जाँचें।","लेखेन सह एते अंशाः AyurParam प्रति प्रेषिताः। हस्ताक्षरात् पूर्वं सन्दर्भान् परीक्षध्वम्।"],
+ "AyurParam received the note alone.":["AyurParam को केवल नोट भेजा गया था।","केवलं लेखः AyurParam प्रति प्रेषितः।"],
+ "No matching passages. AyurParam received the note alone.":["कोई अंश नहीं मिला। AyurParam को केवल नोट भेजा गया था।","अंशः न प्राप्तः। केवलं लेखः AyurParam प्रति प्रेषितः।"],
  "Visit notes":["भेंट के नोट","परामर्शविवरणम्"],"Follow-up":["अनुवर्ती भेंट","पुनर्दर्शनम्"],"History":["इतिहास","इतिहासः"],"Sources":["स्रोत","स्रोतांसि"],
  "+ New case":["+ नया केस","+ नूतनवृत्तम्"],"New demo case":["नया काल्पनिक केस","नूतनं काल्पनिकवृत्तम्"],"Fictional name":["काल्पनिक नाम","काल्पनिकं नाम"],"Age band":["आयु वर्ग","वयोवर्गः"],"Main complaint":["मुख्य समस्या","मुख्यलक्षणम्"],"Choose a complaint":["समस्या चुनें","लक्षणं चिनुत"],"Other (type your own)":["अन्य (स्वयं लिखें)","अन्यत् (लिखत)"],"Describe the complaint":["समस्या लिखें","लक्षणं लिखत"],"Create case":["केस बनाएँ","वृत्तं रचयत"],"This is a fictional demonstration case.":["यह एक काल्पनिक केस है।","इदं काल्पनिकं वृत्तम्।"],
  "Consultation note":["परामर्श का विवरण","परामर्शलेखः"],"Use sample note":["नमूना भरें","उदाहरणं पश्यत"],"Prepare draft":["प्रारूप बनाएँ","प्रारूपं रचयत"],"Enter manually":["स्वयं भरें","स्वयं लिखत"],"Use source context for drafting":["प्रारूप में स्रोत जोड़ें","स्रोतांसि योजयत"],"Recent entries":["हाल की प्रविष्टियाँ","नवीनलेखाः"],"View history":["इतिहास देखें","इतिहासं पश्यत"],
@@ -18,8 +27,8 @@
  function translate(){
   const lang=picker.value;
   document.documentElement.lang=lang;
-  for(const el of document.querySelectorAll("h1,h2,h3,button,label,summary,.notice small,span[id^='label-'],option")){
-   if(el.closest(".event,.case-picker,.sourceitem,#language"))continue;
+  for(const el of document.querySelectorAll("h1,h2,h3,button,label,summary,[data-copy],.notice small,span[id^='label-'],option")){
+   if(el.closest(".event,.sourceitem,#language")||(el.closest(".case-picker")&&el.value!=="new"))continue;
    for(const node of el.childNodes){
     if(node.nodeType!==3)continue;
     const text=node.nodeValue.trim();

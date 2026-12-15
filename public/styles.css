@@ -262,3 +262,9 @@ dialog::backdrop { background: #182f2a80; }
 .clinical .twocol{margin-top:14px}
 #checkin{width:min(92%,540px);margin:4vh auto}
 #checkin form{display:grid;gap:12px}
+
+.source-breakdown summary,.draft-context summary {color:var(--forest);padding:10px 0;line-height:1.45}
+.source-breakdown ul {list-style:none;margin:0;padding:0}
+.source-breakdown li {display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:9px 0;font-size:.9rem}
+.draft-context {border-block:1px solid var(--line);margin:14px 0;padding:4px 0}
+.draft-context[open] {padding-bottom:16px}

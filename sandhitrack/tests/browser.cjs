@@ -57,7 +57,8 @@ async function main() {
       assert.ok(nav.y+nav.height >= page.viewportSize().height-2,"Tab bar must be reachable at the bottom");
     }
     if(process.env.SANDHI_QA_DIR) await page.screenshot({path:path.join(process.env.SANDHI_QA_DIR,"desktop.png")});
-    await page.getByRole("button",{name:"+ New case"}).click();
+    await page.getByLabel("Select synthetic case").selectOption({label:"+ Add another complaint"});
+    assert.equal(await page.getByLabel("Select synthetic case").inputValue(),"ST-001");
     await page.getByLabel("Fictional name").fill("Custom Test");
     await page.getByLabel("Main complaint").selectOption("custom");
     await page.getByLabel("Describe the complaint").fill("Voice change after rehearsal");
@@ -76,9 +77,15 @@ async function main() {
     await page.getByRole("button",{name:"Use sample note"}).click();
     assert.match(await page.locator("#note").inputValue(),/shoulder pain/i);
     if(process.env.SANDHI_TEST_LIVE_MODEL==="1"){
+      await page.locator("#note").fill("Pain with shoulder flexion. Review the diary. The earlier record is incomplete.");
       await page.getByLabel("Use source context").check();
       await page.getByRole("button",{name:"Prepare draft"}).click({timeout:180000});
       await page.getByText("Draft for review",{exact:true}).waitFor({timeout:180000});
+      const context=page.getByText("Context for this draft",{exact:true});
+      await context.click({timeout:10000});
+      const quotes=page.locator(".draft-context article");
+      assert.ok((await quotes.count())>=1 && (await quotes.count())<=3);
+      await context.click();
     } else {
       await page.getByRole("button",{name:"Enter manually"}).click();
     }
@@ -122,6 +129,12 @@ async function main() {
     await page.locator("#filter").selectOption("Adverse event");
     assert.equal(await page.locator("#eventList .event").count(),1);
     await page.getByRole("button",{name:"Sources",exact:true}).click();
+    const summary=page.getByText("Where do the passages come from?",{exact:true});
+    await summary.click();
+    assert.equal(await page.locator(".source-breakdown li").count(),4);
+    const counts=await page.locator(".source-breakdown strong").allTextContents();
+    assert.equal(counts.reduce((total,v)=>total+Number(v),0),await page.locator("#results article").count());
+    assert.equal(await page.locator('a[href="/sources"]').count(),0);
     await page.getByRole("button",{name:"Dry cough",exact:true}).click();
     await page.locator("#results").getByText("dry and frequent coughs",{exact:true}).waitFor();
     await page.getByRole("button",{name:"Knee swelling",exact:true}).click();
