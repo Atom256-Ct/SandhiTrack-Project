@@ -60,6 +60,7 @@ async function main() {
     await page.getByLabel("Select synthetic case").selectOption({label:"+ Add another complaint"});
     assert.equal(await page.getByLabel("Select synthetic case").inputValue(),"ST-001");
     await page.getByLabel("Fictional name").fill("Custom Test");
+    assert.equal(await page.locator("#complaint optgroup option").count(),41);
     await page.getByLabel("Main complaint").selectOption("custom");
     await page.getByLabel("Describe the complaint").fill("Voice change after rehearsal");
     await page.getByLabel("This is a fictional").check();
@@ -67,6 +68,26 @@ async function main() {
     await page.getByText("Voice change after rehearsal",{exact:false}).waitFor();
     await page.getByRole("button",{name:"Use sample note"}).click();
     assert.match(await page.locator("#note").inputValue(),/Voice change after rehearsal/);
+    if(process.env.SANDHI_TEST_LIVE_MODEL==="1"){
+      await page.getByRole("button",{name:"Prepare draft"}).click({timeout:45000});
+      const reason=page.locator('textarea[name="rationale"]');
+      await reason.waitFor({timeout:25000});
+      assert.equal(await reason.inputValue(),"The diary records how symptoms affect daily activities.");
+      await page.getByRole("button",{name:"Reject draft"}).click();
+      await page.getByRole("button",{name:"Use sample note"}).waitFor();
+    }
+    const noteText=await page.locator("#note").inputValue();
+    for(const [lang,label] of [["hi","कंधे में दर्द"],["sa","स्कन्धशूलम्"]]){
+      await page.locator("#language").selectOption(lang);
+      await page.locator("#newCase").click();
+      assert.equal(await page.locator('#complaint option[value="Shoulder pain"]').textContent(),label);
+      assert.ok((await page.locator("#complaint optgroup option").allTextContents()).every(x=>/[ऀ-ॿ]/.test(x)));
+      await page.locator("#complaint").selectOption({label});
+      assert.equal(await page.locator("#complaint").inputValue(),"Shoulder pain");
+      await page.locator("#closeDialog").click();
+      assert.equal(await page.locator("#note").inputValue(),noteText);
+    }
+    await page.locator("#language").selectOption("en");
     await page.getByRole("button",{name:"+ New case"}).click();
     assert.equal(await page.getByLabel("Describe the complaint").isVisible(),false);
     await page.getByLabel("Fictional name").fill("Demo Test");

@@ -271,5 +271,238 @@
       "संधिवात"
     ],
     "edition": "CCRAS, Clinical Research Protocols for Traditional Health Sciences"
+  },
+  {
+    "id": "CS-CI-28-37A",
+    "title": "Charaka Samhita",
+    "locator": "Chikitsa Sthana 28.37, first half",
+    "span": "वातपूर्णदृतिस्पर्शः शोथः सन्धिगतेऽनिले",
+    "iast": "vātapūrṇadṛtisparśaḥ śothaḥ sandhigate’nile",
+    "hi": "जोड़ की सूजन के स्पर्श की तुलना हवा भरी मशक से की गई है।",
+    "concept": "The description compares the feel of joint swelling to an air-filled skin bag.",
+    "url": "https://www.siva.sh/caraka-samhita/chikitsa-sthana/28/36-40",
+    "terms": [
+      "joint",
+      "fullness",
+      "swelling",
+      "स्पर्श",
+      "सूजन",
+      "वातपूर्णदृतिस्पर्शः"
+    ],
+    "edition": "Siva.sh Sanskrit transcription"
+  },
+  {
+    "id": "CS-CI-28-28",
+    "title": "Charaka Samhita",
+    "locator": "Chikitsa Sthana 28.28, opening phrase",
+    "span": "कासः कण्ठास्यशोषश्च श्वासश्चामाशयस्थिते",
+    "iast": "kāsaḥ kaṇṭhāsyaśoṣaś ca śvāsaś cāmāśayasthite",
+    "hi": "पंक्ति में खाँसी और गले व मुँह के सूखेपन का वर्णन है।",
+    "concept": "The line mentions cough and dryness of the throat and mouth.",
+    "url": "https://www.siva.sh/caraka-samhita/chikitsa-sthana/28/28",
+    "terms": [
+      "throat",
+      "parched",
+      "mouth",
+      "शोष",
+      "गला",
+      "मुँह"
+    ],
+    "edition": "Siva.sh Sanskrit transcription"
+  },
+  {
+    "id": "CS-SU-21-36",
+    "title": "Charaka Samhita",
+    "locator": "Sutra Sthana 21.36, first half",
+    "span": "निद्रायत्तं सुखं दुःखं पुष्टिः कार्श्यं बलाबलम्",
+    "iast": "nidrāyattaṃ sukhaṃ duḥkhaṃ puṣṭiḥ kārśyaṃ balābalam",
+    "hi": "इस अंश में नींद, सुख और बल का संबंध बताया गया है।",
+    "concept": "The passage discusses sleep in relation to well-being and strength.",
+    "url": "https://www.siva.sh/caraka-samhita/sutra-sthana/21/36-40",
+    "terms": [
+      "sleep",
+      "strength",
+      "rest",
+      "निद्रा",
+      "विश्राम",
+      "बल"
+    ],
+    "edition": "Siva.sh Sanskrit transcription"
+  },
+  {
+    "id": "SS-NI-1-27",
+    "title": "Sushruta Samhita",
+    "locator": "Nidana Sthana 1.27, second half",
+    "span": "स्नायुप्राप्तः स्तम्भकम्पौ शूलमाक्षेपणं तथा",
+    "iast": "snāyuprāptaḥ stambhakampau śūlamākṣepaṇaṃ tathā",
+    "hi": "स्नायु के प्रसंग में अकड़न और कम्पन का उल्लेख है।",
+    "concept": "Stiffness and trembling appear together in the discussion of snāyu.",
+    "url": "https://www.siva.sh/sushruta-samhita/nidana-sthana/1/26-30",
+    "terms": [
+      "tremor",
+      "stiffness",
+      "tendon",
+      "कम्पन",
+      "अकड़न",
+      "जकड़न",
+      "स्तम्भकम्पौ"
+    ],
+    "edition": "Siva.sh Sanskrit transcription"
+  },
+  {
+    "id": "SS-UT-6-8",
+    "title": "Sushruta Samhita",
+    "locator": "Uttara Tantra 6.8, first half",
+    "span": "उष्णाभिनन्दा गुरुताऽक्षिशोफः कण्डूपदेहौ सितताऽतिशैत्यम्",
+    "iast": "uṣṇābhinandā gurutā’kṣiśophaḥ kaṇḍūpadehau sitatātiśaityam",
+    "hi": "इस वर्णन में आँखों में भारीपन, सूजन और खुजली है।",
+    "concept": "The description includes heavy, swollen and itchy eyes.",
+    "url": "https://www.siva.sh/sushruta-samhita/uttara-tantra/6/6-10",
+    "terms": [
+      "eyes",
+      "eyelid",
+      "eye",
+      "itchy",
+      "ocular",
+      "आँख",
+      "नेत्र",
+      "अक्षिशोफः"
+    ],
+    "edition": "Siva.sh Sanskrit transcription"
+  },
+  {
+    "id": "SS-UT-20-3",
+    "title": "Sushruta Samhita",
+    "locator": "Uttara Tantra 20.3, first half",
+    "span": "कर्णशूलं प्रणादश्च बाधिर्यं क्ष्वेड एव च",
+    "iast": "karṇaśūlaṃ praṇādaś ca bādhiryaṃ kṣveḍa eva ca",
+    "hi": "इस सूची में कान में दर्द, आवाज़ आना और सुनाई कम देना शामिल हैं।",
+    "concept": "The list includes ear pain, ringing and loss of hearing.",
+    "url": "https://www.siva.sh/sushruta-samhita/uttara-tantra/20/",
+    "terms": [
+      "hearing",
+      "ear",
+      "ringing",
+      "earache",
+      "tinnitus",
+      "कान",
+      "कर्णशूलं",
+      "बाधिर्यं"
+    ],
+    "edition": "Siva.sh Sanskrit transcription"
+  },
+  {
+    "id": "AH-NI-2-5",
+    "title": "Ashtanga Hridaya",
+    "locator": "Nidana Sthana 2.5, second half",
+    "span": "कुर्वन्तो गात्रमत्युष्णं ज्वरं निर्वर्तयन्ति ते",
+    "iast": "kurvanto gātramatyuṣṇaṃ jvaraṃ nirvartayanti te",
+    "hi": "ज्वर के अध्याय में शरीर का बहुत गर्म होना बताया गया है।",
+    "concept": "The passage describes bodily heat in the chapter on fever.",
+    "url": "https://www.siva.sh/astanga-hrudaya/nidana-sthana/2/",
+    "terms": [
+      "fever",
+      "heat",
+      "गर्म",
+      "ज्वर",
+      "बुखार"
+    ],
+    "edition": "Siva.sh Sanskrit transcription"
+  },
+  {
+    "id": "AH-NI-2-11",
+    "title": "Ashtanga Hridaya",
+    "locator": "Nidana Sthana 2.11, excerpt",
+    "span": "पादयोः सुप्तता स्तम्भः",
+    "iast": "pādayoḥ suptatā stambhaḥ",
+    "hi": "ज्वर के प्रसंग में पैरों का सुन्न होना और अकड़न वर्णित है।",
+    "concept": "The fever chapter mentions numbness and stiffness of the feet.",
+    "url": "https://www.siva.sh/astanga-hrudaya/nidana-sthana/2/11-15",
+    "terms": [
+      "numbness",
+      "foot",
+      "feet",
+      "numb",
+      "सुन्न",
+      "पैर",
+      "सुप्तता"
+    ],
+    "edition": "Siva.sh Sanskrit transcription"
+  },
+  {
+    "id": "AH-NI-2-12",
+    "title": "Ashtanga Hridaya",
+    "locator": "Nidana Sthana 2.12, first half",
+    "span": "विश्लेष इव सन्धीनां साद ऊर्वोः कटीग्रहः",
+    "iast": "viśleṣa iva sandhīnāṃ sāda ūrvoḥ kaṭīgrahaḥ",
+    "hi": "ज्वर के प्रसंग में जाँघों की थकान और कमर की जकड़न बताई गई है।",
+    "concept": "The fever chapter mentions tired thighs and lower back stiffness.",
+    "url": "https://www.siva.sh/astanga-hrudaya/nidana-sthana/2/11-15",
+    "terms": [
+      "lumbar",
+      "waist",
+      "back",
+      "thighs",
+      "कमर",
+      "कटि",
+      "कटीग्रहः"
+    ],
+    "edition": "Siva.sh Sanskrit transcription"
+  },
+  {
+    "id": "AH-NI-2-14",
+    "title": "Ashtanga Hridaya",
+    "locator": "Nidana Sthana 2.14, first half",
+    "span": "स्कन्धयोर् मथनं बाह्वोर् भेदः पीडनमंसयोः",
+    "iast": "skandhayor mathanaṃ bāhvor bhedaḥ pīḍanamaṃsayoḥ",
+    "hi": "ज्वर के अध्याय में कंधों पर दबाव और बाँहों में तकलीफ का उल्लेख है।",
+    "concept": "The fever chapter describes shoulder pressure and arm discomfort.",
+    "url": "https://www.siva.sh/astanga-hrudaya/nidana-sthana/2/11-15",
+    "terms": [
+      "shoulder",
+      "shoulders",
+      "arm",
+      "arms",
+      "कंधा",
+      "कंधे",
+      "बाँह",
+      "स्कन्धयोर्"
+    ],
+    "edition": "Siva.sh Sanskrit transcription"
+  },
+  {
+    "id": "AH-NI-2-15",
+    "title": "Ashtanga Hridaya",
+    "locator": "Nidana Sthana 2.15, first half",
+    "span": "निस्तोदः शङ्खयोर्मूर्ध्नि वेदना विरसास्यता",
+    "iast": "nistodaḥ śaṅkhayor mūrdhni vedanā virasāsyatā",
+    "hi": "ज्वर के प्रसंग में कनपटियों में चुभन और सिर में दर्द वर्णित है।",
+    "concept": "The fever chapter describes a pricking sensation at the temples and pain in the head.",
+    "url": "https://www.siva.sh/astanga-hrudaya/nidana-sthana/2/11-15",
+    "terms": [
+      "temples",
+      "temple",
+      "pricking",
+      "कनपटी",
+      "शिरः"
+    ],
+    "edition": "Siva.sh Sanskrit transcription"
+  },
+  {
+    "id": "AH-SU-4-9",
+    "title": "Ashtanga Hridaya",
+    "locator": "Sutra Sthana 4.9, opening compound",
+    "span": "शिरोऽर्तीन्द्रियदौर्बल्यमन्यास्तम्भार्दितं",
+    "iast": "śiro’rtīndriyadaurbalyamanyāstambhārditaṃ",
+    "hi": "छींक के प्रसंग में सिर की तकलीफ और गर्दन में अकड़न का उल्लेख है।",
+    "concept": "The passage on sneezing includes head discomfort and neck stiffness.",
+    "url": "https://www.siva.sh/astanga-hrudaya/sutra-sthana/4/6-10",
+    "terms": [
+      "neck",
+      "cervical",
+      "गर्दन",
+      "मन्यास्तम्भ"
+    ],
+    "edition": "Siva.sh Sanskrit transcription"
   }
 ]

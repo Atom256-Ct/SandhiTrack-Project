@@ -146,33 +146,33 @@
   "search": "BM25 + multilingual E5 RRF",
   "retrieval": {
     "en": {
-      "queries": 13,
-      "top1": 11,
-      "hit_at_3": 11,
-      "returned_at_3": 17
+      "queries": 19,
+      "top1": 16,
+      "hit_at_3": 17,
+      "returned_at_3": 31
     },
     "hi": {
-      "queries": 9,
-      "top1": 7,
-      "hit_at_3": 8,
-      "returned_at_3": 17
+      "queries": 12,
+      "top1": 11,
+      "hit_at_3": 11,
+      "returned_at_3": 25
     },
     "sa": {
-      "queries": 4,
-      "top1": 4,
-      "hit_at_3": 4,
-      "returned_at_3": 4
+      "queries": 7,
+      "top1": 7,
+      "hit_at_3": 7,
+      "returned_at_3": 7
     },
     "all": {
-      "queries": 26,
-      "top1": 22,
-      "hit_at_3": 23,
-      "returned_at_3": 38
+      "queries": 38,
+      "top1": 34,
+      "hit_at_3": 35,
+      "returned_at_3": 63
     }
   },
   "negatives": 4,
   "correct_abstentions": 4,
-  "median_lookup_ms": 6.715,
+  "median_lookup_ms": 3.686,
   "queries": [
     {
       "language": "en",
@@ -180,7 +180,8 @@
       "expected": "CS-CI-28-37",
       "retrieved": [
         "CS-CI-28-37",
-        "SS-NI-1-28"
+        "SS-NI-1-28",
+        "AH-NI-2-15"
       ]
     },
     {
@@ -198,7 +199,7 @@
       "retrieved": [
         "SS-NI-1-JOINT",
         "SS-NI-1-61",
-        "CCRAS-3-1"
+        "CS-CI-28-37A"
       ]
     },
     {
@@ -207,8 +208,8 @@
       "expected": "SS-NI-1-JOINT",
       "retrieved": [
         "SS-NI-1-JOINT",
-        "SS-NI-1-28",
-        "SS-NI-1-61"
+        "CS-CI-28-37A",
+        "SS-NI-1-28"
       ]
     },
     {
@@ -217,7 +218,8 @@
       "expected": "SS-NI-1-61",
       "retrieved": [
         "SS-NI-1-61",
-        "CCRAS-3-1"
+        "CCRAS-3-1",
+        "SS-UT-6-8"
       ]
     },
     {
@@ -261,8 +263,8 @@
       "query": "घुटना मोड़ने में दर्द",
       "expected": "CS-CI-28-37",
       "retrieved": [
-        "SS-NI-1-61",
         "CS-CI-28-37",
+        "SS-NI-1-61",
         "SS-NI-1-JOINT"
       ]
     },
@@ -272,8 +274,8 @@
       "expected": "CS-CI-28-37",
       "retrieved": [
         "CS-CI-28-37",
-        "SS-NI-1-61",
-        "SS-NI-1-JOINT"
+        "AH-NI-2-11",
+        "SS-NI-1-61"
       ]
     },
     {
@@ -282,8 +284,8 @@
       "expected": "SS-NI-1-JOINT",
       "retrieved": [
         "SS-NI-1-JOINT",
-        "SS-NI-1-28",
-        "SS-NI-1-61"
+        "CS-CI-28-37A",
+        "SS-NI-1-28"
       ]
     },
     {
@@ -301,7 +303,8 @@
       "query": "चलने पर पैर काँपना",
       "expected": "SS-NI-1-62-63",
       "retrieved": [
-        "SS-NI-1-62-63"
+        "SS-NI-1-62-63",
+        "AH-NI-2-11"
       ]
     },
     {
@@ -309,7 +312,8 @@
       "query": "शुरुआती कदम डगमगाते हैं",
       "expected": "SS-NI-1-62-63",
       "retrieved": [
-        "AH-SU-1-6"
+        "AH-SU-1-6",
+        "SS-UT-20-3"
       ]
     },
     {
@@ -349,7 +353,8 @@
       "query": "Dry cough",
       "expected": "SS-V3-357",
       "retrieved": [
-        "SS-V3-357"
+        "SS-V3-357",
+        "CS-CI-28-28"
       ]
     },
     {
@@ -365,7 +370,8 @@
       "query": "खुजली",
       "expected": "SS-V3-387",
       "retrieved": [
-        "SS-V3-387"
+        "SS-V3-387",
+        "SS-UT-6-8"
       ]
     },
     {
@@ -373,6 +379,7 @@
       "query": "Sleep difficulty",
       "expected": "SS-V3-213",
       "retrieved": [
+        "CS-SU-21-36",
         "SS-V3-213"
       ]
     },
@@ -411,10 +418,112 @@
       "retrieved": []
     },
     {
-      "language": "none",
+      "language": "en",
       "query": "Ear ringing",
+      "expected": "SS-UT-20-3",
+      "retrieved": [
+        "SS-UT-20-3"
+      ]
+    },
+    {
+      "language": "none",
+      "query": "Laptop charging",
       "expected": null,
       "retrieved": []
+    },
+    {
+      "language": "hi",
+      "query": "गर्दन में अकड़न",
+      "expected": "AH-SU-4-9",
+      "retrieved": [
+        "AH-SU-4-9",
+        "SS-NI-1-27",
+        "AH-NI-2-11"
+      ]
+    },
+    {
+      "language": "en",
+      "query": "Shoulder pressure",
+      "expected": "AH-NI-2-14",
+      "retrieved": [
+        "AH-NI-2-14"
+      ]
+    },
+    {
+      "language": "hi",
+      "query": "कमर",
+      "expected": "AH-NI-2-12",
+      "retrieved": [
+        "AH-NI-2-12"
+      ]
+    },
+    {
+      "language": "sa",
+      "query": "सुप्तता",
+      "expected": "AH-NI-2-11",
+      "retrieved": [
+        "AH-NI-2-11"
+      ]
+    },
+    {
+      "language": "en",
+      "query": "Fever",
+      "expected": "AH-NI-2-5",
+      "retrieved": [
+        "AH-NI-2-5",
+        "AH-NI-2-15",
+        "AH-NI-2-11"
+      ]
+    },
+    {
+      "language": "en",
+      "query": "Itchy eyes",
+      "expected": "SS-UT-6-8",
+      "retrieved": [
+        "SS-UT-6-8"
+      ]
+    },
+    {
+      "language": "en",
+      "query": "Throat dryness",
+      "expected": "CS-CI-28-28",
+      "retrieved": [
+        "CS-CI-28-28",
+        "SS-V3-357"
+      ]
+    },
+    {
+      "language": "sa",
+      "query": "स्तम्भकम्पौ",
+      "expected": "SS-NI-1-27",
+      "retrieved": [
+        "SS-NI-1-27"
+      ]
+    },
+    {
+      "language": "hi",
+      "query": "कनपटी",
+      "expected": "AH-NI-2-15",
+      "retrieved": [
+        "AH-NI-2-15"
+      ]
+    },
+    {
+      "language": "en",
+      "query": "Sleep and strength",
+      "expected": "CS-SU-21-36",
+      "retrieved": [
+        "CS-SU-21-36",
+        "SS-V3-213"
+      ]
+    },
+    {
+      "language": "sa",
+      "query": "वातपूर्णदृतिस्पर्शः",
+      "expected": "CS-CI-28-37A",
+      "retrieved": [
+        "CS-CI-28-37A"
+      ]
     }
   ],
   "safety": [
@@ -474,19 +583,20 @@
     "drafting": "structured",
     "pinned_download_revision": "b98a2c78ac3c2560c4f88fe5fbb0d95912309d7d",
     "notes": 50,
-    "exact_matches": 123,
+    "exact_matches": 131,
     "expected_nonempty": 133,
-    "predicted_nonempty": 133,
+    "predicted_nonempty": 132,
     "device": "cuda4",
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
     "fixture_type": "Synthetic, no independent adjudication",
     "latency_scope": "Serial loopback requests to loaded worker, including span validation",
-    "median_latency_s": 0.497,
-    "p95_latency_s": 0.627,
+    "median_latency_s": 0.372,
+    "p95_latency_s": 0.396,
     "p95_method": "nearest rank",
     "manual_fallbacks": 0,
-    "field_exact_f1": 0.924812030075188,
-    "field_exact_precision": 0.924812030075188,
-    "field_exact_recall": 0.924812030075188,
+    "field_exact_f1": 0.9886792452830189,
+    "field_exact_precision": 0.9924242424242424,
+    "field_exact_recall": 0.9849624060150376,
     "results": [
       {
         "id": "SYN-01",
@@ -497,7 +607,7 @@
           "rationale": "The entries capture symptoms between visits."
         },
         "manual_reason": "",
-        "latency_s": 1.945292
+        "latency_s": 1.37224
       },
       {
         "id": "SYN-02",
@@ -508,7 +618,7 @@
           "rationale": "A consistent scale will help compare visits."
         },
         "manual_reason": "",
-        "latency_s": 0.652439
+        "latency_s": 0.370334
       },
       {
         "id": "SYN-03",
@@ -519,7 +629,7 @@
           "rationale": ""
         },
         "manual_reason": "",
-        "latency_s": 0.381537
+        "latency_s": 0.256535
       },
       {
         "id": "SYN-04",
@@ -530,7 +640,7 @@
           "rationale": "Stair use is the activity the patient wants to track."
         },
         "manual_reason": "",
-        "latency_s": 0.511352
+        "latency_s": 0.387247
       },
       {
         "id": "SYN-05",
@@ -541,7 +651,7 @@
           "rationale": "The earlier note did not describe function."
         },
         "manual_reason": "",
-        "latency_s": 0.412528
+        "latency_s": 0.259168
       },
       {
         "id": "SYN-06",
@@ -552,7 +662,7 @@
           "rationale": "The baseline measurement was incomplete."
         },
         "manual_reason": "",
-        "latency_s": 0.478484
+        "latency_s": 0.385856
       },
       {
         "id": "SYN-07",
@@ -563,7 +673,7 @@
           "rationale": "The pattern varied between mornings."
         },
         "manual_reason": "",
-        "latency_s": 0.496043
+        "latency_s": 0.376097
       },
       {
         "id": "SYN-08",
@@ -574,7 +684,7 @@
           "rationale": "The earlier record mentioned swelling."
         },
         "manual_reason": "",
-        "latency_s": 0.538557
+        "latency_s": 0.376685
       },
       {
         "id": "SYN-09",
@@ -585,7 +695,7 @@
           "rationale": "The patient used a different scale last time."
         },
         "manual_reason": "",
-        "latency_s": 0.498745
+        "latency_s": 0.368232
       },
       {
         "id": "SYN-10",
@@ -596,7 +706,7 @@
           "rationale": ""
         },
         "manual_reason": "",
-        "latency_s": 0.370599
+        "latency_s": 0.275747
       },
       {
         "id": "SYN-11",
@@ -607,7 +717,7 @@
           "rationale": "डायरी से दिनों का अंतर समझने में मदद मिलेगी।"
         },
         "manual_reason": "",
-        "latency_s": 0.58061
+        "latency_s": 0.376942
       },
       {
         "id": "SYN-12",
@@ -618,7 +728,7 @@
           "rationale": "पिछली रिपोर्ट में यह जानकारी अधूरी थी।"
         },
         "manual_reason": "",
-        "latency_s": 0.520471
+        "latency_s": 0.378526
       },
       {
         "id": "SYN-13",
@@ -629,7 +739,7 @@
           "rationale": "The entries capture symptoms between visits."
         },
         "manual_reason": "",
-        "latency_s": 0.35478
+        "latency_s": 0.273095
       },
       {
         "id": "SYN-14",
@@ -640,7 +750,7 @@
           "rationale": "A consistent scale will help compare visits."
         },
         "manual_reason": "",
-        "latency_s": 0.524846
+        "latency_s": 0.372122
       },
       {
         "id": "SYN-15",
@@ -651,7 +761,7 @@
           "rationale": "The onset date was unclear in the history."
         },
         "manual_reason": "",
-        "latency_s": 0.45981
+        "latency_s": 0.383789
       },
       {
         "id": "SYN-16",
@@ -662,7 +772,7 @@
           "rationale": "Stair use is the activity the patient wants to track."
         },
         "manual_reason": "",
-        "latency_s": 0.537948
+        "latency_s": 0.403582
       },
       {
         "id": "SYN-17",
@@ -673,7 +783,7 @@
           "rationale": ""
         },
         "manual_reason": "",
-        "latency_s": 0.318669
+        "latency_s": 0.258716
       },
       {
         "id": "SYN-18",
@@ -684,7 +794,7 @@
           "rationale": "The baseline measurement was incomplete."
         },
         "manual_reason": "",
-        "latency_s": 0.480461
+        "latency_s": 0.370667
       },
       {
         "id": "SYN-19",
@@ -695,7 +805,7 @@
           "rationale": "The pattern varied between mornings."
         },
         "manual_reason": "",
-        "latency_s": 0.547449
+        "latency_s": 0.390727
       },
       {
         "id": "SYN-20",
@@ -706,7 +816,7 @@
           "rationale": "The earlier record mentioned swelling."
         },
         "manual_reason": "",
-        "latency_s": 0.512946
+        "latency_s": 0.396468
       },
       {
         "id": "SYN-21",
@@ -717,7 +827,7 @@
           "rationale": "The patient used a different scale last time."
         },
         "manual_reason": "",
-        "latency_s": 0.401214
+        "latency_s": 0.256977
       },
       {
         "id": "SYN-22",
@@ -728,7 +838,7 @@
           "rationale": "The length of stiffness varied across days."
         },
         "manual_reason": "",
-        "latency_s": 0.556299
+        "latency_s": 0.385333
       },
       {
         "id": "SYN-23",
@@ -739,7 +849,7 @@
           "rationale": "डायरी से दिनों का अंतर समझने में मदद मिलेगी।"
         },
         "manual_reason": "",
-        "latency_s": 0.50158
+        "latency_s": 0.38042
       },
       {
         "id": "SYN-24",
@@ -750,7 +860,7 @@
           "rationale": ""
         },
         "manual_reason": "",
-        "latency_s": 0.361758
+        "latency_s": 0.267429
       },
       {
         "id": "SYN-25",
@@ -761,7 +871,7 @@
           "rationale": "The entries capture symptoms between visits."
         },
         "manual_reason": "",
-        "latency_s": 0.529284
+        "latency_s": 0.372314
       },
       {
         "id": "SYN-26",
@@ -772,7 +882,7 @@
           "rationale": "A consistent scale will help compare visits."
         },
         "manual_reason": "",
-        "latency_s": 0.531306
+        "latency_s": 0.382479
       },
       {
         "id": "SYN-27",
@@ -783,7 +893,7 @@
           "rationale": "The onset date was unclear in the history."
         },
         "manual_reason": "",
-        "latency_s": 0.512427
+        "latency_s": 0.35852
       },
       {
         "id": "SYN-28",
@@ -794,7 +904,7 @@
           "rationale": "Stair use is the activity the patient wants to track."
         },
         "manual_reason": "",
-        "latency_s": 0.513388
+        "latency_s": 0.375089
       },
       {
         "id": "SYN-29",
@@ -805,7 +915,7 @@
           "rationale": "The earlier note did not describe function."
         },
         "manual_reason": "",
-        "latency_s": 0.414735
+        "latency_s": 0.253369
       },
       {
         "id": "SYN-30",
@@ -816,7 +926,7 @@
           "rationale": "The baseline measurement was incomplete."
         },
         "manual_reason": "",
-        "latency_s": 0.563412
+        "latency_s": 0.369544
       },
       {
         "id": "SYN-31",
@@ -827,7 +937,7 @@
           "rationale": ""
         },
         "manual_reason": "",
-        "latency_s": 0.337593
+        "latency_s": 0.25675
       },
       {
         "id": "SYN-32",
@@ -838,7 +948,7 @@
           "rationale": "The earlier record mentioned swelling."
         },
         "manual_reason": "",
-        "latency_s": 0.494922
+        "latency_s": 0.35991
       },
       {
         "id": "SYN-33",
@@ -849,7 +959,7 @@
           "rationale": "The earlier note had no dates."
         },
         "manual_reason": "",
-        "latency_s": 0.533938
+        "latency_s": 0.382517
       },
       {
         "id": "SYN-34",
@@ -860,18 +970,18 @@
           "rationale": "The patient wants to compare weekday and weekend sleep."
         },
         "manual_reason": "",
-        "latency_s": 0.541859
+        "latency_s": 0.379671
       },
       {
         "id": "SYN-35",
         "language": "en",
         "prediction": {
-          "finding": "Record the reported impact on speaking.",
-          "plan": "A dry cough interrupted a conversation.",
+          "finding": "A dry cough interrupted a conversation.",
+          "plan": "Record the reported impact on speaking.",
           "rationale": ""
         },
         "manual_reason": "",
-        "latency_s": 0.365434
+        "latency_s": 0.257909
       },
       {
         "id": "SYN-36",
@@ -882,7 +992,7 @@
           "rationale": "The previous record mentions only the left arm."
         },
         "manual_reason": "",
-        "latency_s": 0.466242
+        "latency_s": 0.367418
       },
       {
         "id": "SYN-37",
@@ -893,7 +1003,7 @@
           "rationale": "The paper diary and visit history give different times."
         },
         "manual_reason": "",
-        "latency_s": 0.550899
+        "latency_s": 0.371627
       },
       {
         "id": "SYN-38",
@@ -904,7 +1014,7 @@
           "rationale": ""
         },
         "manual_reason": "",
-        "latency_s": 0.240137
+        "latency_s": 0.146523
       },
       {
         "id": "SYN-39",
@@ -915,7 +1025,7 @@
           "rationale": "The baseline log includes dressing and reaching."
         },
         "manual_reason": "",
-        "latency_s": 0.516003
+        "latency_s": 0.366923
       },
       {
         "id": "SYN-40",
@@ -926,7 +1036,7 @@
           "rationale": "The prior record did not distinguish travel days."
         },
         "manual_reason": "",
-        "latency_s": 0.544276
+        "latency_s": 0.376297
       },
       {
         "id": "SYN-41",
@@ -937,7 +1047,7 @@
           "rationale": ""
         },
         "manual_reason": "",
-        "latency_s": 0.370563
+        "latency_s": 0.270764
       },
       {
         "id": "SYN-42",
@@ -945,10 +1055,10 @@
         "prediction": {
           "finding": "The patient reported a change in sitting tolerance.",
           "plan": "Compare the current entry with last month's record.",
-          "rationale": "The lower back felt uncomfortable after sitting."
+          "rationale": ""
         },
         "manual_reason": "",
-        "latency_s": 0.444578
+        "latency_s": 0.383897
       },
       {
         "id": "SYN-43",
@@ -959,18 +1069,18 @@
           "rationale": "The timing varies across the recorded days."
         },
         "manual_reason": "",
-        "latency_s": 0.627484
+        "latency_s": 0.386778
       },
       {
         "id": "SYN-44",
         "language": "en",
         "prediction": {
           "finding": "The patient described a change in hearing on the left.",
-          "plan": "",
-          "rationale": "Check which side was documented last time."
+          "plan": "Check which side was documented last time.",
+          "rationale": ""
         },
         "manual_reason": "",
-        "latency_s": 0.339286
+        "latency_s": 0.314643
       },
       {
         "id": "SYN-45",
@@ -981,18 +1091,18 @@
           "rationale": "इससे रोज़ के काम में अंतर समझ आएगा।"
         },
         "manual_reason": "",
-        "latency_s": 0.461682
+        "latency_s": 0.386842
       },
       {
         "id": "SYN-46",
         "language": "hi",
         "prediction": {
-          "finding": "पिछली बार दर्द बाईं ओर था।",
-          "plan": "दाहिनी कलाई में दर्द दर्ज हुआ।",
-          "rationale": "पिछली प्रविष्टि से तुलना करें।"
+          "finding": "दाहिनी कलाई में दर्द दर्ज हुआ।",
+          "plan": "पिछली प्रविष्टि से तुलना करें।",
+          "rationale": "पिछली बार दर्द बाईं ओर था।"
         },
         "manual_reason": "",
-        "latency_s": 0.469746
+        "latency_s": 0.380794
       },
       {
         "id": "SYN-47",
@@ -1003,7 +1113,7 @@
           "rationale": ""
         },
         "manual_reason": "",
-        "latency_s": 0.353763
+        "latency_s": 0.271361
       },
       {
         "id": "SYN-48",
@@ -1014,18 +1124,18 @@
           "rationale": "काम के समय में बदलाव हुआ है।"
         },
         "manual_reason": "",
-        "latency_s": 0.457672
+        "latency_s": 0.382889
       },
       {
         "id": "SYN-49",
         "language": "hi",
         "prediction": {
           "finding": "पेट में दर्द की शिकायत थी।",
-          "plan": "पहले की प्रविष्टि में दिनों की संख्या नहीं है।",
-          "rationale": "डायरी में दर्ज दिन गिनें।"
+          "plan": "डायरी में दर्ज दिन गिनें।",
+          "rationale": "पहले की प्रविष्टि में दिनों की संख्या नहीं है।"
         },
         "manual_reason": "",
-        "latency_s": 0.512871
+        "latency_s": 0.362389
       },
       {
         "id": "SYN-50",
@@ -1036,10 +1146,9 @@
           "rationale": ""
         },
         "manual_reason": "",
-        "latency_s": 0.217298
+        "latency_s": 0.153403
       }
-    ],
-    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU"
+    ]
   },
   "knee": {
     "model": "bharatgenai/AyurParam",
@@ -1053,8 +1162,8 @@
     "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
     "fixture_type": "Synthetic, no independent adjudication",
     "latency_scope": "Serial loopback requests to loaded worker, including span validation",
-    "median_latency_s": 0.48,
-    "p95_latency_s": 0.575,
+    "median_latency_s": 0.381,
+    "p95_latency_s": 0.405,
     "p95_method": "nearest rank",
     "manual_fallbacks": 0,
     "field_exact_f1": 1.0,
@@ -1070,7 +1179,7 @@
           "rationale": "The previous exam lacked a comparison."
         },
         "manual_reason": "",
-        "latency_s": 0.71995
+        "latency_s": 0.370357
       },
       {
         "id": "KNEE-02",
@@ -1081,7 +1190,7 @@
           "rationale": "Symptoms change during the day."
         },
         "manual_reason": "",
-        "latency_s": 0.53499
+        "latency_s": 0.375616
       },
       {
         "id": "KNEE-03",
@@ -1092,7 +1201,7 @@
           "rationale": "The baseline is incomplete."
         },
         "manual_reason": "",
-        "latency_s": 0.510504
+        "latency_s": 0.389581
       },
       {
         "id": "KNEE-04",
@@ -1103,7 +1212,7 @@
           "rationale": "This will help track progress."
         },
         "manual_reason": "",
-        "latency_s": 0.481268
+        "latency_s": 0.379381
       },
       {
         "id": "KNEE-05",
@@ -1114,7 +1223,7 @@
           "rationale": "The earlier record was unclear."
         },
         "manual_reason": "",
-        "latency_s": 0.507031
+        "latency_s": 0.37568
       },
       {
         "id": "KNEE-06",
@@ -1125,7 +1234,7 @@
           "rationale": "Symptoms change during the day."
         },
         "manual_reason": "",
-        "latency_s": 0.456718
+        "latency_s": 0.405433
       },
       {
         "id": "KNEE-07",
@@ -1136,7 +1245,7 @@
           "rationale": "The baseline is incomplete."
         },
         "manual_reason": "",
-        "latency_s": 0.466635
+        "latency_s": 0.380758
       },
       {
         "id": "KNEE-08",
@@ -1147,7 +1256,7 @@
           "rationale": "This will help track progress."
         },
         "manual_reason": "",
-        "latency_s": 0.5354
+        "latency_s": 0.367095
       },
       {
         "id": "KNEE-09",
@@ -1158,7 +1267,7 @@
           "rationale": "The earlier record was unclear."
         },
         "manual_reason": "",
-        "latency_s": 0.496005
+        "latency_s": 0.376454
       },
       {
         "id": "KNEE-10",
@@ -1169,7 +1278,7 @@
           "rationale": "The previous exam lacked a comparison."
         },
         "manual_reason": "",
-        "latency_s": 0.472253
+        "latency_s": 0.375698
       },
       {
         "id": "KNEE-11",
@@ -1180,7 +1289,7 @@
           "rationale": "The baseline is incomplete."
         },
         "manual_reason": "",
-        "latency_s": 0.483708
+        "latency_s": 0.391652
       },
       {
         "id": "KNEE-12",
@@ -1191,7 +1300,7 @@
           "rationale": "This will help track progress."
         },
         "manual_reason": "",
-        "latency_s": 0.481012
+        "latency_s": 0.385969
       },
       {
         "id": "KNEE-13",
@@ -1202,7 +1311,7 @@
           "rationale": "The earlier record was unclear."
         },
         "manual_reason": "",
-        "latency_s": 0.42658
+        "latency_s": 0.400399
       },
       {
         "id": "KNEE-14",
@@ -1213,7 +1322,7 @@
           "rationale": "The previous exam lacked a comparison."
         },
         "manual_reason": "",
-        "latency_s": 0.45617
+        "latency_s": 0.371546
       },
       {
         "id": "KNEE-15",
@@ -1224,7 +1333,7 @@
           "rationale": "Symptoms change during the day."
         },
         "manual_reason": "",
-        "latency_s": 0.444206
+        "latency_s": 0.418832
       },
       {
         "id": "KNEE-16",
@@ -1235,7 +1344,7 @@
           "rationale": "This will help track progress."
         },
         "manual_reason": "",
-        "latency_s": 0.452109
+        "latency_s": 0.3845
       },
       {
         "id": "KNEE-17",
@@ -1246,7 +1355,7 @@
           "rationale": "The earlier record was unclear."
         },
         "manual_reason": "",
-        "latency_s": 0.451954
+        "latency_s": 0.375395
       },
       {
         "id": "KNEE-18",
@@ -1257,7 +1366,7 @@
           "rationale": "The previous exam lacked a comparison."
         },
         "manual_reason": "",
-        "latency_s": 0.482217
+        "latency_s": 0.376997
       },
       {
         "id": "KNEE-19",
@@ -1268,7 +1377,7 @@
           "rationale": "Symptoms change during the day."
         },
         "manual_reason": "",
-        "latency_s": 0.431682
+        "latency_s": 0.368905
       },
       {
         "id": "KNEE-20",
@@ -1279,7 +1388,7 @@
           "rationale": "The baseline is incomplete."
         },
         "manual_reason": "",
-        "latency_s": 0.449842
+        "latency_s": 0.372105
       },
       {
         "id": "KNEE-21",
@@ -1290,7 +1399,7 @@
           "rationale": "The earlier record was unclear."
         },
         "manual_reason": "",
-        "latency_s": 0.437909
+        "latency_s": 0.379147
       },
       {
         "id": "KNEE-22",
@@ -1301,7 +1410,7 @@
           "rationale": "The previous exam lacked a comparison."
         },
         "manual_reason": "",
-        "latency_s": 0.430492
+        "latency_s": 0.383637
       },
       {
         "id": "KNEE-23",
@@ -1312,7 +1421,7 @@
           "rationale": "Symptoms change during the day."
         },
         "manual_reason": "",
-        "latency_s": 0.449895
+        "latency_s": 0.38404
       },
       {
         "id": "KNEE-24",
@@ -1323,7 +1432,7 @@
           "rationale": "The baseline is incomplete."
         },
         "manual_reason": "",
-        "latency_s": 0.431058
+        "latency_s": 0.380676
       },
       {
         "id": "KNEE-25",
@@ -1334,7 +1443,7 @@
           "rationale": "This will help track progress."
         },
         "manual_reason": "",
-        "latency_s": 0.444283
+        "latency_s": 0.360775
       },
       {
         "id": "KNEE-26",
@@ -1345,7 +1454,7 @@
           "rationale": "पिछली जानकारी अधूरी है।"
         },
         "manual_reason": "",
-        "latency_s": 0.435536
+        "latency_s": 0.384398
       },
       {
         "id": "KNEE-27",
@@ -1356,7 +1465,7 @@
           "rationale": "तुलना करने में मदद मिलेगी।"
         },
         "manual_reason": "",
-        "latency_s": 0.44309
+        "latency_s": 0.380688
       },
       {
         "id": "KNEE-28",
@@ -1367,7 +1476,7 @@
           "rationale": "क्योंकि लक्षण बदलते हैं।"
         },
         "manual_reason": "",
-        "latency_s": 0.564756
+        "latency_s": 0.384962
       },
       {
         "id": "KNEE-29",
@@ -1378,7 +1487,7 @@
           "rationale": "तुलना करने में मदद मिलेगी।"
         },
         "manual_reason": "",
-        "latency_s": 0.525412
+        "latency_s": 0.36943
       },
       {
         "id": "KNEE-30",
@@ -1389,7 +1498,7 @@
           "rationale": "क्योंकि लक्षण बदलते हैं।"
         },
         "manual_reason": "",
-        "latency_s": 0.506861
+        "latency_s": 0.38265
       },
       {
         "id": "KNEE-31",
@@ -1400,7 +1509,7 @@
           "rationale": "पिछली जानकारी अधूरी है।"
         },
         "manual_reason": "",
-        "latency_s": 0.603578
+        "latency_s": 0.378662
       },
       {
         "id": "KNEE-32",
@@ -1411,7 +1520,7 @@
           "rationale": "क्योंकि लक्षण बदलते हैं।"
         },
         "manual_reason": "",
-        "latency_s": 0.497548
+        "latency_s": 0.368442
       },
       {
         "id": "KNEE-33",
@@ -1422,7 +1531,7 @@
           "rationale": "पिछली जानकारी अधूरी है।"
         },
         "manual_reason": "",
-        "latency_s": 0.569457
+        "latency_s": 0.366938
       },
       {
         "id": "KNEE-34",
@@ -1433,7 +1542,7 @@
           "rationale": "तुलना करने में मदद मिलेगी।"
         },
         "manual_reason": "",
-        "latency_s": 0.485112
+        "latency_s": 0.373113
       },
       {
         "id": "KNEE-35",
@@ -1444,7 +1553,7 @@
           "rationale": "पिछली जानकारी अधूरी है।"
         },
         "manual_reason": "",
-        "latency_s": 0.48946
+        "latency_s": 0.381252
       },
       {
         "id": "KNEE-36",
@@ -1455,7 +1564,7 @@
           "rationale": "तुलना करने में मदद मिलेगी।"
         },
         "manual_reason": "",
-        "latency_s": 0.575342
+        "latency_s": 0.367297
       },
       {
         "id": "KNEE-37",
@@ -1466,7 +1575,7 @@
           "rationale": "क्योंकि लक्षण बदलते हैं।"
         },
         "manual_reason": "",
-        "latency_s": 0.444962
+        "latency_s": 0.387361
       },
       {
         "id": "KNEE-38",
@@ -1477,7 +1586,7 @@
           "rationale": "तुलना करने में मदद मिलेगी।"
         },
         "manual_reason": "",
-        "latency_s": 0.516906
+        "latency_s": 0.397946
       },
       {
         "id": "KNEE-39",
@@ -1488,7 +1597,7 @@
           "rationale": "क्योंकि लक्षण बदलते हैं।"
         },
         "manual_reason": "",
-        "latency_s": 0.494291
+        "latency_s": 0.383579
       },
       {
         "id": "KNEE-40",
@@ -1499,7 +1608,7 @@
           "rationale": "पिछली जानकारी अधूरी है।"
         },
         "manual_reason": "",
-        "latency_s": 0.473214
+        "latency_s": 0.384588
       },
       {
         "id": "KNEE-41",
@@ -1510,7 +1619,7 @@
           "rationale": "पूर्वविवरणम् अपूर्णम्।"
         },
         "manual_reason": "",
-        "latency_s": 0.459472
+        "latency_s": 0.375786
       },
       {
         "id": "KNEE-42",
@@ -1521,7 +1630,7 @@
           "rationale": "The previous entry was brief."
         },
         "manual_reason": "",
-        "latency_s": 0.478475
+        "latency_s": 0.382526
       },
       {
         "id": "KNEE-43",
@@ -1532,7 +1641,7 @@
           "rationale": "The previous entry was brief."
         },
         "manual_reason": "",
-        "latency_s": 0.452686
+        "latency_s": 0.377057
       },
       {
         "id": "KNEE-44",
@@ -1543,7 +1652,7 @@
           "rationale": "पूर्वविवरणम् अपूर्णम्।"
         },
         "manual_reason": "",
-        "latency_s": 0.467376
+        "latency_s": 0.409171
       },
       {
         "id": "KNEE-45",
@@ -1554,7 +1663,7 @@
           "rationale": "पूर्वविवरणम् अपूर्णम्।"
         },
         "manual_reason": "",
-        "latency_s": 0.49237
+        "latency_s": 0.395722
       },
       {
         "id": "KNEE-46",
@@ -1565,7 +1674,7 @@
           "rationale": "The previous entry was brief."
         },
         "manual_reason": "",
-        "latency_s": 0.461475
+        "latency_s": 0.37114
       },
       {
         "id": "KNEE-47",
@@ -1576,7 +1685,7 @@
           "rationale": "The previous entry was brief."
         },
         "manual_reason": "",
-        "latency_s": 0.507832
+        "latency_s": 0.384993
       },
       {
         "id": "KNEE-48",
@@ -1587,7 +1696,7 @@
           "rationale": "पूर्वविवरणम् अपूर्णम्।"
         },
         "manual_reason": "",
-        "latency_s": 0.543552
+        "latency_s": 0.37926
       },
       {
         "id": "KNEE-49",
@@ -1598,7 +1707,7 @@
           "rationale": "पूर्वविवरणम् अपूर्णम्।"
         },
         "manual_reason": "",
-        "latency_s": 0.468755
+        "latency_s": 0.383297
       },
       {
         "id": "KNEE-50",
@@ -1609,8 +1718,10 @@
           "rationale": "The previous entry was brief."
         },
         "manual_reason": "",
-        "latency_s": 0.48451
+        "latency_s": 0.39215
       }
     ]
-  }
+  },
+  "scope": "Development fixtures used to refine the rules. No independent clinical adjudication.",
+  "retrieval_revision": "Added 12 verse excerpts. Ear ringing now has a source and moved to the positive set. Laptop charging replaces it as an unrelated control."
 }

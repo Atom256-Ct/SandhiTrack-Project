@@ -2,21 +2,21 @@
 
 ## Slide 9 · Measured results
 
-AyurParam with deterministic role cues and constrained assignment selected exact sentences from 50 synthetic notes in English (40) and Hindi (10). Some notes share scenarios. The labels have not been independently adjudicated.
+AyurParam with deterministic role cues and constrained assignment selected exact sentences from 50 synthetic notes in English (40) and Hindi (10). These calibration notes informed the rules and some share scenarios. The labels have not been independently adjudicated.
 
 | Measure | Observed result |
 | --- | ---: |
-| Field precision | 123 / 133 (92.5%) |
-| Field recall | 123 / 133 (92.5%) |
-| Exact-match F1 | 92.5% |
-| Median local extraction latency | 497 ms |
-| 95th percentile local extraction latency | 627 ms |
+| Field precision | 131 / 132 (99.2%) |
+| Field recall | 131 / 133 (98.5%) |
+| Exact-match F1 | 98.9% |
+| Median local extraction latency | 372 ms |
+| 95th percentile local extraction latency | 396 ms |
 
 The 4-bit worker ran on a GeForce RTX 4050 Laptop GPU. Each time covers one loopback request to an already loaded model and validation of the returned text spans. The 48th of 50 sorted times gives the nearest-rank p95. Model loading, internet transit and practitioner review were outside the timed interval.
 
-A separate [knee template check](../data/knee_cases.json) matched 150/150 fields on 25 English, 15 Hindi and 10 Sanskrit or mixed notes. Median latency was 480 ms and p95 was 575 ms. All 15 scripted review probes raised the expected flag. The notes reuse vocabulary and sentence patterns. Neither run establishes clinical effectiveness.
+A separate [knee template check](../data/knee_cases.json) matched 150/150 fields on 25 English, 15 Hindi and 10 Sanskrit or mixed notes. Median latency was 381 ms and p95 was 405 ms. All 15 scripted review probes raised the expected flag. The notes reuse vocabulary and sentence patterns. Neither run establishes clinical effectiveness.
 
-The separate passage search ranked the expected excerpt first on 22 of 26 positive queries and in the first three on 23 of 26. It returned no results on all four unrelated queries. These figures measure the search index. A practitioner must check every suggested field and citation.
+The separate passage search ranked the expected excerpt first on 34 of 38 positive queries and in the first three on 35 of 38. It returned no results on all four unrelated queries. These figures measure the search index. A practitioner must check every suggested field and citation.
 
 [Per-note timings and predictions](evaluation.json) · [Fictional notes and expected spans](../data/extraction_cases.json)
 

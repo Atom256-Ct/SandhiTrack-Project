@@ -48,10 +48,10 @@ def explicit_fields(note):
 def scrub(note, name=""):
     """Length-preserving redaction supports exact offset checks. Fictional data only."""
     patterns = [r"[\w.+-]+@[\w.-]+\.\w+", r"(?<!\d)\+?\d(?:[ ()-]*\d){7,15}(?!\d)",
-                r"(?:patient name|name|नाम|address|पता|mrn|aadhaar|abha|dob|phone)\s*[:=]\s*[^;\n।]+",
-                r"(?:mr|mrs|ms|dr)\.?\s+[^\W\d_]+(?:\s+[^\W\d_]+)?"]
+                r"(?<!\w)(?:patient name|name|नाम|address|पता|mrn|aadhaar|abha|dob|phone)\s*[:=]\s*[^;\n।]+",
+                r"(?<![\w\u0900-\u097f])(?:mr|mrs|ms|dr)\.?[ \t]+[^\W\d_](?:[^\W\d_]|[\u0900-\u0963])*(?:[ \t]+[^\W\d_](?:[^\W\d_]|[\u0900-\u0963])*)?"]
     if name.strip():
-        patterns.append(re.escape(name.strip()))
+        patterns.append(r"(?<![\w\u0900-\u097f])" + re.escape(name.strip()) + r"(?![\w\u0900-\u097f])")
     for pattern in patterns:
         note = re.sub(pattern, lambda m: re.sub(r"[^\s.!?।]", "█", m.group()), note, flags=re.I)
     return note

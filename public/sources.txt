@@ -1,6 +1,6 @@
 # Classical source register
 
-The 14 records in `passages.json` cover three classical texts and a CCRAS protocol heading. The Sources tab and the citation picker search this local collection. Optional assisted drafting supplies up to three retrieved spans as background. Only the visit note can populate a draft. Coverage is limited and some complaints have no relevant excerpt. Each entry has one short source span, an edition-specific locator, a project-written English gloss (`concept`), and search terms in English and Indian languages. The search terms and gloss are editorial metadata. Each source describes a historical observation. A clinician must separately establish any modern diagnosis and decide whether a passage supports a specific claim.
+The 26 records in `passages.json` cover three classical texts and a CCRAS protocol heading. The Sources tab and the citation picker search this local collection. Optional assisted drafting supplies up to three retrieved spans as background. Only the visit note can populate a draft. Coverage is limited and some complaints have no relevant excerpt. Each entry has one short source span, an edition-specific locator, a project-written English gloss (`concept`), and search terms in English and Indian languages. The search terms and gloss are editorial metadata. Each source describes a historical observation. A clinician must separately establish any modern diagnosis and decide whether a passage supports a specific claim.
 
 | Entry | Edition and transcription notes |
 |---|---|
@@ -32,3 +32,20 @@ IAST and English and Hindi glosses are project transcriptions for reviewer verif
 - [SS-CI-4-1 · Sushruta Samhita, Chikitsa Sthana 4.1](https://www.siva.sh/sushruta-samhita/chikitsa-sthana/4/)
 - [AH-SU-1-6 · Ashtanga Hridaya, Sutra Sthana 1.6, second half](https://www.siva.sh/astanga-hrudaya/sutra-sthana/1/6-10)
 - [CCRAS-3-1 · CCRAS research protocols, Contents, section 3.1, printed page 153](https://ccras.nic.in/wp-content/uploads/2024/08/Clinical-Research-Protocols-for-Traditional-Health-Sciences-E.pdf#page=3)
+
+## Additional verse excerpts
+
+The English and Hindi descriptions are editorial summaries. The context in each chapter matters. A reference to a body area does not establish a diagnosis.
+
+- [CS-CI-28-37A · Charaka Samhita, Chikitsa Sthana 28.37, first half](https://www.siva.sh/caraka-samhita/chikitsa-sthana/28/36-40)
+- [CS-CI-28-28 · Charaka Samhita, Chikitsa Sthana 28.28, opening phrase](https://www.siva.sh/caraka-samhita/chikitsa-sthana/28/28)
+- [CS-SU-21-36 · Charaka Samhita, Sutra Sthana 21.36, first half](https://www.siva.sh/caraka-samhita/sutra-sthana/21/36-40)
+- [SS-NI-1-27 · Sushruta Samhita, Nidana Sthana 1.27, second half](https://www.siva.sh/sushruta-samhita/nidana-sthana/1/26-30)
+- [SS-UT-6-8 · Sushruta Samhita, Uttara Tantra 6.8, first half](https://www.siva.sh/sushruta-samhita/uttara-tantra/6/6-10)
+- [SS-UT-20-3 · Sushruta Samhita, Uttara Tantra 20.3, first half](https://www.siva.sh/sushruta-samhita/uttara-tantra/20/)
+- [AH-NI-2-5 · Ashtanga Hridaya, Nidana Sthana 2.5, second half](https://www.siva.sh/astanga-hrudaya/nidana-sthana/2/)
+- [AH-NI-2-11 · Ashtanga Hridaya, Nidana Sthana 2.11, excerpt](https://www.siva.sh/astanga-hrudaya/nidana-sthana/2/11-15)
+- [AH-NI-2-12 · Ashtanga Hridaya, Nidana Sthana 2.12, first half](https://www.siva.sh/astanga-hrudaya/nidana-sthana/2/11-15)
+- [AH-NI-2-14 · Ashtanga Hridaya, Nidana Sthana 2.14, first half](https://www.siva.sh/astanga-hrudaya/nidana-sthana/2/11-15)
+- [AH-NI-2-15 · Ashtanga Hridaya, Nidana Sthana 2.15, first half](https://www.siva.sh/astanga-hrudaya/nidana-sthana/2/11-15)
+- [AH-SU-4-9 · Ashtanga Hridaya, Sutra Sthana 4.9, opening compound](https://www.siva.sh/astanga-hrudaya/sutra-sthana/4/6-10)

@@ -47,7 +47,7 @@ Edit the client in `web/`. Run `python scripts/package_vercel.py` to regenerate 
 
 **Prepare draft** uses a bilingual, constrained AyurParam role classifier with lexical patterns and a global assignment step. It selects at most one source sentence per role, with no reuse. A rule parser copies explicit labels such as `Dosha: Vata` and `Agni: recorded`. The server redacts common identifier patterns before inference. This can miss identifying information. Only use fictional records.
 
-**Use source context for drafting** is optional. It adds up to three exact source excerpts. The **Sources** tab and citation picker search 14 records with BM25 and multilingual E5 small, merging ranks among lexical matches. Review each match in its original edition. See [deployment and review](docs/operations.md) for scope, recovery, and remaining gates.
+**Use source context for drafting** is optional. It adds up to three exact source excerpts. The **Sources** tab and citation picker search 26 records with BM25 and multilingual E5 small, merging ranks among lexical matches. Review each match in its original edition. See [deployment and review](docs/operations.md) for scope, recovery, and remaining gates.
 
 The worker uses the official **bharatgenai/AyurParam**, pinned to `b98a2c78ac3c2560c4f88fe5fbb0d95912309d7d`. The publisher requires sign-in and acceptance of its access form. The three weight shards total about 11.4 GB. Allow extra space for dependencies and download staging. The form and authentication belong to the account holder. [Official model and access form](https://huggingface.co/bharatgenai/AyurParam)
 
@@ -111,7 +111,7 @@ The HTTP tests create temporary databases and use loopback ports. Model-boundary
 python evaluate.py --model --output local/model-evaluation.json
 ```
 
-The RTX 4050 Laptop GPU run covered 50 synthetic notes (40 English, 10 Hindi). The combined classifier and rules matched 123 of 133 expected fields, with 92.5% precision, recall and F1. Median local latency was 0.497 s and nearest-rank p95 was 0.627 s. A separate 50-note knee template check matched 150/150 fields (p95 0.575 s). These timings exclude model loading and network transit to Vercel. The full model and source lookup results are in [evaluation.json](docs/evaluation.json). The annotated variants share scenarios and are suitable for calibration. Independent reviewer annotation is still needed.
+The RTX 4050 Laptop GPU run covered 50 synthetic notes (40 English, 10 Hindi). The combined classifier and rules matched 131 of 133 expected fields, with 99.2% precision, 98.5% recall and 98.9% F1. Median local latency was 0.372 s and nearest-rank p95 was 0.396 s. A separate 50-note knee template check matched 150/150 fields (p95 0.405 s). These timings exclude model loading and network transit to Vercel. The full model and source lookup results are in [evaluation.json](docs/evaluation.json). The annotated variants share scenarios and are suitable for calibration. Independent reviewer annotation is still needed.
 
 The optional browser smoke test uses Node 18+, Playwright and Chromium. With Playwright available to Node, run `node tests/browser.cjs`. Set `CHROME_PATH` to use an installed Chrome executable. It starts a temporary server and verifies case creation, signed citation, follow-up, adverse-event history, source lookup, safety refusal, persistence and mobile width. Set `SANDHI_REPORT_PDF` to a PDF output path to reprint the report.
 

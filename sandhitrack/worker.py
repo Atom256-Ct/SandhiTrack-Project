@@ -37,10 +37,18 @@ The prior log is incomplete. => {"role":"R"}
 LABELS = "FPRX"
 PREFIX = '<assistant> {"role":"'
 CUES = [
-    r"pain|stiff|swoll|swelling|difficulty|reported|examiner|observed|paused|used a rail|trembl|complaint|दर्द|जकड़|सूजन|कठिनाई|रुकना|पीडा|शूल|शोथ|स्तम्भ",
-    r"^(?:plan[ :]|please |will |review|recheck|keep|bring|continue|compare|record|document|repeat|note |reassess|monitor|track|check|schedule|follow up)|करेंगे|देखेंगे|लिखेंगे|अगली|पुनः|लेखनीय|परीक्षणीय",
-    r"because|reason|rationale|to compare|help|prior |previous|earlier|last time|unclear|incomplete|varied|capture|across|between visits|wants to|क्योंकि|पिछल|मदद|अधूर|यतः|पूर्व|हेतु",
+    r"\b(?:cough|headache|itching|fever|dizziness|fatigue|rash|nausea|uncomfortable|discomfort|soreness|ache|aching|breathless|bloating)\b|pain|stiff|swoll|swelling|difficulty|reported|examiner|observed|paused|used a rail|trembl|complaint|दर्द|जकड़|सूजन|कठिनाई|रुकना|पीडा|शूल|शोथ|स्तम्भ|वेदना|खाँसी|खांसी|थकान|बुखार|चक्कर|खुजली",
+    r"^(?:please\s+|will\s+)?(?:review|recheck|keep|bring|continue|compare|record|document|repeat|note |reassess|monitor|track|check|schedule|follow up)\b|(?:करें|देखें|लिखें|गिनें|रखें|बताएँ|मापें|समीक्षा करें)(?:गे)?(?:\s|[।.]|$)|अगली|पुनः|लेखनीय|परीक्षणीय",
+    r"because|reason|rationale|so that|in order to|records how|to compare|help|prior |previous|earlier|last time|unclear|incomplete|varied|capture|across|between visits|wants to|क्योंकि|इसलिए|पहले की|पिछल|मदद|अधूर|यतः|पूर्व|हेतु",
 ]
+
+
+# A heading supplied in a note takes precedence over overlapping vocabulary.
+HEADINGS = (
+    r"finding|observation|symptoms?|complaint|अवलोकन|लक्षण|लक्षणम्",
+    r"plan|planned care|follow[- ]up plan|योजना|कार्ययोजना",
+    r"rationale|reason|justification|कारण|कारणम्|हेतु",
+)
 
 
 def assign_roles(rows, scores):
@@ -49,8 +57,22 @@ def assign_roles(rows, scores):
     for row, logits in zip(rows, scores):
         text = row["text"]
         matches = [bool(re.search(pattern, text, re.I)) for pattern in CUES]
-        weights.append([math.tanh((v - logits[3]) / 3) + (3 if matches[i] else 0)
-                        for i, v in enumerate(logits[:3])])
+        heading = next((i for i,h in enumerate(HEADINGS) if re.match(
+            rf"^(?:{h})\s*[:=–—-]\s*\S", text, re.I)), None)
+        # A directive may mention a symptom or a past visit without being a finding.
+        if heading is not None:
+            weights.append([10 if i==heading else -10 for i in range(3)])
+        elif "█" in text and not re.search(r"[^\W\d_]",text):
+            weights.append([-10]*3)
+        elif re.match(r"^(?:dosha|dhatu|agni|ama|matra|dravya|anupana|prakriti|samprapti|yoga|pathya|दोष|धातु|अग्नि|आम|मात्रा|द्रव्य|अनुपान|प्रकृति|सम्प्राप्ति|योग|पथ्य)\s*[:=]",text,re.I):
+            weights.append([-10]*3)
+        else:
+            if matches[1] and not re.match(r"^(?:because|since|क्योंकि|यतः)",text,re.I):
+                matches = [False, True, False]
+            elif matches[2] and matches[0] and re.match(r"^(?:because|the previous|previously|earlier|पिछल|क्योंकि|पूर्व)", text,re.I):
+                matches[0] = False
+            weights.append([math.tanh((v - logits[3]) / 3) + (3 if matches[i] else -1 if any(matches) else 0)
+                            for i, v in enumerate(logits[:3])])
     def score(choice):
         return sum(weights[n][k] for k, n in enumerate(choice) if n >= 0)
     candidates = (c for c in itertools.product(range(-1,len(rows)), repeat=3)

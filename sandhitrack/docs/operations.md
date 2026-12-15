@@ -2,7 +2,7 @@
 
 ## Rehearsal
 
-Use the Python environment in the [README](../README.md). Run `python scripts/download_search.py` once to verify and cache [multilingual E5 small](https://huggingface.co/Xenova/multilingual-e5-small) locally. Search falls back to BM25 when the model is absent. With a warm worker, run `python evaluate.py --model --output local/rehearsal.json`. Compare both sets against [the measured runs](evaluation.json). The language menu covers core controls and check-in questions. Some secondary labels, choices and errors remain in English.
+Use the Python environment in the [README](../README.md). Run `python scripts/download_search.py` once to verify and cache [multilingual E5 small](https://huggingface.co/Xenova/multilingual-e5-small) locally. Search falls back to BM25 when the model is absent. With a warm worker, run `python evaluate.py --model --output local/rehearsal.json`. Compare both sets against [the measured runs](evaluation.json). The language menu covers English, Hindi and Sanskrit labels, the complaint list, check-ins, prompts and review messages. Saved notes, source transcriptions, edition titles and identifiers retain their original wording. Have the translations reviewed before a clinical pilot.
 
 ## Hosting and recovery
 

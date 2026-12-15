@@ -145,8 +145,68 @@
     null
   ],
   [
-    "none",
+    "en",
     "Ear ringing",
+    "SS-UT-20-3"
+  ],
+  [
+    "none",
+    "Laptop charging",
     null
+  ],
+  [
+    "hi",
+    "गर्दन में अकड़न",
+    "AH-SU-4-9"
+  ],
+  [
+    "en",
+    "Shoulder pressure",
+    "AH-NI-2-14"
+  ],
+  [
+    "hi",
+    "कमर",
+    "AH-NI-2-12"
+  ],
+  [
+    "sa",
+    "सुप्तता",
+    "AH-NI-2-11"
+  ],
+  [
+    "en",
+    "Fever",
+    "AH-NI-2-5"
+  ],
+  [
+    "en",
+    "Itchy eyes",
+    "SS-UT-6-8"
+  ],
+  [
+    "en",
+    "Throat dryness",
+    "CS-CI-28-28"
+  ],
+  [
+    "sa",
+    "स्तम्भकम्पौ",
+    "SS-NI-1-27"
+  ],
+  [
+    "hi",
+    "कनपटी",
+    "AH-NI-2-15"
+  ],
+  [
+    "en",
+    "Sleep and strength",
+    "CS-SU-21-36"
+  ],
+  [
+    "sa",
+    "वातपूर्णदृतिस्पर्शः",
+    "CS-CI-28-37A"
   ]
 ]

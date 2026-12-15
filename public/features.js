@@ -29,7 +29,7 @@ function permissionsCard(){
 function participant(){
  const latest=state.events.find(e=>e.kind==="Check-in"&&e.payload.decision_id===decision()?.id);
  return '<section class="card"><h2>Patient check-in</h2><p class="sub">Single use · 30 minutes · fictional data only</p><div class="actionrow">'+btn("invite","Create check-in link")+'</div><div id="invitation"></div>'+
- (latest?'<div class="refbox"><strong>'+niceDate(latest.day)+' · '+esc(latest.payload.adherence)+'</strong><p>'+esc(latest.payload.function)+'</p><p>'+esc(latest.payload.association)+'</p>'+btn("import","Use latest responses")+'</div>':"")+btn("reload","Refresh responses","quiet")+'</section>';
+ (latest?'<div class="refbox"><strong>'+niceDate(latest.day)+' · <span data-copy>'+esc(latest.payload.adherence)+'</span></strong><p>'+esc(latest.payload.function)+'</p><p>'+esc(latest.payload.association)+'</p>'+btn("import","Use latest responses")+'</div>':"")+btn("reload","Refresh responses","quiet")+'</section>';
 }
 async function featureAction(act,id,f){
  const path="cases/"+id+"/";
@@ -42,7 +42,7 @@ async function featureAction(act,id,f){
   const dest=$("invitation");
   const r=await api(path+"invite",{});
   const link=new URL("/checkin.html",location.origin);link.hash=r.token;
-  dest.innerHTML='<label>Private check-in link<input readonly></label><a target="_blank" rel="noreferrer">Open check-in</a>';
+  dest.innerHTML='<label>Private check-in link<input readonly></label><a target="_blank" rel="noreferrer" data-copy>Open check-in</a>';
   dest.querySelector("input").value=link.href;
   dest.querySelector("a").href=link.href;
   dest.querySelector("input").select();
