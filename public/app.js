@@ -94,6 +94,7 @@ function caseView() {
  const f=formState().case;
  return `<div class="grid"><form id="decisionForm" class="stack"><section class="card"><div class="note-heading"><h2><label for="note">Consultation note</label></h2>${f.review?"":btn("example","Use sample note","quiet")}</div>
  <textarea id="note" class="notearea" name="note" maxlength="3000" placeholder="What did you observe? Record the plan and your reason for it." required ${f.review?"readonly":""}>${esc(f.note)}</textarea>
+ ${clinicalChips(f)}
  <div class="row"><p class="helper">Fictional observations only.</p><span id="count" class="stamp">${(f.note||"").length}/3000</span></div>
  ${f.review?"":`${check("assisted","Use source context for drafting",f.assisted)}<div class="actionrow note-actions">${btn("extract","Prepare draft","primary")}${btn("manual","Enter manually")}</div><p id="draftAvailability" class="helper" role="status"></p>`}
  <div id="caseStatus" role="status" class="error">${esc(f.message)}</div></section>${reviewForm(f)}</form>${side()}</div>`;
@@ -177,6 +178,16 @@ async function lookup(query) {
 }
 document.addEventListener("click", async e=>{
  const v=e.target.closest("[data-view]");if(v){nav(v.dataset.view);return;}
+ const chip=e.target.closest("[data-chip]");
+ if(chip){
+  const item=quickChips[Number(chip.dataset.chip)];const f=formState().case;const ta=$("note");
+  if(item&&ta&&!ta.readOnly){
+   const cur=(ta.value||"").trim();
+   if(!cur.includes(item.text)){ta.value=cur?cur+"\n"+item.text:item.text;f.note=ta.value;if($("count"))$("count").textContent=ta.value.length+"/3000";}
+   ta.focus();
+  }
+  return;
+ }
  const shortcut=e.target.closest("[data-query]");
  if(shortcut){$("query").value=shortcut.dataset.query;$("lookupForm").requestSubmit();return;}
  const b=e.target.closest("[data-act]");if(!b)return;
@@ -184,7 +195,7 @@ document.addEventListener("click", async e=>{
  if(views[act]){nav(act);return;}
  b.disabled=true;
  try {
-  if(["invite","reload","import","screen","export"].includes(act))await featureAction(act,caseId,f);
+  if(["invite","reload","import","screen","export","exportCsv"].includes(act))await featureAction(act,caseId,f);
   if(act==="example"){f.note=sampleNote();f.message="";render();$("note").focus();}
   if(act==="manual"||act==="extract"){
    const note=(f.note||"").trim();if(!note)throw Error("Enter a fictional note or use the sample first.");
@@ -224,8 +235,8 @@ document.addEventListener("submit",async e=>{
   if(form.id==="lookupForm")await lookup(data.query);
   if(form.id==="decisionForm"){const f=formState().case;
    f.safety=await api("cases/"+id+"/safety",{...data,note:f.note});
-   $("flags").textContent=reviewText(f.safety);
-   if(f.safety.status==="hold"||(f.safety.flags.length&&!data.safety_reviewed)){$("flags").scrollIntoView({block:"center"});throw Error("Check the review flags before signing.");}
+   $("flags").innerHTML=reviewText(f.safety);
+   if(f.safety.status==="hold"||(f.safety.flags.length&&!data.safety_reviewed)){$("flags").scrollIntoView({block:"center"});throw Error(f.safety.hold_reason||"Check the review flags before signing.");}
    await api("cases/"+id+"/decisions",{...data,safety_reviewed:!!data.safety_reviewed,note:f.note,proposal_id:f.proposal??null,revises:f.revises,confirmed:!!data.confirmed,support_confirmed:!!data.support_confirmed});
    state.forms[id].case={};if(id===state.id){if(state.view!=="timeline")history.pushState(null,"","#timeline");state.view="timeline";await refreshCase(id);}notify("Decision signed. Your entry is in visit history.");}
   if(form.id==="followForm"){const request_id=formState().follow.request_id ||= crypto.randomUUID();await api("cases/"+id+"/followup",{...data,request_id,decision_id:decision().id,pain:data.pain===""?null:Number(data.pain),ae:!!data.ae});

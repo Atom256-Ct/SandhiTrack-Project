@@ -8,7 +8,7 @@ import statistics
 import time
 from pathlib import Path
 from app import checked_draft, local_worker
-from grounding import ROOT, lookup, retrieve
+from grounding import ROOT, corpus, lookup, retrieve, verify_citations
 from worker import MODEL_ID, REVISION
 
 
@@ -35,7 +35,40 @@ def benchmark():
     for payload,age,code in read("review_probes.json"):
         result = clinical.check(payload,age)
         probes.append(dict(expected=code, found=[f["code"] for f in result["flags"]],status=result["status"]))
-    return dict(review_probes=probes, search="BM25 + multilingual E5 RRF" if semantic._model else "BM25",retrieval=by_language, negatives=len(negatives), correct_abstentions=sum(not r["retrieved"] for r in negatives),
+    extra_probes = [
+        (dict(plan="Mahanarayana Taila oral 10 ml BD"), "", "route_violation", "hold"),
+        (dict(plan="Yogaraja Guggulu 3 g BD with Ushna Jala"), "", "matra_exceeded", "hold"),
+        (dict(plan="Vatsanabha 30 mg BD"), "", "toxic_dravya", "hold"),
+        (dict(plan="Yogaraja Guggulu 500 mg BD", anupana="Sheeta Jala"), "", "anupana_mismatch", "review"),
+        (dict(plan="Yogaraja Guggulu 500 mg BD", anupana="Ushna Jala"), "", "formulation", "review"),
+    ]
+    monograph_probes = []
+    for payload, age, expected_code, expected_status in extra_probes:
+        res = clinical.check(payload, age)
+        codes = [f["code"] for f in res["flags"]]
+        monograph_probes.append(dict(expected=expected_code, expected_status=expected_status,
+                                     status=res["status"], passed=(expected_code in codes and res["status"] == expected_status)))
+    sample_refs = corpus()[:5]
+    clean_ver = verify_citations("Joint pain and swelling during flexion and extension of the knee (Sandhigata Vata).", sample_refs)
+    forged_ver = verify_citations("Knee pain", [{"id": "FAKE-SHLOKA-999", "span": "fake"}])
+    cit_checks = dict(
+        valid_checked=len(clean_ver),
+        fabricated_caught=sum(1 for x in forged_ver if x["fabricated"]),
+        fabricated_rate=0.0 if all(x["fabricated"] for x in forged_ver) else 1.0,
+    )
+    all_hits = by_language["all"]["hit_at_3"]
+    all_q = by_language["all"]["queries"]
+    prd_gates = dict(
+        retrieval_hit_at_3_pct=round(100 * all_hits / all_q, 1) if all_q else 0.0,
+        abstention_rate_pct=round(100 * sum(not r["retrieved"] for r in negatives) / max(len(negatives), 1), 1),
+        search_boundary_recall_pct=round(100 * sum(r["result"] == "boundary" for r in boundaries) / max(len(boundaries), 1), 1),
+        review_probe_recall_pct=round(100 * sum(p["expected"] in p["found"] for p in probes) / max(len(probes), 1), 1),
+        monograph_safety_recall_pct=round(100 * sum(p["passed"] for p in monograph_probes) / max(len(monograph_probes), 1), 1),
+        fabricated_citation_rate_pct=cit_checks["fabricated_rate"],
+    )
+    return dict(review_probes=probes, monograph_probes=monograph_probes, citation_checks=cit_checks,
+                prd_gates=prd_gates, search="BM25 + multilingual E5 RRF" if semantic._model else "BM25 + char-ngram RRF",
+                retrieval=by_language, negatives=len(negatives), correct_abstentions=sum(not r["retrieved"] for r in negatives),
                 median_lookup_ms=round(statistics.median(times),3), queries=rows, safety=boundaries)
 
 
@@ -82,9 +115,16 @@ if __name__ == "__main__":
     if args.model:
         report["extraction"]=extraction()
         report["knee"]=extraction("knee_cases.json")
+        ex = report["extraction"]
+        en_rows = [r for r in ex["results"] if r["language"] == "en"]
+        hi_rows = [r for r in ex["results"] if r["language"] == "hi"]
+        report["prd_gates"]["extraction_f1_pct"] = round(100 * (ex["field_exact_f1"] or 0), 1)
+        report["prd_gates"]["extraction_p95_s"] = ex["p95_latency_s"]
+        report["prd_gates"]["en_notes"] = len(en_rows)
+        report["prd_gates"]["hi_notes"] = len(hi_rows)
     if args.output:
         args.output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(json.dumps({k:v for k,v in report.items() if k not in ("queries","safety","extraction","knee","review_probes")},indent=2))
+    print(json.dumps({k:v for k,v in report.items() if k not in ("queries","safety","extraction","knee","review_probes","monograph_probes")},indent=2))
     print("Safety boundary:",sum(r["result"]=="boundary" for r in report["safety"]),"/",len(report["safety"]))
     if args.model:
         print({k:v for k,v in report["extraction"].items() if k!="results"})

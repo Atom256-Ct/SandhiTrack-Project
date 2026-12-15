@@ -29,6 +29,7 @@ class Workflow(unittest.TestCase):
         self.addCleanup(patcher.stop)
         ledger.initialize()
         self.server=ThreadingHTTPServer(("127.0.0.1",0),Quiet)
+        self.server.block_on_close = True
         threading.Thread(target=self.server.serve_forever,kwargs={"poll_interval":0.02},daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
@@ -37,7 +38,7 @@ class Workflow(unittest.TestCase):
         self.assertEqual(self.send("/api/register",self.account)[0],200)
 
     def send(self,path,data=None,headers=None):
-        conn=http.client.HTTPConnection("127.0.0.1",self.server.server_port,timeout=5)
+        conn=http.client.HTTPConnection("127.0.0.1",self.server.server_port,timeout=15)
         try:
             conn.request("GET" if data is None else "POST",path,None if data is None else json.dumps(data),
                          {"Content-Type":"application/json","Cookie":self.cookie,**(headers or {})})
@@ -296,3 +297,66 @@ class Workflow(unittest.TestCase):
             for sql in ["UPDATE audit_logs SET actor='x'","DELETE FROM audit_logs"]:
                 with self.assertRaises(sqlite3.IntegrityError):
                     db.execute(sql)
+
+    def test_monograph_safety_and_prose_extraction(self):
+        import clinical
+        from grounding import corpus, verify_citations
+        from worker import extract_spans
+        # Safe Yogaraja Guggulu within 3 g/day + Ushna Jala -> review (signable once safety_reviewed=True)
+        path="/api/cases/ST-001/"
+        safe_obj=self.decision(
+            dosha="Vata-Kapha", agni="Mandagni", yoga="Yogaraja Guggulu",
+            matra="500 mg BD", anupana="Ushna Jala", medicines="Ibuprofen 400 mg PRN",
+            reference_id="AFI-YG-GUGGULU", support_confirmed=True, safety_reviewed=True,
+        )
+        code, rec = self.send(path+"decisions", safe_obj)
+        self.assertEqual(code, 201, rec)
+        # Hard blocks: oral Mahanarayana Taila, >3g/day Yogaraja Guggulu, Schedule E1 Vatsanabha
+        for bad in [
+            dict(plan="Mahanarayana Taila oral 10 ml BD"),
+            dict(plan="Yogaraja Guggulu 3 g BD with Ushna Jala"),
+            dict(plan="Vatsanabha 30 mg BD"),
+        ]:
+            c, res = self.send(path+"decisions", self.decision(**bad, revises=rec["id"], safety_reviewed=True))
+            self.assertEqual(c, 422, bad)
+            self.assertEqual(res["safety"]["status"], "hold")
+        # Natural-prose extraction
+        prose = "58F with Vata-Kapha Sandhigata Vata, Mandagni, taking Ibuprofen 400 mg. Plan: Yogaraja Guggulu 500 mg BD with Ushna Jala."
+        ext = clinical.extract_ayurvedic_fields(prose)
+        self.assertEqual(ext["dosha"], "Vata-Kapha")
+        self.assertEqual(ext["agni"], "Mandagni")
+        self.assertIn("Yogaraja Guggulu", ext["yoga"])
+        self.assertEqual(ext["anupana"], "Ushna Jala")
+        # >9 sentence extract_spans & citation fabrication rejection
+        long_note = " ".join(f"Sentence {i}." for i in range(1, 13))
+        self.assertEqual(len(extract_spans(long_note)), 9)
+        ver = verify_citations("Joint flexion pain", [corpus()[0], {"id": "FAKE-999", "span": "fake"}])
+        self.assertFalse(ver[0]["fabricated"])
+        self.assertTrue(ver[1]["fabricated"])
+
+    def test_v1_aliases_csv_export_and_remote_proxy_headers(self):
+        import os
+        # Test /api/v1/ aliases and CSV export
+        self.assertEqual(self.send("/api/v1/corpus/verses/CS-CI-28-37")[0], 200)
+        self.assertEqual(self.send("/api/v1/corpus/verses/MISSING-999")[0], 404)
+        code, c = self.send("/api/v1/cases", dict(synthetic=True, name="V1 Case", age="55–64", complaint="Right knee",
+                                                     permissions=dict(care=True, followup=True, rwe=True, revision=0)))
+        self.assertEqual(code, 201)
+        cid = c["id"]
+        dcode, drec = self.send(f"/api/v1/cases/{cid}/decisions", self.decision(revises=None))
+        self.assertEqual(dcode, 201)
+        ocode, _ = self.send(f"/api/v1/cases/{cid}/outcomes", dict(day="2026-12-11", pain=5, womac=42, shoola=2, function="Walks 10 min", interval="Week 2", missing=""))
+        self.assertEqual(ocode, 201)
+        acode, _ = self.send(f"/api/v1/cases/{cid}/adverse-events", dict(day="2026-12-11", onset="2026-12-10", seriousness="Non-serious", association="Mild gastritis", action="Reduced dose"))
+        self.assertEqual(acode, 201)
+        tcode, tl = self.send(f"/api/v1/cases/{cid}/timeline")
+        self.assertEqual(tcode, 200)
+        self.assertEqual(len(tl), 3)
+        ecode, csv_bytes = self.send(f"/api/cases/{cid}/export", {"format": "csv"})
+        self.assertEqual(ecode, 200)
+        self.assertIn(b"womac", csv_bytes)
+        # Test ALLOWED_HOSTS + TRUST_PROXY_PROTO=1 for direct tunnel POST
+        with patch.dict(os.environ, {"ALLOWED_HOSTS": "tunnel.sandhitrack.test", "TRUST_PROXY_PROTO": "1"}):
+            st, _ = self.send("/api/cases", {"synthetic": True, "name": "Tunnel Case", "age": "55–64", "complaint": "Left knee"},
+                               headers={"Host": "tunnel.sandhitrack.test", "Origin": "https://tunnel.sandhitrack.test", "X-Forwarded-Proto": "https"})
+            self.assertEqual(st, 201)

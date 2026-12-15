@@ -47,7 +47,7 @@ Edit the client in `web/`. Run `python scripts/package_vercel.py` to regenerate 
 
 **Prepare draft** uses a bilingual, constrained AyurParam role classifier with lexical patterns and a global assignment step. It selects at most one source sentence per role, with no reuse. A rule parser copies explicit labels such as `Dosha: Vata` and `Agni: recorded`. The server redacts common identifier patterns before inference. This can miss identifying information. Only use fictional records.
 
-**Use source context for drafting** is optional. It adds up to three exact source excerpts. The **Sources** tab and citation picker search 14 records with BM25 and multilingual E5 small, merging ranks among lexical matches. Review each match in its original edition. See [deployment and review](docs/operations.md) for scope, recovery, and remaining gates.
+**Use source context for drafting** is optional. It adds up to three exact source excerpts. The **Sources** tab and citation picker search **26** classical and CCRAS/AFI records (`data/passages.json`) with BM25, character n-gram TF-IDF RRF, and optional multilingual E5 small. Exact-span citation verification rejects fabricated IDs. Review each match in its original edition. See [deployment and review](docs/operations.md) and [remote GPU setup](docs/remote-gpu-setup.md) for split-host RTX 4050 setup, recovery, and remaining gates.
 
 The worker uses the official **bharatgenai/AyurParam**, pinned to `b98a2c78ac3c2560c4f88fe5fbb0d95912309d7d`. The publisher requires sign-in and acceptance of its access form. The three weight shards total about 11.4 GB. Allow extra space for dependencies and download staging. The form and authentication belong to the account holder. [Official model and access form](https://huggingface.co/bharatgenai/AyurParam)
 
@@ -119,17 +119,24 @@ The optional browser smoke test uses Node 18+, Playwright and Chromium. With Pla
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /api/cases/{id}/consent`, `/export` | Update simulated permissions or download numeric outcomes |
-| `POST /api/cases/{id}/safety`, `/invite` | Screen a draft or issue a single-use check-in link |
+| `POST /api/cases/{id}/consent`, `/export` | Update simulated permissions or download JSON/CSV numeric outcomes |
+| `POST /api/cases/{id}/safety`, `/invite`, `/checkin-token` | Screen a draft against monograph/safety rules or issue a single-use check-in link |
 | `POST /api/patient-checkin` | Submit a synthetic response with the participant token |
-| `GET /api/cases`, `POST /api/cases` | List or create a fictional case |
-| `GET /api/model` | Check the local worker's readiness |
-| `POST /api/cases/{id}/extract` | Create an unsigned source-span draft |
-| `POST /api/cases/{id}/reject` | Reject a pending draft |
-| `POST /api/candidates`, `POST /api/lookup` | Find review candidates or perform a bounded library lookup |
-| `POST /api/cases/{id}/decisions` | Sign a manual or reviewed draft and snapshot any confirmed citation |
-| `POST /api/cases/{id}/followup` | Append linked delivery, outcome and optional adverse-event records atomically |
-| `GET /api/cases/{id}/timeline` | Read retained signed events in visit-date order |
+| `GET /api/cases`, `POST /api/cases` (and `/api/v1/cases`) | List or create a fictional case |
+| `GET /api/model` | Check the local or remote worker's readiness |
+| `POST /api/cases/{id}/extract` (and `/api/v1/ai/extract`) | Create an unsigned source-span + Ayurvedic draft with safety & citation verification |
+| `POST /api/v1/ai-proposals/{id}/review`, `POST /api/cases/{id}/reject` | Review (`ACCEPTED`/`EDITED`/`REJECTED`) or reject a pending draft |
+| `POST /api/candidates`, `POST /api/lookup`, `GET /api/v1/corpus/verses/{id}` | Find review candidates, perform bounded lookup, or inspect full verse provenance |
+| `POST /api/cases/{id}/decisions` (and `/api/v1/cases/{id}/decisions`) | Sign a manual or reviewed draft and snapshot any confirmed citation |
+| `POST /api/cases/{id}/followup` (and `/api/v1/.../followups`, `/outcomes`, `/adverse-events`) | Append linked delivery, outcome (WOMAC/KOOS/Lakshana) and adverse-event records |
+| `GET /api/cases/{id}/timeline` (and `/api/v1/cases/{id}/timeline`) | Read retained signed events in visit-date order |
+
+## Team & Competition Eligibility (Fill Before Submission)
+
+- **Team Leader:** `[TEAM_LEADER_NAME]` (`[EMAIL_OR_HANDLE]`)
+- **Ayurveda Clinical Lead (NCISM):** `[AYURVEDA_LEAD_NAME]` — `[BAMS / MD (Ayurveda) / PhD (Ayurveda)]`, `[NCISM_RECOGNIZED_INSTITUTION]` *(upload student ID / affiliation letter on registration)*
+- **Engineering / AI / Research:** `[ENGINEER_1_NAME]`, `[ENGINEER_2_NAME]`
+- **Hosted Demo URL:** `[HOSTED_VERCEL_URL]` (or `https://sandhitrack-project-sandhitrack.vercel.app/`)
 
 ## Scope and licensing
 

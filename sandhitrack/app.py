@@ -1,5 +1,6 @@
 """Loopback-only HTTP application for the synthetic SandhiTrack demonstration."""
 import argparse
+import hmac
 import json
 import mimetypes
 import os
@@ -13,16 +14,17 @@ import urllib.request
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 import ledger
 import clinical
 import privacy
 import accounts
-from grounding import corpus, lookup, retrieve
+from grounding import corpus, lookup, retrieve, verify_citations
 from worker import MODEL_ID, spans, worker_secret
 
 ROOT = Path(__file__).resolve().parent
-WORKER = os.environ.get("WORKER_URL","http://127.0.0.1:8742").rstrip("/")
+WORKER = (os.environ.get("WORKER_URL") or os.environ.get("SANDHITRACK_WORKER_URL") or "http://127.0.0.1:8742").rstrip("/")
+WORKER_TIMEOUT = float(os.environ.get("WORKER_TIMEOUT", "7"))
 worker_lock = threading.Lock()
 started_worker = None
 
@@ -36,7 +38,7 @@ def drafting_status(start=False):
     with worker_lock:
         if started_worker is not None and started_worker.poll() is None:
             return {"ready":False, "starting":True}
-        if start and WORKER == "http://127.0.0.1:8742":
+        if start and re.fullmatch(r"http://(?:127\.0\.0\.1|localhost):\d+", WORKER):
             configured = os.environ.get("SANDHITRACK_MODEL_DIR")
             choices = [Path(configured)] if configured else [ROOT/"local/AyurParam", Path("D:/Ayurparam")]
             folder = next((p for p in choices if (p/"config.json").is_file()),None)
@@ -59,7 +61,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def local_worker(path, note=None, context=None):
     key = os.environ.get("WORKER_BEARER_SECRET","")
-    remote = not re.fullmatch(r"http://127\.0\.0\.1:\d+",WORKER)
+    remote = not re.fullmatch(r"http://(?:127\.0\.0\.1|localhost):\d+",WORKER)
     if remote and (len(key)<32 or not re.fullmatch(r"https://[a-z0-9.-]+(?::\d+)?",WORKER,re.I)):
         raise RuntimeError("Remote worker needs HTTPS and a strong secret.")
     if not remote:
@@ -71,7 +73,7 @@ def local_worker(path, note=None, context=None):
     req = urllib.request.Request(WORKER+path, data=None if note is None else json.dumps(payload,ensure_ascii=False).encode(),headers=headers)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     try:
-        with opener.open(req, timeout=2 if note is None else 7) as response:
+        with opener.open(req, timeout=5 if note is None else WORKER_TIMEOUT) as response:
             data = json.load(response)
     except urllib.error.HTTPError as exc:
         if exc.code == 422:
@@ -85,7 +87,7 @@ def local_worker(path, note=None, context=None):
 
 
 def checked_draft(note, raw):
-    allowed = spans(note)
+    allowed = spans(note, max_sentences=None)
     fields = raw.get("fields")
     if not isinstance(fields, dict) or set(fields) != set(ledger.FIELDS):
         raise ValueError("Draft failed the field check. Use manual entry.")
@@ -102,32 +104,44 @@ def checked_draft(note, raw):
 class Handler(BaseHTTPRequestHandler):
     def respond(self, status, data, mime="application/json; charset=utf-8", headers=()):
         body = data if isinstance(data, bytes) else json.dumps(data, ensure_ascii=False).encode()
-        self.send_response(status)
-        self.send_header("Content-Type", mime)
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control","no-store")
-        for key,value in headers:
-            self.send_header(key,value)
-        self.send_header("X-Content-Type-Options","nosniff")
-        self.send_header("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
-        self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.send_response(status)
+            self.send_header("Content-Type", mime)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control","no-store")
+            for key,value in headers:
+                self.send_header(key,value)
+            self.send_header("X-Content-Type-Options","nosniff")
+            self.send_header("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+            self.end_headers()
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
+            pass
 
     def dispatch(self, method):
         bound_host = self.server.server_address[0]
-        hosts = ("127.0.0.1","localhost") if bound_host in ("127.0.0.1","0.0.0.0") else (bound_host,)
+        extra_hosts = tuple(h.strip() for h in os.environ.get("ALLOWED_HOSTS", "").split(",") if h.strip())
+        hosts = extra_hosts or (("127.0.0.1","localhost") if bound_host in ("127.0.0.1","0.0.0.0") else (bound_host,))
         if self.headers.get("Host","").split(":")[0] not in hosts:
             return self.respond(403, {"error":"Local requests only."})
-        p = urlsplit(self.path).path
+        raw_split = urlsplit(self.path)
+        p = raw_split.path
+        if p.startswith("/api/v1/"):
+            p = "/api/" + p[len("/api/v1/"):]
+        if p.startswith("/api/") and os.environ.get("REQUIRE_BRIDGE_KEY") == "1":
+            bridge_key = os.environ.get("SANDHI_BRIDGE_KEY", "")
+            supplied = self.headers.get("Authorization", "").encode()
+            if len(bridge_key) < 32 or not hmac.compare_digest(supplied, ("Bearer " + bridge_key).encode()):
+                return self.respond(403, {"error":"Bridge authorization required."})
         token = accounts.cookie_token(self.headers.get("Cookie"))
         with closing(ledger.connection()) as auth_db:
             user = accounts.practitioner(auth_db,token) if token else None
         if method == "GET" and ((p=="/" and not user) or (p=="/signin" and user)):
             return self.respond(303,b"","text/plain",headers=[("Location","/" if user else "/signin")])
-        if method == "GET" and p in ("/","/signin","/signin.js","/features.js","/checkin.html","/checkin.js","/language.js","/app.js","/styles.css","/mark.svg","/report","/report.css","/sources",
+        if method == "GET" and p in ("/","/signin","/checkin","/signin.js","/features.js","/checkin.html","/checkin.js","/language.js","/app.js","/styles.css","/mark.svg","/report","/report.css","/sources",
                                      "/app.webmanifest","/app-192.png","/app-512.png","/touch-icon.png","/botanical.webp","/sw.js","/install.js"):
             file = {"/": ROOT/"web/index.html", "/report": ROOT/"docs/technical-clinical-report.html",
-                    "/signin": ROOT/"web/signin.html",
+                    "/signin": ROOT/"web/signin.html", "/checkin": ROOT/"web/checkin.html",
                     "/report.css": ROOT/"docs/report.css",
                     "/sources": ROOT/"data/SOURCES.md"}.get(p, ROOT/"web"/p[1:])
             mime = {".md":"text/plain",".js":"text/javascript",".webmanifest":"application/manifest+json",
@@ -136,7 +150,10 @@ class Handler(BaseHTTPRequestHandler):
         obj = {}
         if method == "POST":
             origin = self.headers.get("Origin")
-            https = isinstance(self.connection,ssl.SSLSocket)
+            https = isinstance(self.connection,ssl.SSLSocket) or (
+                os.environ.get("TRUST_PROXY_PROTO") == "1" and
+                self.headers.get("X-Forwarded-Proto", "").split(",")[0].strip().lower() == "https"
+            )
             if origin and origin != ("https://" if https else "http://") + self.headers.get("Host",""):
                 return self.respond(403, {"error":"Local form requests only."})
             if self.headers.get_content_type() != "application/json":
@@ -177,10 +194,18 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200,drafting_status(method=="POST"))
         if method == "GET" and p == "/api/sources":
             return self.respond(200, corpus())
+        verse_match = re.fullmatch(r"/api/corpus/verses/([A-Za-z0-9._-]+)", p)
+        if method == "GET" and verse_match:
+            verse = next((r for r in corpus() if r["id"] == verse_match.group(1)), None)
+            if not verse:
+                return self.respond(404, {"error":"Verse not found."})
+            return self.respond(200, verse)
         if method == "POST" and p == "/api/lookup":
             return self.respond(200, lookup(ledger.required(obj,"query",500)))
         if method == "POST" and p == "/api/candidates":
             return self.respond(200, retrieve(ledger.required(obj,"finding")))
+        if method == "POST" and p == "/api/safety/check":
+            return self.respond(200, clinical.check(obj, str(obj.get("age", ""))))
         actor = user["username"]
         with closing(privacy.workspace(actor)) as db, db:
             if p == "/api/cases" and method == "GET":
@@ -203,11 +228,30 @@ class Handler(BaseHTTPRequestHandler):
                     privacy.consent(db,case,obj["permissions"],actor)
                 db.commit()
                 return self.respond(201,{"id":case})
-            m = re.fullmatch(r"/api/cases/(ST-\d+)/(timeline|decisions|followup|extract|reject|consent|export|invite|safety)", p)
+            if method == "POST" and p == "/api/ai/extract":
+                case = ledger.required(obj, "case_id", 20)
+                p = f"/api/cases/{case}/extract"
+            prop_match = re.fullmatch(r"/api/ai-proposals/(\d+)/review", p)
+            if method == "POST" and prop_match:
+                pid = int(prop_match.group(1))
+                decision_state = str(obj.get("status", "")).upper()
+                if decision_state not in ("ACCEPTED", "EDITED", "REJECTED"):
+                    raise ValueError("Status must be ACCEPTED, EDITED, or REJECTED.")
+                new_state = "rejected" if decision_state == "REJECTED" else "draft"
+                changed = db.execute("UPDATE proposals SET state=? WHERE id=?", (new_state, pid)).rowcount
+                if not changed:
+                    return self.respond(404, {"error":"Proposal not found."})
+                db.commit()
+                return self.respond(200, {"id": pid, "status": decision_state})
+            m = re.fullmatch(r"/api/cases/(ST-\d+)/(timeline|decisions|followup|followups|outcomes|adverse-events|extract|reject|consent|export|invite|checkin-token|safety)", p)
             if not m:
                 return self.respond(404, {"error":"Unknown route."})
             case, action = m.groups()
-            if action in ("decisions","followup"):
+            if action == "followups":
+                action = "followup"
+            elif action == "checkin-token":
+                action = "invite"
+            if action in ("decisions","followup","outcomes","adverse-events"):
                 obj["reviewer"] = f"{user['name']} (@{user['username']})"
             ledger.case_exists(db,case)
             record = db.execute("SELECT age,name FROM cases WHERE id=?", (case,)).fetchone()
@@ -224,8 +268,10 @@ class Handler(BaseHTTPRequestHandler):
                 context = [r["span"] for r in refs]
                 raw = local_worker("/extract",clean,context) if refs else local_worker("/extract",clean)
                 fields = checked_draft(clean,raw)
-                payload = {"model":MODEL_ID,"fields":fields,"clinical":clinical.explicit_fields(clean),
-                           "safety":screened,"context_ids":[r["id"] for r in refs]}
+                extracted_clinical = clinical.extract_ayurvedic_fields(clean)
+                payload = {"model":MODEL_ID,"fields":fields,"clinical":extracted_clinical,
+                           "safety":screened,"context_ids":[r["id"] for r in refs],
+                           "citation_verification":verify_citations(clean, refs)}
                 db.execute("BEGIN IMMEDIATE")
                 privacy.require(db,case,"care")
                 id_ = db.execute("INSERT INTO proposals(case_id,note,payload,state,created) VALUES(?,?,?,'draft',?)",
@@ -236,9 +282,15 @@ class Handler(BaseHTTPRequestHandler):
                 result = privacy.consent(db,case,obj,actor)
             else:
                 db.execute("BEGIN IMMEDIATE")
-                privacy.require(db,case,"followup" if action in ("followup","invite") else "care")
+                privacy.require(db,case,"followup" if action in ("followup","invite","outcomes","adverse-events") else "care")
                 if action == "export":
-                    result = privacy.export(db,case)
+                    fmt = "csv" if obj.get("format") == "csv" else "json"
+                    result = privacy.export(db,case,fmt=fmt)
+                    if fmt == "csv":
+                        privacy.audit(db,case,actor,"export-csv")
+                        db.commit()
+                        return self.respond(200, result.encode("utf-8"), "text/csv; charset=utf-8",
+                                            headers=[("Content-Disposition", f'attachment; filename="{case}-outcomes.csv"')])
                 elif action == "invite":
                     result = privacy.invite(db,case,actor)
                 elif action == "safety":
@@ -248,13 +300,17 @@ class Handler(BaseHTTPRequestHandler):
                     if screen["status"] == "hold":
                         privacy.audit(db,case,actor,"held decision")
                         db.commit()
-                        return self.respond(422,{"error":"Medication decisions require signed clinical rules. This demo cannot sign them.", "safety":screen})
+                        return self.respond(422,{"error":screen.get("hold_reason") or "Decision blocked by clinical safety rules.", "safety":screen})
                     if screen["flags"] and obj.get("safety_reviewed") is not True:
                         raise ValueError("Review and acknowledge the safety flags before signing.")
                     obj["_screen"] = screen
                     result = {"id":ledger.save_decision(db,case,obj)}
                 elif action == "followup":
                     result = {"ids":ledger.save_followup(db,case,obj)}
+                elif action == "outcomes":
+                    result = {"id":ledger.save_outcome(db,case,obj)}
+                elif action == "adverse-events":
+                    result = {"id":ledger.save_adverse_event(db,case,obj)}
                 elif action == "reject":
                     changed = db.execute("UPDATE proposals SET state='rejected' WHERE id=? AND case_id=? AND state='draft'",
                                          (obj.get("proposal_id"),case)).rowcount
@@ -271,6 +327,8 @@ class Handler(BaseHTTPRequestHandler):
     def handle_method(self, method):
         try:
             self.dispatch(method)
+        except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
+            pass
         except (ValueError, TypeError, KeyError) as exc:
             self.respond(400, {"error":str(exc)})
         except RuntimeError as exc:

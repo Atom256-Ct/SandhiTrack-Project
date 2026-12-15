@@ -131,7 +131,7 @@ async function main() {
     await page.getByRole("button",{name:"Sources",exact:true}).click();
     const summary=page.getByText("Where do the passages come from?",{exact:true});
     await summary.click();
-    assert.equal(await page.locator(".source-breakdown li").count(),4);
+    assert.equal(await page.locator(".source-breakdown li").count(),6);
     const counts=await page.locator(".source-breakdown strong").allTextContents();
     assert.equal(counts.reduce((total,v)=>total+Number(v),0),await page.locator("#results article").count());
     assert.equal(await page.locator('a[href="/sources"]').count(),0);

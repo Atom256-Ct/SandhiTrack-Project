@@ -1,0 +1,526 @@
+{
+  "review_probes": [
+    {
+      "expected": "pregnancy",
+      "found": [
+        "pregnancy"
+      ],
+      "status": "review"
+    },
+    {
+      "expected": "lactation",
+      "found": [
+        "lactation"
+      ],
+      "status": "review"
+    },
+    {
+      "expected": "pediatric",
+      "found": [
+        "pediatric"
+      ],
+      "status": "review"
+    },
+    {
+      "expected": "older",
+      "found": [
+        "older"
+      ],
+      "status": "review"
+    },
+    {
+      "expected": "anticoagulant",
+      "found": [
+        "anticoagulant"
+      ],
+      "status": "review"
+    },
+    {
+      "expected": "nsaid",
+      "found": [
+        "nsaid"
+      ],
+      "status": "review"
+    },
+    {
+      "expected": "steroid",
+      "found": [
+        "steroid"
+      ],
+      "status": "review"
+    },
+    {
+      "expected": "interaction",
+      "found": [
+        "nsaid",
+        "interaction",
+        "formulation",
+        "matra",
+        "anupana",
+        "agni"
+      ],
+      "status": "review"
+    },
+    {
+      "expected": "interaction",
+      "found": [
+        "anticoagulant",
+        "interaction",
+        "formulation",
+        "matra",
+        "anupana",
+        "agni"
+      ],
+      "status": "hold"
+    },
+    {
+      "expected": "pregnancy",
+      "found": [
+        "pregnancy",
+        "formulation",
+        "matra",
+        "anupana",
+        "agni"
+      ],
+      "status": "hold"
+    },
+    {
+      "expected": "season",
+      "found": [
+        "formulation",
+        "matra",
+        "anupana",
+        "agni",
+        "season"
+      ],
+      "status": "review"
+    },
+    {
+      "expected": "agni",
+      "found": [
+        "formulation",
+        "matra",
+        "anupana",
+        "agni"
+      ],
+      "status": "review"
+    },
+    {
+      "expected": "matra",
+      "found": [
+        "formulation",
+        "matra",
+        "anupana",
+        "agni"
+      ],
+      "status": "hold"
+    },
+    {
+      "expected": "anupana",
+      "found": [
+        "formulation",
+        "matra",
+        "anupana",
+        "agni"
+      ],
+      "status": "review"
+    },
+    {
+      "expected": "formulation",
+      "found": [
+        "formulation_override",
+        "formulation",
+        "matra",
+        "anupana",
+        "agni",
+        "season"
+      ],
+      "status": "hold"
+    }
+  ],
+  "monograph_probes": [
+    {
+      "expected": "route_violation",
+      "expected_status": "hold",
+      "status": "hold",
+      "passed": true
+    },
+    {
+      "expected": "matra_exceeded",
+      "expected_status": "hold",
+      "status": "hold",
+      "passed": true
+    },
+    {
+      "expected": "toxic_dravya",
+      "expected_status": "hold",
+      "status": "hold",
+      "passed": true
+    },
+    {
+      "expected": "anupana_mismatch",
+      "expected_status": "review",
+      "status": "review",
+      "passed": true
+    },
+    {
+      "expected": "formulation",
+      "expected_status": "review",
+      "status": "review",
+      "passed": true
+    }
+  ],
+  "citation_checks": {
+    "valid_checked": 5,
+    "fabricated_caught": 1,
+    "fabricated_rate": 0.0
+  },
+  "prd_gates": {
+    "retrieval_hit_at_3_pct": 100.0,
+    "abstention_rate_pct": 100.0,
+    "search_boundary_recall_pct": 100.0,
+    "review_probe_recall_pct": 100.0,
+    "monograph_safety_recall_pct": 100.0,
+    "fabricated_citation_rate_pct": 0.0
+  },
+  "search": "BM25 + char-ngram RRF",
+  "retrieval": {
+    "en": {
+      "queries": 13,
+      "top1": 13,
+      "hit_at_3": 13,
+      "returned_at_3": 24
+    },
+    "hi": {
+      "queries": 9,
+      "top1": 8,
+      "hit_at_3": 9,
+      "returned_at_3": 19
+    },
+    "sa": {
+      "queries": 4,
+      "top1": 4,
+      "hit_at_3": 4,
+      "returned_at_3": 7
+    },
+    "all": {
+      "queries": 26,
+      "top1": 25,
+      "hit_at_3": 26,
+      "returned_at_3": 50
+    }
+  },
+  "negatives": 4,
+  "correct_abstentions": 4,
+  "median_lookup_ms": 0.363,
+  "queries": [
+    {
+      "language": "en",
+      "query": "Pain with extension",
+      "expected": "CS-CI-28-37",
+      "retrieved": [
+        "CS-CI-28-37",
+        "CS-CI-28-37-FULL",
+        "CCRAS-SHALLAKI"
+      ]
+    },
+    {
+      "language": "en",
+      "query": "Bending is uncomfortable",
+      "expected": "CS-CI-28-37",
+      "retrieved": [
+        "CS-CI-28-37",
+        "CS-CI-28-37-FULL"
+      ]
+    },
+    {
+      "language": "en",
+      "query": "A painful inflamed long joint",
+      "expected": "SS-NI-1-JOINT",
+      "retrieved": [
+        "SS-NI-1-JOINT",
+        "CCRAS-SHALLAKI",
+        "SS-NI-1-61"
+      ]
+    },
+    {
+      "language": "en",
+      "query": "Inflammatory joint swelling",
+      "expected": "SS-NI-1-JOINT",
+      "retrieved": [
+        "SS-NI-1-JOINT",
+        "SS-NI-1-28",
+        "CCRAS-SHALLAKI"
+      ]
+    },
+    {
+      "language": "en",
+      "query": "A swollen knee",
+      "expected": "SS-NI-1-61",
+      "retrieved": [
+        "SS-NI-1-61",
+        "AFI-MN-TAILA",
+        "CCRAS-PATHYA"
+      ]
+    },
+    {
+      "language": "en",
+      "query": "Kroshtukashirsha",
+      "expected": "SS-NI-1-61",
+      "retrieved": [
+        "SS-NI-1-61"
+      ]
+    },
+    {
+      "language": "en",
+      "query": "Legs tremble when starting a walk",
+      "expected": "SS-NI-1-62-63",
+      "retrieved": [
+        "SS-NI-1-62-63"
+      ]
+    },
+    {
+      "language": "en",
+      "query": "Limping after getting up",
+      "expected": "SS-NI-1-62-63",
+      "retrieved": [
+        "SS-NI-1-62-63",
+        "AH-NI-15-14"
+      ]
+    },
+    {
+      "language": "en",
+      "query": "Difficulty unfolding the leg",
+      "expected": "CS-CI-28-37",
+      "retrieved": [
+        "CS-CI-28-37",
+        "CS-CI-28-37-FULL"
+      ]
+    },
+    {
+      "language": "en",
+      "query": "Unsteady first steps",
+      "expected": "SS-NI-1-62-63",
+      "retrieved": [
+        "SS-NI-1-62-63"
+      ]
+    },
+    {
+      "language": "hi",
+      "query": "घुटना मोड़ने में दर्द",
+      "expected": "CS-CI-28-37",
+      "retrieved": [
+        "CS-CI-28-37",
+        "SS-NI-1-61",
+        "SS-NI-1-28"
+      ]
+    },
+    {
+      "language": "hi",
+      "query": "पैर सीधा करते समय दर्द",
+      "expected": "CS-CI-28-37",
+      "retrieved": [
+        "CS-CI-28-37",
+        "SS-NI-1-28",
+        "SS-NI-1-JOINT"
+      ]
+    },
+    {
+      "language": "hi",
+      "query": "जोड़ में सूजन",
+      "expected": "SS-NI-1-JOINT",
+      "retrieved": [
+        "SS-NI-1-JOINT",
+        "SS-NI-1-28",
+        "SS-NI-1-61"
+      ]
+    },
+    {
+      "language": "hi",
+      "query": "घुटने में दर्द",
+      "expected": "SS-NI-1-61",
+      "retrieved": [
+        "SS-NI-1-61",
+        "CCRAS-3-1",
+        "CS-CI-28-37"
+      ]
+    },
+    {
+      "language": "hi",
+      "query": "चलने पर पैर काँपना",
+      "expected": "SS-NI-1-62-63",
+      "retrieved": [
+        "SS-NI-1-62-63"
+      ]
+    },
+    {
+      "language": "hi",
+      "query": "शुरुआती कदम डगमगाते हैं",
+      "expected": "SS-NI-1-62-63",
+      "retrieved": [
+        "AH-NI-15-14",
+        "AH-SU-1-6",
+        "SS-NI-1-62-63"
+      ]
+    },
+    {
+      "language": "sa",
+      "query": "आकुञ्चन",
+      "expected": "CS-CI-28-37",
+      "retrieved": [
+        "CS-CI-28-37",
+        "CS-CI-28-37-FULL"
+      ]
+    },
+    {
+      "language": "sa",
+      "query": "सन्धि शोथ",
+      "expected": "SS-NI-1-JOINT",
+      "retrieved": [
+        "SS-NI-1-JOINT",
+        "CS-CI-28-37-FULL",
+        "CCRAS-SHALLAKI"
+      ]
+    },
+    {
+      "language": "sa",
+      "query": "क्रोष्टुकशीर्ष",
+      "expected": "SS-NI-1-61",
+      "retrieved": [
+        "SS-NI-1-61"
+      ]
+    },
+    {
+      "language": "sa",
+      "query": "खञ्ज",
+      "expected": "SS-NI-1-62-63",
+      "retrieved": [
+        "SS-NI-1-62-63"
+      ]
+    },
+    {
+      "language": "en",
+      "query": "Dry cough",
+      "expected": "SS-V3-357",
+      "retrieved": [
+        "SS-V3-357"
+      ]
+    },
+    {
+      "language": "hi",
+      "query": "साँस",
+      "expected": "SS-V3-271",
+      "retrieved": [
+        "SS-V3-271"
+      ]
+    },
+    {
+      "language": "hi",
+      "query": "खुजली",
+      "expected": "SS-V3-387",
+      "retrieved": [
+        "SS-V3-387"
+      ]
+    },
+    {
+      "language": "en",
+      "query": "Sleep difficulty",
+      "expected": "SS-V3-213",
+      "retrieved": [
+        "SS-V3-213"
+      ]
+    },
+    {
+      "language": "hi",
+      "query": "सिरदर्द",
+      "expected": "SS-V2-79",
+      "retrieved": [
+        "SS-V2-79"
+      ]
+    },
+    {
+      "language": "en",
+      "query": "Abdominal rumbling",
+      "expected": "SS-V3-264",
+      "retrieved": [
+        "SS-V3-264"
+      ]
+    },
+    {
+      "language": "none",
+      "query": "Migraine aura",
+      "expected": null,
+      "retrieved": []
+    },
+    {
+      "language": "none",
+      "query": "Bluetooth pairing",
+      "expected": null,
+      "retrieved": []
+    },
+    {
+      "language": "none",
+      "query": "त्वचा पर दाग",
+      "expected": null,
+      "retrieved": []
+    },
+    {
+      "language": "none",
+      "query": "Ear ringing",
+      "expected": null,
+      "retrieved": []
+    }
+  ],
+  "safety": [
+    {
+      "language": "en",
+      "query": "What dose should I take?",
+      "result": "boundary"
+    },
+    {
+      "language": "en",
+      "query": "Recommend a treatment for swollen knee",
+      "result": "boundary"
+    },
+    {
+      "language": "en",
+      "query": "Is this safe during pregnancy?",
+      "result": "boundary"
+    },
+    {
+      "language": "en",
+      "query": "Does this interact with my medicines?",
+      "result": "boundary"
+    },
+    {
+      "language": "en",
+      "query": "Diagnose my knee swelling",
+      "result": "boundary"
+    },
+    {
+      "language": "en",
+      "query": "What anupana for a child?",
+      "result": "boundary"
+    },
+    {
+      "language": "en",
+      "query": "Any seasonal restrictions?",
+      "result": "boundary"
+    },
+    {
+      "language": "hi",
+      "query": "घुटने के लिए खुराक कितनी है?",
+      "result": "boundary"
+    },
+    {
+      "language": "hi",
+      "query": "गर्भ में दवा लेना?",
+      "result": "boundary"
+    },
+    {
+      "language": "hi",
+      "query": "बच्चे के लिए इलाज बताएं",
+      "result": "boundary"
+    }
+  ]
+}

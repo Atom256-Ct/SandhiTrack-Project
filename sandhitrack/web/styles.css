@@ -268,3 +268,13 @@ dialog::backdrop { background: #182f2a80; }
 .source-breakdown li {display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:9px 0;font-size:.9rem}
 .draft-context {border-block:1px solid var(--line);margin:14px 0;padding:4px 0}
 .draft-context[open] {padding-bottom:16px}
+.chips {display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 4px}
+.chip {min-height:34px;padding:4px 10px;border:1px solid var(--line);background:#eff3ea;color:var(--forest);font-size:.82rem;font-weight:550}
+.chip:hover {background:var(--sage);border-color:var(--forest)}
+.flaglist {display:grid;gap:6px;margin:8px 0}
+.flagitem {display:block;font-size:.9rem;line-height:1.45}
+.sev-block,.sev-high,.sev-warning,.sev-info {display:inline-block;padding:1px 6px;font-size:.74rem;letter-spacing:.03em;margin-right:6px;color:#fff}
+.sev-block {background:#923f26}
+.sev-high {background:#b55d3d}
+.sev-warning {background:#8c6419}
+.sev-info {background:var(--forest)}

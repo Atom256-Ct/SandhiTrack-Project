@@ -92,13 +92,26 @@ def require(db,case,purpose):
     return f
 
 
-def export(db,case):
+def export(db,case,fmt="json"):
     require(db,case,"rwe")
     from clinical import SCORES
     rows = []
     for event in reversed(ledger.timeline(db,case)):
         if event["kind"] == "Outcome":
-            rows.append({k:v for k,v in event["payload"].items() if k in ("pain", *SCORES) and type(v) is int})
+            row = {k:v for k,v in event["payload"].items() if k in ("pain", *SCORES) and type(v) is int}
+            if fmt == "csv":
+                row["day"] = event["day"]
+                row["interval"] = event["payload"].get("interval", "")
+            rows.append(row)
+    if fmt == "csv":
+        import csv, io
+        cols = ["day", "interval", "pain", *SCORES]
+        buf = io.StringIO()
+        writer = csv.DictWriter(buf, fieldnames=cols, extrasaction="ignore")
+        writer.writeheader()
+        for r in rows:
+            writer.writerow(r)
+        return buf.getvalue()
     return {"synthetic": True, "outcomes": rows}
 
 
