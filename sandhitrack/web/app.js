@@ -11,7 +11,13 @@ const paths = {
 const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">${paths[k]}</svg>`;
 const views = {case:"Visit notes", follow:"Follow-up", timeline:"History", library:"Sources"};
 const state = {user:null,cases:[], id:"ST-001", view:"case", events:[], model:{ready:false}, forms:{}, sources:[], version:0};
-const sample = "Pain when bending the right knee while taking the stairs.\nReview the activity diary at the next visit.\nThe diary records which activities coincide with difficulty bending.";
+function sampleNote() {
+ const complaint=current().complaint || current().joint;
+ const finding=/^(Right knee|Left knee|Both knees)$/.test(complaint)
+  ? "Pain when bending "+(complaint==="Both knees"?"both knees":"the "+complaint.toLowerCase())+" while taking the stairs."
+  : "The visit note lists “"+complaint+"” as the main complaint.";
+ return [finding,"Review the symptom diary at the next visit.","The diary records how symptoms affect daily activities."].join("\n");
+}
 function formState() { return state.forms[state.id] ||= {case:{},follow:{}}; }
 const current = () => state.cases.find(c=>c.id===state.id);
 const decision = () => state.events.filter(e=>e.kind==="Decision").sort((a,b)=>b.id-a.id)[0];
@@ -37,13 +43,13 @@ function chart() {
  return `<div class="trend"><span class="kicker">Latest reported pain</span><div class="trend-score"><strong>${outcomes.at(-1).payload.pain}</strong><span>/10</span></div><svg viewBox="0 0 180 48" role="img" aria-label="${esc(desc)}" preserveAspectRatio="none"><path d="M4 10H176M4 26H176M4 42H176" stroke="#c6c8bc" stroke-dasharray="2 5"/><polyline points="${points}" fill="none" stroke="#667449" stroke-width="2.4"/>${xy.map(([x,y])=>`<rect x="${x-3}" y="${y-3}" width="6" height="6" fill="#667449"/>`).join("")}</svg></div>`;
 }
 function hero() {
- const c=current();return `<section class="casebanner" aria-label="Active case"><div class="caseinfo"><div class="avatar" aria-hidden="true">${esc(c.initials)}</div><div><div class="kicker">Demo case · ${esc(c.id)}</div><div class="case-picker"><select id="caseSelect" aria-label="Select synthetic case">${state.cases.map(x=>`<option value="${esc(x.id)}" ${x.id===c.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div><small>Knee osteoarthritis · ${esc(c.joint)} · <span class="age-band">Age ${esc(c.age)}</span></small></div></div>${chart()}</section>`;
+ const c=current();return `<section class="casebanner" aria-label="Active case"><div class="caseinfo"><div class="avatar" aria-hidden="true">${esc(c.initials)}</div><div><div class="kicker">Demo case · ${esc(c.id)}</div><div class="case-picker"><select id="caseSelect" aria-label="Select synthetic case">${state.cases.map(x=>`<option value="${esc(x.id)}" ${x.id===c.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div><small>${esc(c.complaint || c.joint)} · <span class="age-band">Age ${esc(c.age)}</span></small></div></div>${chart()}</section>`;
 }
 const cardTitle = (k,title,sub="")=>`<div class="cardhead"><div class="cardlabel"><span class="iconbox">${icon(k)}</span><div><h2>${title}</h2>${sub?`<p>${sub}</p>`:""}</div></div></div>`;
 const btn=(name,label,style="secondary")=>`<button type="button" class="${style}" data-act="${name}">${label}</button>`;
 const textArea=(key,label,value="",opts="")=>`<label><span id="label-${key}">${label}</span><textarea aria-labelledby="label-${key}" name="${key}" maxlength="1200" ${opts}>${esc(value)}</textarea></label>`;
 const input=(key,label,value="",type="text",opts="")=>`<label>${label}<input type="${type}" name="${key}" value="${esc(value)}" ${opts}></label>`;
-const select=(key,label,options,value)=>`<label>${label}<select name="${key}">${options.map(s=>`<option ${s===value?"selected":""}>${esc(s)}</option>`).join("")}</select></label>`;
+const select=(key,label,options,value)=>`<label>${label}<select name="${key}">${options.map(s=>`<option value="${esc(s)}" ${s===value?"selected":""}>${esc(s)}</option>`).join("")}</select></label>`;
 const check=(key,label,marked,opts="")=>`<label class="check"><input type="checkbox" name="${key}" ${marked?"checked":""} ${opts}>${label}</label>`;
 function updateDraftControl() {
  const button=document.querySelector('[data-act="extract"]');
@@ -57,40 +63,42 @@ async function checkDrafting(start=false) {
  updateDraftControl();
  window.setTimeout(()=>checkDrafting(),state.model.starting?3000:20000);
 }
-const eventSummary=e=>({Decision:e.payload.plan,Delivery:e.payload.actual,Outcome:e.payload.pain==null?(e.payload.function||"Outcome data missing"):`Reported pain ${e.payload.pain}/10`,"Adverse event":e.payload.association}[e.kind] || "");
+const eventSummary=e=>({"Check-in":e.payload.association||e.payload.adherence,Decision:e.payload.plan,Delivery:e.payload.actual,Outcome:e.payload.pain==null?(e.payload.function||"Outcome data missing"):`Reported pain ${e.payload.pain}/10`,"Adverse event":e.payload.association}[e.kind] || "");
 function side() {
- return `<aside class="stack"><section class="card"><div class="sectionHead"><h2>Recent entries</h2><span class="pill">${state.events.length} events</span></div>${state.events.slice(0,3).map(e=>`<div class="sideentry"><div class="entry-heading"><strong>${esc(e.kind)}</strong><span class="stamp">${niceDate(e.day)}</span></div><p>${esc(eventSummary(e))}</p></div>`).join("")||'<p class="sub">Signed entries will appear here.</p>'}<div class="actionrow">${btn("timeline","View history","linkbtn")}</div></section></aside>`;
+ return `<aside class="stack">${permissionsCard()}<section class="card"><div class="sectionHead"><h2>Recent entries</h2><span class="pill">${state.events.length} events</span></div>${state.events.slice(0,3).map(e=>`<div class="sideentry"><div class="entry-heading"><strong>${esc(e.kind)}</strong><span class="stamp">${niceDate(e.day)}</span></div><p>${esc(eventSummary(e))}</p></div>`).join("")||'<p class="sub">Signed entries will appear here.</p>'}<div class="actionrow">${btn("timeline","View history","linkbtn")}</div></section></aside>`;
 }
 function refCard(r) {
- return `<article class="sourceitem"><span class="kicker">${esc(r.title)}</span><h3>${esc(r.locator)}</h3><blockquote>${esc(r.span)}</blockquote><p>${esc(r.concept)}</p><p class="stamp">${esc(r.edition)}</p><a class="sourceurl" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">View source edition</a></article>`;
+ return `<article class="sourceitem"><span class="kicker">${esc(r.title)}</span><h3>${esc(r.locator)}</h3><blockquote>${esc(r.span)}</blockquote>${r.iast?`<details><summary>IAST</summary><blockquote>${esc(r.iast)}</blockquote></details>`:""}<p>${esc(r.concept)}</p><p lang="hi">${esc(r.hi)}</p><p class="stamp">${esc(r.edition)}</p><a class="sourceurl" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">View source edition</a></article>`;
 }
 function reviewForm(f) {
  if(!f.review)return "";
  const refs=f.refs||[];
  return `<section class="card" id="reviewSection">${cardTitle("case","Review decision",f.proposal?"Check each field against your visit note.":"Enter the practitioner’s documented observations and reasoning.")}<span class="pill">${f.proposal?"Draft for review":"Unsigned manual entry"}</span>
  ${["finding","plan","rationale"].map((k,i)=>textArea(k,["Finding","Planned care","Practitioner’s rationale"][i],f[k],"required")).join("")}
- <hr class="rule"><h3>Classical reference</h3><p class="sub">Link a passage only when it supports the wording of the finding.</p><div class="actionrow">${btn("findrefs","Find candidate passages")}</div>
+ ${structuredForm(f)}<hr class="rule"><h3>Classical reference</h3><p class="sub">Search the local collection separately. Leave the reference blank if no passage supports the finding.</p><div class="actionrow">${btn("findrefs","Find candidate passages")}</div>
  ${f.searched?`<div class="refbox">${refs.length?`<label>Candidate passage<select name="reference_id"><option value="">Leave unlinked</option>${refs.map(r=>`<option value="${r.id}" ${f.reference_id===r.id?"selected":""}>${esc(r.title)} · ${esc(r.locator)}</option>`).join("")}</select></label>${refs.filter(r=>r.id===f.reference_id).map(refCard).join("")}${f.reference_id?check("support_confirmed","I checked the quoted passage and its context against the recorded finding.",f.support_confirmed,"required"):""}`:"No matching passage in this collection."}</div>`:""}
  <div class="twocol">${input("reviewer","Reviewer name",state.user.name,"text","readonly")}${input("day","Decision date",f.day||today(),"date","required")}</div>
  ${check("confirmed","I reviewed the source note, corrections and any attached citation.",f.confirmed,"required")}
  <div class="actionrow"><button class="primary" type="submit">Sign decision</button>${btn("discard",f.proposal?"Reject draft":"Discard manual entry","quiet")}</div></section>`;
 }
 function caseView() {
+ if(current().permissions?.care===false)return '<div class="grid"><section class="card"><h2>Case permissions</h2><p>Care documentation is off.</p></section>'+side()+'</div>';
  const f=formState().case;
  return `<div class="grid"><form id="decisionForm" class="stack"><section class="card"><div class="note-heading"><h2><label for="note">Consultation note</label></h2>${f.review?"":btn("example","Use sample note","quiet")}</div>
  <textarea id="note" class="notearea" name="note" maxlength="3000" placeholder="What did you observe? Record the plan and your reason for it." required ${f.review?"readonly":""}>${esc(f.note)}</textarea>
  <div class="row"><p class="helper">Fictional observations only.</p><span id="count" class="stamp">${(f.note||"").length}/3000</span></div>
- ${f.review?"":`<div class="actionrow note-actions">${btn("extract","Prepare draft","primary")}${btn("manual","Enter manually")}</div><p id="draftAvailability" class="helper" role="status"></p>`}
+ ${f.review?"":`${check("assisted","Use source context for drafting",f.assisted)}<div class="actionrow note-actions">${btn("extract","Prepare draft","primary")}${btn("manual","Enter manually")}</div><p id="draftAvailability" class="helper" role="status"></p>`}
  <div id="caseStatus" role="status" class="error">${esc(f.message)}</div></section>${reviewForm(f)}</form>${side()}</div>`;
 }
 function followView() {
+ if(!current().permissions?.followup||!current().permissions?.care)return '<div class="grid"><section class="card"><h2>Follow-up contact is off</h2></section>'+side()+'</div>';
  const d=decision(), f=formState().follow;
  if(!d)return `<div class="grid"><section class="card"><h2>A signed decision is needed</h2><p>Record and sign a decision before linking care and outcomes.</p>${btn("case","Open visit notes","primary")}</section>${side()}</div>`;
- return `<div class="grid"><form id="followForm" class="stack"><section class="card">${cardTitle("follow","Delivered care","Linked to the decision signed on "+niceDate(d.day)+".")}<div class="refbox">${esc(d.payload.plan)}</div>${textArea("actual","Care actually received",f.actual,"required")}${select("adherence","Adherence",["Unknown","Full","Partial","None"],f.adherence)}${textArea("changes","Changes or deviations",f.changes)}${input("medicines","Other medicines reported",f.medicines)}</section>
- <section class="card">${cardTitle("follow","Symptoms and function")}<div class="twocol">${input("pain","Reported pain (0–10)",f.pain,"number",'min="0" max="10" step="1"')}${input("interval","Reporting interval",f.interval??"At this visit","text","required")}</div>${textArea("function","Patient-reported function",f.function)}${input("missing","Reason for any missing outcome",f.missing)}</section>
+ return `<div class="grid"><form id="followForm" class="stack">${participant()}<section class="card">${cardTitle("follow","Delivered care","Linked to the decision signed on "+niceDate(d.day)+".")}<div class="refbox">${esc(d.payload.plan)}</div>${textArea("actual","Care actually received",f.actual,"required")}${select("adherence","Adherence",["Unknown","Full","Partial","None"],f.adherence)}${textArea("changes","Changes or deviations",f.changes)}${input("medicines","Other medicines reported",f.medicines)}</section>
+ <section class="card">${cardTitle("follow","Symptoms and function")}<div class="twocol">${input("pain","Reported pain (0–10)",f.pain,"number",'min="0" max="10" step="1"')}${input("interval","Reporting interval",f.interval??"At this visit","text","required")}</div>${textArea("function","Patient-reported function",f.function)}${input("missing","Reason for any missing outcome (e.g. pain not applicable)",f.missing)}${scoresForm(f)}</section>
  <section class="card"><h2>Adverse event review</h2>${check("ae","A suspected adverse event was reported.",f.ae)}<div id="aeFields" ${f.ae?"":"hidden"}>${input("onset","Date of onset",f.onset,"date",f.ae?"required":"")}${select("seriousness","Seriousness",["Unassessed","Non-serious","Serious"],f.seriousness)}${textArea("association","Event and suspected association",f.association,f.ae?"required":"")}${textArea("action","Reviewer action",f.action,f.ae?"required":"")}</div><hr class="rule"><div class="twocol">${input("reviewer","Reviewer name",state.user.name,"text","readonly")}${input("day","Visit date",f.day||today(),"date","required")}</div><div class="actionrow"><button class="primary">Record follow-up</button></div><p class="error" id="followStatus" role="status"></p></section></form>${side()}</div>`;
 }
-const fieldLabels={finding:"Finding",plan:"Planned care",rationale:"Rationale",actual:"Delivered care",adherence:"Adherence",changes:"Deviations",medicines:"Other medicines",pain:"Pain (0–10)",function:"Function",interval:"Interval",instrument:"Instrument",missing:"Missing data",onset:"Onset",seriousness:"Seriousness",association:"Suspected association",action:"Reviewer action",origin:"Entry method",revises:"Revises event",decision_id:"Linked decision"};
+const fieldLabels={...clinicalLabels,...scoreLabels,finding:"Finding",plan:"Planned care",rationale:"Rationale",actual:"Delivered care",adherence:"Adherence",changes:"Deviations",medicines:"Other medicines",pain:"Pain (0–10)",function:"Function",interval:"Interval",instrument:"Instrument",missing:"Missing data",onset:"Onset",seriousness:"Seriousness",association:"Suspected association",action:"Reviewer action",origin:"Entry method",revises:"Revises event",decision_id:"Linked decision"};
 function eventCard(e) {
  const p=e.payload;
  const fields=Object.entries(fieldLabels).filter(([k])=>Object.hasOwn(p,k) && p[k]!=="" && (p[k]!==null || k==="pain")).map(([k,label])=>`<div class="fieldrow"><dt>${label}</dt><dd>${esc(p[k]??"Missing")}</dd></div>`).join("");
@@ -98,12 +106,12 @@ function eventCard(e) {
  return `<article class="card event" data-kind="${esc(e.kind)}"><div class="row"><span class="event-type">${esc(e.kind)}</span><span class="stamp">${niceDate(e.day)}</span></div><h3>${esc(eventSummary(e))}</h3><p class="sub">Recorded by ${esc(e.author)}</p><details><summary>View signed entry</summary><dl>${fields}</dl>${p.note?`<h3>Original note</h3><blockquote>${esc(p.note)}</blockquote>`:""}${extraction?`<h3>Original suggested draft</h3><dl>${Object.entries(extraction).map(([k,v])=>`<div class="fieldrow"><dt>${esc(k)}</dt><dd>${v?esc(v.text):"Missing"}</dd></div>`).join("")}</dl>`:""}${(p.references||[]).map(refCard).join("")}<p class="stamp">Entry #${e.id} · ${esc(current().consent)} · Recorded ${esc(e.created)}</p></details></article>`;
 }
 function timelineView() {
- return `<div class="grid"><section class="timeline"><div class="sectionHead"><h2>Visit history</h2><label class="history-filter">Show <select id="filter">${["All events","Decision","Delivery","Outcome","Adverse event"].map(k=>`<option>${k}</option>`).join("")}</select></label></div><div id="eventList" class="stack">${state.events.map(eventCard).join("")||'<div class="empty"><h3>No signed visits yet</h3><p>Sign the first visit to start this case history.</p><button type="button" class="linkbtn" data-act="case">Open visit notes</button></div>'}</div></section><aside class="stack"><section class="card"><h2>Current decision</h2><p class="smallnote">${esc(decision()?.payload.plan||"No decision signed yet.")}</p>${btn("case",decision()?"Record a revision":"Record a decision","primary")}</section></aside></div>`;
+ return `<div class="grid"><section class="timeline"><div class="sectionHead"><h2>Visit history</h2><label class="history-filter">Show <select id="filter">${["All events","Decision","Delivery","Outcome","Adverse event","Check-in"].map(k=>`<option>${k}</option>`).join("")}</select></label></div><div id="eventList" class="stack">${state.events.map(eventCard).join("")||'<div class="empty"><h3>No signed visits yet</h3><p>Sign the first visit to start this case history.</p><button type="button" class="linkbtn" data-act="case">Open visit notes</button></div>'}</div></section><aside class="stack"><section class="card"><h2>Current decision</h2><p class="smallnote">${esc(decision()?.payload.plan||"No decision signed yet.")}</p>${btn("case",decision()?"Record a revision":"Record a decision","primary")}</section></aside></div>`;
 }
 function libraryView() {
  return `<div class="grid"><section class="card">${cardTitle("library","Find a passage","Search by wording or a clinical observation in English, Hindi or Sanskrit.")}
- <form id="lookupForm"><label for="query">Search the collection</label><div class="searchrow"><input id="query" name="query" maxlength="500" required type="search" enterkeyhint="search" placeholder="Search wording or an observation"><button class="primary">Search</button></div></form><div class="search-shortcuts" role="group" aria-label="Browse passages">${["Pain when bending","Knee swelling"].map(term=>`<button type="button" data-query="${term}">${term}</button>`).join("")}${btn("allSources","Show all passages","quiet")}</div><div id="results" aria-live="polite">${state.sources.map(refCard).join("")}</div></section>
- <aside class="stack"><section class="card sidecard"><span class="kicker">Collection</span><h2>${state.sources.length} passages</h2><p class="smallnote">Open a source to see where a passage comes from.</p><a href="/sources" target="_blank" rel="noopener">About these sources</a></section><section class="card"><h2>About this casebook</h2><p class="smallnote">Read how passages were selected and tested.</p><a href="/report" target="_blank" rel="noopener">Open report</a></section></aside></div>`;
+ <form id="lookupForm"><label for="query">Search the collection</label><div class="searchrow"><input id="query" name="query" maxlength="500" required type="search" enterkeyhint="search" placeholder="Search wording or an observation"><button class="primary">Search</button></div></form><div class="search-shortcuts" role="group" aria-label="Browse passages">${["Pain when bending","Knee swelling","Dry cough","Headache","Itching","Sleep"].map(term=>`<button type="button" data-query="${term}">${term}</button>`).join("")}${btn("allSources","Show all passages","quiet")}</div><div id="results" aria-live="polite">${state.sources.map(refCard).join("")}</div></section>
+ <aside class="stack"><section class="card sidecard"><span class="kicker">Collection</span><h2>${state.sources.length} passages</h2><p class="smallnote">Three classical texts and one CCRAS protocol heading. Assisted drafting can use up to three passages. A match does not establish a diagnosis.</p><a href="/sources" target="_blank" rel="noopener">About these sources</a></section><section class="card"><h2>About this casebook</h2><p class="smallnote">Read how passages were selected and tested.</p><a href="/report" target="_blank" rel="noopener">Open report</a></section></aside></div>`;
 }
 function render() {
  if(!current())return;
@@ -119,6 +127,11 @@ function syncField(el) {
  if(!form || !["decisionForm","followForm"].includes(form.id))return;
  const f=formState()[form.id==="decisionForm"?"case":"follow"];
  f[el.name]=el.type==="checkbox"?el.checked:el.value;
+ if(form.id==="decisionForm" && el.name!=="safety_reviewed" && (clinicalLabels[el.name]||["finding","plan","rationale"].includes(el.name))){
+  f.safety=null;f.safety_reviewed=false;
+  if($("flags"))$("flags").textContent="";
+  if(form.elements.safety_reviewed)form.elements.safety_reviewed.checked=false;
+ }
  if(el.name==="note" && $("count"))$("count").textContent=el.value.length+"/3000";
  if(el.name==="finding" && f.searched){f.refs=[];f.searched=false;f.reference_id="";f.support_confirmed=false;const box=form.querySelector(".refbox");if(box)box.remove();}
  if(el.name==="reference_id"){f.support_confirmed=false;render();}
@@ -151,14 +164,15 @@ document.addEventListener("click", async e=>{
  if(views[act]){nav(act);return;}
  b.disabled=true;
  try {
-  if(act==="example"){f.note=sample;f.message="";render();$("note").focus();}
+  if(["invite","reload","import","screen","export"].includes(act))await featureAction(act,caseId,f);
+  if(act==="example"){f.note=sampleNote();f.message="";render();$("note").focus();}
   if(act==="manual"||act==="extract"){
    const note=(f.note||"").trim();if(!note)throw Error("Enter a fictional note or use the sample first.");
    f.note=note;f.message="";
    const baseId=decision()?.id??null;
-   if(act==="extract"){b.dataset.busy="1";b.textContent="Preparing draft…";const data=await api("cases/"+caseId+"/extract",{note});
+   if(act==="extract"){b.dataset.busy="1";b.textContent="Preparing draft…";const data=await api("cases/"+caseId+"/extract",{note,assisted:!!f.assisted});
     if(f.note.trim()!==note)throw Error("The note changed during extraction. Extract the updated note.");
-    f.proposal=data.id;for(const k of ["finding","plan","rationale"])f[k]=data.fields[k]?.text||"";state.model.ready=true;}
+    Object.assign(f,data.clinical);f.clinicalOpen=!!Object.keys(data.clinical||{}).length;f.safety=data.safety;f.proposal=data.id;for(const k of ["finding","plan","rationale"])f[k]=data.fields[k]?.text||"";state.model.ready=true;}
    f.review=true;f.revises=baseId;if(state.id===caseId){render();$("reviewSection")?.scrollIntoView({block:"start"});}
   }
   if(act==="discard"){
@@ -177,15 +191,36 @@ document.addEventListener("submit",async e=>{
  e.preventDefault();const form=e.target, data=Object.fromEntries(new FormData(form)), b=form.querySelector('button[type=submit],button.primary:not([type=button])');const id=state.id;
  if(b)b.disabled=true;
  try {
-  if(form.id==="caseForm"){const r=await api("cases",{...data,synthetic:form.elements.synthetic.checked});state.cases=await api("cases");state.view="case";await refreshCase(r.id);$("caseDialog").close();form.reset();notify("Demo case created.");}
+  if(form.id==="permissionsForm"){
+   const permissions=await api("cases/"+id+"/consent",{care:!!data.care,followup:!!data.followup,rwe:!!data.rwe,revision:current().permissions.revision});
+   state.cases.find(c=>c.id===id).permissions=permissions;
+   if(!permissions.care)delete state.forms[id];
+   if(state.id===id)await refreshCase(id);
+   notify("Permissions saved.");
+  }
+  if(form.id==="caseForm"){
+   if(data.complaint==="custom")data.complaint=$("customComplaint").value.trim();
+   const r=await api("cases",{...data,permissions:{care:!!data.care,followup:!!data.followup,rwe:!!data.rwe,revision:0},synthetic:form.elements.synthetic.checked});state.cases=await api("cases");state.view="case";await refreshCase(r.id);$("caseDialog").close();form.reset();updateComplaint();notify("Demo case created.");}
   if(form.id==="lookupForm")await lookup(data.query);
-  if(form.id==="decisionForm"){const f=formState().case;await api("cases/"+id+"/decisions",{...data,note:f.note,proposal_id:f.proposal??null,revises:f.revises,confirmed:!!data.confirmed,support_confirmed:!!data.support_confirmed});
+  if(form.id==="decisionForm"){const f=formState().case;
+   f.safety=await api("cases/"+id+"/safety",{...data,note:f.note});
+   $("flags").textContent=reviewText(f.safety);
+   if(f.safety.status==="hold"||(f.safety.flags.length&&!data.safety_reviewed)){$("flags").scrollIntoView({block:"center"});throw Error("Check the review flags before signing.");}
+   await api("cases/"+id+"/decisions",{...data,safety_reviewed:!!data.safety_reviewed,note:f.note,proposal_id:f.proposal??null,revises:f.revises,confirmed:!!data.confirmed,support_confirmed:!!data.support_confirmed});
    state.forms[id].case={};if(id===state.id){if(state.view!=="timeline")history.pushState(null,"","#timeline");state.view="timeline";await refreshCase(id);}notify("Decision signed. Your entry is in visit history.");}
   if(form.id==="followForm"){const request_id=formState().follow.request_id ||= crypto.randomUUID();await api("cases/"+id+"/followup",{...data,request_id,decision_id:decision().id,pain:data.pain===""?null:Number(data.pain),ae:!!data.ae});
    state.forms[id].follow={};if(id===state.id){if(state.view!=="timeline")history.pushState(null,"","#timeline");state.view="timeline";await refreshCase(id);}notify("Follow-up recorded.");}
  } catch(err){const dest=({caseForm:"dialogError",decisionForm:"caseStatus",followForm:"followStatus"})[form.id];if(dest && $(dest))$(dest).textContent=err.message;notify(err.message);}
  finally{if(b)b.disabled=false;}
 });
+function updateComplaint() {
+ const custom=$("complaint").value==="custom";
+ $("customLabel").hidden=$("customComplaint").disabled=!custom;
+ $("customComplaint").required=custom;
+ $("dialogError").textContent="";
+ if(custom)$("customComplaint").focus();
+}
+$("complaint").onchange=updateComplaint;
 $("newCase").onclick=()=>{$("dialogError").textContent="";$("caseDialog").showModal();};
 $("closeDialog").onclick=()=>$("caseDialog").close();
 function showIdentity(user) {

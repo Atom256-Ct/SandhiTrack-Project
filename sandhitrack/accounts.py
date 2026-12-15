@@ -1,4 +1,4 @@
-"""Device-local practitioner accounts for the shared fictional-case workspace."""
+"""Device-local practitioner accounts for the isolated fictional casebooks."""
 import hashlib
 import hmac
 import re

@@ -1,5 +1,7 @@
 """SQLite ledger for a single-user synthetic workspace. Each request owns its connection."""
 import json
+import privacy
+import clinical
 import os
 import sqlite3
 from contextlib import closing
@@ -12,8 +14,8 @@ DB = Path(os.environ.get("SANDHITRACK_DB", Path(__file__).resolve().parent / "lo
 FIELDS = ("finding", "plan", "rationale")
 
 
-def connection():
-    db = sqlite3.connect(DB, timeout=5)
+def connection(path=None):
+    db = sqlite3.connect(path or DB, timeout=5)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys=ON")
     return db
@@ -23,9 +25,10 @@ def stamp():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def initialize():
-    DB.parent.mkdir(parents=True, exist_ok=True)
-    with closing(connection()) as db, db:
+def initialize(path=None):
+    (path or DB).parent.mkdir(parents=True, exist_ok=True)
+    with closing(connection(path)) as db, db:
+        privacy.setup(db)
         db.executescript("""
         CREATE TABLE IF NOT EXISTS accounts(username TEXT PRIMARY KEY, name TEXT NOT NULL,
           salt BLOB NOT NULL, digest BLOB NOT NULL);
@@ -61,7 +64,7 @@ def initialize():
 
 def add(db, case, kind, day, author, payload):
     return db.execute("INSERT INTO events(case_id,kind,day,author,payload,created) VALUES(?,?,?,?,?,?)",
-                      (case, kind, day, author, json.dumps(payload, ensure_ascii=False), stamp())).lastrowid
+                      (case, kind, day, author, privacy.store(payload), stamp())).lastrowid
 
 
 def required(obj, key, limit=1200, optional=False):
@@ -78,7 +81,7 @@ def case_exists(db, case):
 
 def timeline(db, case):
     case_exists(db, case)
-    return [dict(r) | {"payload": json.loads(r["payload"])} for r in db.execute(
+    return [dict(r) | {"payload": privacy.load(r["payload"])} for r in db.execute(
         "SELECT * FROM events WHERE case_id=? ORDER BY day DESC,id DESC", (case,))]
 
 
@@ -110,7 +113,7 @@ def save_decision(db, case, obj):
     if obj.get("proposal_id") is not None:
         source = db.execute("SELECT * FROM proposals WHERE id=? AND case_id=? AND state='draft'",
                             (obj["proposal_id"], case)).fetchone()
-        if not source or source["note"] != note:
+        if not source or privacy.load(source["note"]) != note:
             raise ValueError("This draft does not match the source note or has already been reviewed.")
     refs = []
     if obj.get("reference_id"):
@@ -120,10 +123,10 @@ def save_decision(db, case, obj):
             raise ValueError("Check the passage against the finding and confirm support.")
         refs.append({k: ref[k] for k in ("id","span","url","edition","locator","title","concept")} | {
             "finding": fields["finding"], "scope": "Historical wording only", "reviewer": author})
-    payload = dict(fields, note=note, references=refs, revises=previous.get("id"),
+    payload = dict(fields, **clinical.structured(obj), safety=obj.get("_screen"), note=note, references=refs, revises=previous.get("id"),
                    origin="Reviewed AyurParam draft" if source else "Manual entry")
     if source:
-        payload.update(proposal_id=source["id"], original_extraction=json.loads(source["payload"]))
+        payload.update(proposal_id=source["id"], original_extraction=privacy.load(source["payload"]))
         db.execute("UPDATE proposals SET state='signed' WHERE id=?", (source["id"],))
     return add(db, case, "Decision", day, author, payload)
 
@@ -131,10 +134,9 @@ def save_decision(db, case, obj):
 def save_followup(db, case, obj):
     case_exists(db, case)
     request_id = required(obj, "request_id", 80)
-    encoded = json.dumps(obj, sort_keys=True, ensure_ascii=False)
     previous = db.execute("SELECT * FROM visits WHERE request_id=?", (request_id,)).fetchone()
     if previous:
-        if previous["case_id"] != case or previous["request"] != encoded:
+        if previous["case_id"] != case or privacy.load(previous["request"]) != obj:
             raise ValueError("The visit was already saved with different data. Reload the case.")
         return json.loads(previous["event_ids"])
     day, author = validate_date(obj), required(obj, "reviewer", 80)
@@ -152,7 +154,7 @@ def save_followup(db, case, obj):
         raise ValueError("Pain must be 0–10 or missing.")
     if (pain is None or not outcome["function"]) and not outcome["missing"]:
         raise ValueError("Explain the missing outcome data.")
-    outcome.update(pain=pain, instrument="Patient-reported NRS 0–10")
+    outcome.update(**clinical.outcomes(obj), pain=pain, instrument="Patient-reported NRS 0–10")
     events = [("Delivery", delivery), ("Outcome", outcome)]
     if obj.get("ae") is True:
         adverse = {k: required(obj,k) for k in ("onset","seriousness","association","action")}
@@ -163,5 +165,5 @@ def save_followup(db, case, obj):
             raise ValueError("Select a seriousness value.")
         events.append(("Adverse event", adverse))
     ids = [add(db,case,kind,day,author,dict(data,decision_id=decision["id"])) for kind,data in events]
-    db.execute("INSERT INTO visits VALUES(?,?,?,?)", (request_id, case, encoded, json.dumps(ids)))
+    db.execute("INSERT INTO visits VALUES(?,?,?,?)", (request_id, case, privacy.store(obj), json.dumps(ids)))
     return ids

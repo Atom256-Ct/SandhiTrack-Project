@@ -1,0 +1,502 @@
+[
+  {
+    "id": "KNEE-01",
+    "language": "en",
+    "note": "Knee pain returned when rising. Review the knee log at the next appointment. The previous exam lacked a comparison.",
+    "expected": {
+      "finding": "Knee pain returned when rising.",
+      "plan": "Review the knee log at the next appointment.",
+      "rationale": "The previous exam lacked a comparison."
+    }
+  },
+  {
+    "id": "KNEE-02",
+    "language": "en",
+    "note": "Repeat the mobility assessment. Symptoms change during the day. Knee pain returned when rising.",
+    "expected": {
+      "finding": "Knee pain returned when rising.",
+      "plan": "Repeat the mobility assessment.",
+      "rationale": "Symptoms change during the day."
+    }
+  },
+  {
+    "id": "KNEE-03",
+    "language": "en",
+    "note": "The baseline is incomplete. Knee pain returned when rising. Record the duration of symptoms.",
+    "expected": {
+      "finding": "Knee pain returned when rising.",
+      "plan": "Record the duration of symptoms.",
+      "rationale": "The baseline is incomplete."
+    }
+  },
+  {
+    "id": "KNEE-04",
+    "language": "en",
+    "note": "Knee pain returned when rising. Compare both knees at review. This will help track progress.",
+    "expected": {
+      "finding": "Knee pain returned when rising.",
+      "plan": "Compare both knees at review.",
+      "rationale": "This will help track progress."
+    }
+  },
+  {
+    "id": "KNEE-05",
+    "language": "en",
+    "note": "Document walking tolerance. The earlier record was unclear. Knee pain returned when rising.",
+    "expected": {
+      "finding": "Knee pain returned when rising.",
+      "plan": "Document walking tolerance.",
+      "rationale": "The earlier record was unclear."
+    }
+  },
+  {
+    "id": "KNEE-06",
+    "language": "en",
+    "note": "Review the knee log at the next appointment. The left knee felt stiff at dawn. Symptoms change during the day.",
+    "expected": {
+      "finding": "The left knee felt stiff at dawn.",
+      "plan": "Review the knee log at the next appointment.",
+      "rationale": "Symptoms change during the day."
+    }
+  },
+  {
+    "id": "KNEE-07",
+    "language": "en",
+    "note": "The left knee felt stiff at dawn. The baseline is incomplete. Repeat the mobility assessment.",
+    "expected": {
+      "finding": "The left knee felt stiff at dawn.",
+      "plan": "Repeat the mobility assessment.",
+      "rationale": "The baseline is incomplete."
+    }
+  },
+  {
+    "id": "KNEE-08",
+    "language": "en",
+    "note": "This will help track progress. Record the duration of symptoms. The left knee felt stiff at dawn.",
+    "expected": {
+      "finding": "The left knee felt stiff at dawn.",
+      "plan": "Record the duration of symptoms.",
+      "rationale": "This will help track progress."
+    }
+  },
+  {
+    "id": "KNEE-09",
+    "language": "en",
+    "note": "Compare both knees at review. The left knee felt stiff at dawn. The earlier record was unclear.",
+    "expected": {
+      "finding": "The left knee felt stiff at dawn.",
+      "plan": "Compare both knees at review.",
+      "rationale": "The earlier record was unclear."
+    }
+  },
+  {
+    "id": "KNEE-10",
+    "language": "en",
+    "note": "The left knee felt stiff at dawn. The previous exam lacked a comparison. Document walking tolerance.",
+    "expected": {
+      "finding": "The left knee felt stiff at dawn.",
+      "plan": "Document walking tolerance.",
+      "rationale": "The previous exam lacked a comparison."
+    }
+  },
+  {
+    "id": "KNEE-11",
+    "language": "en",
+    "note": "The baseline is incomplete. Knee swelling was visible today. Review the knee log at the next appointment.",
+    "expected": {
+      "finding": "Knee swelling was visible today.",
+      "plan": "Review the knee log at the next appointment.",
+      "rationale": "The baseline is incomplete."
+    }
+  },
+  {
+    "id": "KNEE-12",
+    "language": "en",
+    "note": "Knee swelling was visible today. Repeat the mobility assessment. This will help track progress.",
+    "expected": {
+      "finding": "Knee swelling was visible today.",
+      "plan": "Repeat the mobility assessment.",
+      "rationale": "This will help track progress."
+    }
+  },
+  {
+    "id": "KNEE-13",
+    "language": "en",
+    "note": "Record the duration of symptoms. The earlier record was unclear. Knee swelling was visible today.",
+    "expected": {
+      "finding": "Knee swelling was visible today.",
+      "plan": "Record the duration of symptoms.",
+      "rationale": "The earlier record was unclear."
+    }
+  },
+  {
+    "id": "KNEE-14",
+    "language": "en",
+    "note": "The previous exam lacked a comparison. Knee swelling was visible today. Compare both knees at review.",
+    "expected": {
+      "finding": "Knee swelling was visible today.",
+      "plan": "Compare both knees at review.",
+      "rationale": "The previous exam lacked a comparison."
+    }
+  },
+  {
+    "id": "KNEE-15",
+    "language": "en",
+    "note": "Knee swelling was visible today. Document walking tolerance. Symptoms change during the day.",
+    "expected": {
+      "finding": "Knee swelling was visible today.",
+      "plan": "Document walking tolerance.",
+      "rationale": "Symptoms change during the day."
+    }
+  },
+  {
+    "id": "KNEE-16",
+    "language": "en",
+    "note": "This will help track progress. Review the knee log at the next appointment. The patient reported grinding at the right knee.",
+    "expected": {
+      "finding": "The patient reported grinding at the right knee.",
+      "plan": "Review the knee log at the next appointment.",
+      "rationale": "This will help track progress."
+    }
+  },
+  {
+    "id": "KNEE-17",
+    "language": "en",
+    "note": "Repeat the mobility assessment. The patient reported grinding at the right knee. The earlier record was unclear.",
+    "expected": {
+      "finding": "The patient reported grinding at the right knee.",
+      "plan": "Repeat the mobility assessment.",
+      "rationale": "The earlier record was unclear."
+    }
+  },
+  {
+    "id": "KNEE-18",
+    "language": "en",
+    "note": "The patient reported grinding at the right knee. The previous exam lacked a comparison. Record the duration of symptoms.",
+    "expected": {
+      "finding": "The patient reported grinding at the right knee.",
+      "plan": "Record the duration of symptoms.",
+      "rationale": "The previous exam lacked a comparison."
+    }
+  },
+  {
+    "id": "KNEE-19",
+    "language": "en",
+    "note": "Symptoms change during the day. Compare both knees at review. The patient reported grinding at the right knee.",
+    "expected": {
+      "finding": "The patient reported grinding at the right knee.",
+      "plan": "Compare both knees at review.",
+      "rationale": "Symptoms change during the day."
+    }
+  },
+  {
+    "id": "KNEE-20",
+    "language": "en",
+    "note": "Document walking tolerance. The patient reported grinding at the right knee. The baseline is incomplete.",
+    "expected": {
+      "finding": "The patient reported grinding at the right knee.",
+      "plan": "Document walking tolerance.",
+      "rationale": "The baseline is incomplete."
+    }
+  },
+  {
+    "id": "KNEE-21",
+    "language": "en",
+    "note": "Review the knee log at the next appointment. The earlier record was unclear. Walking downhill caused knee discomfort.",
+    "expected": {
+      "finding": "Walking downhill caused knee discomfort.",
+      "plan": "Review the knee log at the next appointment.",
+      "rationale": "The earlier record was unclear."
+    }
+  },
+  {
+    "id": "KNEE-22",
+    "language": "en",
+    "note": "The previous exam lacked a comparison. Walking downhill caused knee discomfort. Repeat the mobility assessment.",
+    "expected": {
+      "finding": "Walking downhill caused knee discomfort.",
+      "plan": "Repeat the mobility assessment.",
+      "rationale": "The previous exam lacked a comparison."
+    }
+  },
+  {
+    "id": "KNEE-23",
+    "language": "en",
+    "note": "Walking downhill caused knee discomfort. Record the duration of symptoms. Symptoms change during the day.",
+    "expected": {
+      "finding": "Walking downhill caused knee discomfort.",
+      "plan": "Record the duration of symptoms.",
+      "rationale": "Symptoms change during the day."
+    }
+  },
+  {
+    "id": "KNEE-24",
+    "language": "en",
+    "note": "Compare both knees at review. The baseline is incomplete. Walking downhill caused knee discomfort.",
+    "expected": {
+      "finding": "Walking downhill caused knee discomfort.",
+      "plan": "Compare both knees at review.",
+      "rationale": "The baseline is incomplete."
+    }
+  },
+  {
+    "id": "KNEE-25",
+    "language": "en",
+    "note": "This will help track progress. Walking downhill caused knee discomfort. Document walking tolerance.",
+    "expected": {
+      "finding": "Walking downhill caused knee discomfort.",
+      "plan": "Document walking tolerance.",
+      "rationale": "This will help track progress."
+    }
+  },
+  {
+    "id": "KNEE-26",
+    "language": "hi",
+    "note": "घुटने में दर्द बढ़ गया। अगली बार चाल देखेंगे। पिछली जानकारी अधूरी है।",
+    "expected": {
+      "finding": "घुटने में दर्द बढ़ गया।",
+      "plan": "अगली बार चाल देखेंगे।",
+      "rationale": "पिछली जानकारी अधूरी है।"
+    }
+  },
+  {
+    "id": "KNEE-27",
+    "language": "hi",
+    "note": "दर्द का समय लिखेंगे। तुलना करने में मदद मिलेगी। घुटने में दर्द बढ़ गया।",
+    "expected": {
+      "finding": "घुटने में दर्द बढ़ गया।",
+      "plan": "दर्द का समय लिखेंगे।",
+      "rationale": "तुलना करने में मदद मिलेगी।"
+    }
+  },
+  {
+    "id": "KNEE-28",
+    "language": "hi",
+    "note": "क्योंकि लक्षण बदलते हैं। घुटने में दर्द बढ़ गया। दोनों घुटनों की जाँच करेंगे।",
+    "expected": {
+      "finding": "घुटने में दर्द बढ़ गया।",
+      "plan": "दोनों घुटनों की जाँच करेंगे।",
+      "rationale": "क्योंकि लक्षण बदलते हैं।"
+    }
+  },
+  {
+    "id": "KNEE-29",
+    "language": "hi",
+    "note": "अगली बार चाल देखेंगे। बाएँ घुटने में सूजन है। तुलना करने में मदद मिलेगी।",
+    "expected": {
+      "finding": "बाएँ घुटने में सूजन है।",
+      "plan": "अगली बार चाल देखेंगे।",
+      "rationale": "तुलना करने में मदद मिलेगी।"
+    }
+  },
+  {
+    "id": "KNEE-30",
+    "language": "hi",
+    "note": "बाएँ घुटने में सूजन है। क्योंकि लक्षण बदलते हैं। दर्द का समय लिखेंगे।",
+    "expected": {
+      "finding": "बाएँ घुटने में सूजन है।",
+      "plan": "दर्द का समय लिखेंगे।",
+      "rationale": "क्योंकि लक्षण बदलते हैं।"
+    }
+  },
+  {
+    "id": "KNEE-31",
+    "language": "hi",
+    "note": "पिछली जानकारी अधूरी है। दोनों घुटनों की जाँच करेंगे। बाएँ घुटने में सूजन है।",
+    "expected": {
+      "finding": "बाएँ घुटने में सूजन है।",
+      "plan": "दोनों घुटनों की जाँच करेंगे।",
+      "rationale": "पिछली जानकारी अधूरी है।"
+    }
+  },
+  {
+    "id": "KNEE-32",
+    "language": "hi",
+    "note": "क्योंकि लक्षण बदलते हैं। सुबह घुटने में जकड़न थी। अगली बार चाल देखेंगे।",
+    "expected": {
+      "finding": "सुबह घुटने में जकड़न थी।",
+      "plan": "अगली बार चाल देखेंगे।",
+      "rationale": "क्योंकि लक्षण बदलते हैं।"
+    }
+  },
+  {
+    "id": "KNEE-33",
+    "language": "hi",
+    "note": "सुबह घुटने में जकड़न थी। दर्द का समय लिखेंगे। पिछली जानकारी अधूरी है।",
+    "expected": {
+      "finding": "सुबह घुटने में जकड़न थी।",
+      "plan": "दर्द का समय लिखेंगे।",
+      "rationale": "पिछली जानकारी अधूरी है।"
+    }
+  },
+  {
+    "id": "KNEE-34",
+    "language": "hi",
+    "note": "दोनों घुटनों की जाँच करेंगे। तुलना करने में मदद मिलेगी। सुबह घुटने में जकड़न थी।",
+    "expected": {
+      "finding": "सुबह घुटने में जकड़न थी।",
+      "plan": "दोनों घुटनों की जाँच करेंगे।",
+      "rationale": "तुलना करने में मदद मिलेगी।"
+    }
+  },
+  {
+    "id": "KNEE-35",
+    "language": "hi",
+    "note": "पिछली जानकारी अधूरी है। अगली बार चाल देखेंगे। घुटना मोड़ने में कठिनाई हुई।",
+    "expected": {
+      "finding": "घुटना मोड़ने में कठिनाई हुई।",
+      "plan": "अगली बार चाल देखेंगे।",
+      "rationale": "पिछली जानकारी अधूरी है।"
+    }
+  },
+  {
+    "id": "KNEE-36",
+    "language": "hi",
+    "note": "दर्द का समय लिखेंगे। घुटना मोड़ने में कठिनाई हुई। तुलना करने में मदद मिलेगी।",
+    "expected": {
+      "finding": "घुटना मोड़ने में कठिनाई हुई।",
+      "plan": "दर्द का समय लिखेंगे।",
+      "rationale": "तुलना करने में मदद मिलेगी।"
+    }
+  },
+  {
+    "id": "KNEE-37",
+    "language": "hi",
+    "note": "घुटना मोड़ने में कठिनाई हुई। क्योंकि लक्षण बदलते हैं। दोनों घुटनों की जाँच करेंगे।",
+    "expected": {
+      "finding": "घुटना मोड़ने में कठिनाई हुई।",
+      "plan": "दोनों घुटनों की जाँच करेंगे।",
+      "rationale": "क्योंकि लक्षण बदलते हैं।"
+    }
+  },
+  {
+    "id": "KNEE-38",
+    "language": "hi",
+    "note": "अगली बार चाल देखेंगे। तुलना करने में मदद मिलेगी। सीढ़ियों पर घुटने में आवाज आई।",
+    "expected": {
+      "finding": "सीढ़ियों पर घुटने में आवाज आई।",
+      "plan": "अगली बार चाल देखेंगे।",
+      "rationale": "तुलना करने में मदद मिलेगी।"
+    }
+  },
+  {
+    "id": "KNEE-39",
+    "language": "hi",
+    "note": "क्योंकि लक्षण बदलते हैं। सीढ़ियों पर घुटने में आवाज आई। दर्द का समय लिखेंगे।",
+    "expected": {
+      "finding": "सीढ़ियों पर घुटने में आवाज आई।",
+      "plan": "दर्द का समय लिखेंगे।",
+      "rationale": "क्योंकि लक्षण बदलते हैं।"
+    }
+  },
+  {
+    "id": "KNEE-40",
+    "language": "hi",
+    "note": "सीढ़ियों पर घुटने में आवाज आई। दोनों घुटनों की जाँच करेंगे। पिछली जानकारी अधूरी है।",
+    "expected": {
+      "finding": "सीढ़ियों पर घुटने में आवाज आई।",
+      "plan": "दोनों घुटनों की जाँच करेंगे।",
+      "rationale": "पिछली जानकारी अधूरी है।"
+    }
+  },
+  {
+    "id": "KNEE-41",
+    "language": "sa-mixed",
+    "note": "जानुनि शूलम्। पुनः परीक्षणीयम्। पूर्वविवरणम् अपूर्णम्।",
+    "expected": {
+      "finding": "जानुनि शूलम्।",
+      "plan": "पुनः परीक्षणीयम्।",
+      "rationale": "पूर्वविवरणम् अपूर्णम्।"
+    }
+  },
+  {
+    "id": "KNEE-42",
+    "language": "sa-mixed",
+    "note": "Record the knee finding. The previous entry was brief. जानुनि शूलम्।",
+    "expected": {
+      "finding": "जानुनि शूलम्।",
+      "plan": "Record the knee finding.",
+      "rationale": "The previous entry was brief."
+    }
+  },
+  {
+    "id": "KNEE-43",
+    "language": "sa-mixed",
+    "note": "पुनः परीक्षणीयम्। जानुनि शोथः। The previous entry was brief.",
+    "expected": {
+      "finding": "जानुनि शोथः।",
+      "plan": "पुनः परीक्षणीयम्।",
+      "rationale": "The previous entry was brief."
+    }
+  },
+  {
+    "id": "KNEE-44",
+    "language": "sa-mixed",
+    "note": "जानुनि शोथः। पूर्वविवरणम् अपूर्णम्। Record the knee finding.",
+    "expected": {
+      "finding": "जानुनि शोथः।",
+      "plan": "Record the knee finding.",
+      "rationale": "पूर्वविवरणम् अपूर्णम्।"
+    }
+  },
+  {
+    "id": "KNEE-45",
+    "language": "sa-mixed",
+    "note": "पूर्वविवरणम् अपूर्णम्। जानुनि स्तम्भः। पुनः परीक्षणीयम्।",
+    "expected": {
+      "finding": "जानुनि स्तम्भः।",
+      "plan": "पुनः परीक्षणीयम्।",
+      "rationale": "पूर्वविवरणम् अपूर्णम्।"
+    }
+  },
+  {
+    "id": "KNEE-46",
+    "language": "sa-mixed",
+    "note": "जानुनि स्तम्भः। Record the knee finding. The previous entry was brief.",
+    "expected": {
+      "finding": "जानुनि स्तम्भः।",
+      "plan": "Record the knee finding.",
+      "rationale": "The previous entry was brief."
+    }
+  },
+  {
+    "id": "KNEE-47",
+    "language": "sa-mixed",
+    "note": "The previous entry was brief. पुनः परीक्षणीयम्। दक्षिणजानुनि पीडा।",
+    "expected": {
+      "finding": "दक्षिणजानुनि पीडा।",
+      "plan": "पुनः परीक्षणीयम्।",
+      "rationale": "The previous entry was brief."
+    }
+  },
+  {
+    "id": "KNEE-48",
+    "language": "sa-mixed",
+    "note": "Record the knee finding. दक्षिणजानुनि पीडा। पूर्वविवरणम् अपूर्णम्।",
+    "expected": {
+      "finding": "दक्षिणजानुनि पीडा।",
+      "plan": "Record the knee finding.",
+      "rationale": "पूर्वविवरणम् अपूर्णम्।"
+    }
+  },
+  {
+    "id": "KNEE-49",
+    "language": "sa-mixed",
+    "note": "पुनः परीक्षणीयम्। पूर्वविवरणम् अपूर्णम्। वामजानुनि वेदना।",
+    "expected": {
+      "finding": "वामजानुनि वेदना।",
+      "plan": "पुनः परीक्षणीयम्।",
+      "rationale": "पूर्वविवरणम् अपूर्णम्।"
+    }
+  },
+  {
+    "id": "KNEE-50",
+    "language": "sa-mixed",
+    "note": "The previous entry was brief. वामजानुनि वेदना। Record the knee finding.",
+    "expected": {
+      "finding": "वामजानुनि वेदना।",
+      "plan": "Record the knee finding.",
+      "rationale": "The previous entry was brief."
+    }
+  }
+]

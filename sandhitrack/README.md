@@ -1,16 +1,21 @@
 # SandhiTrack
 
-A local-first, shared, device-local hackathon demo for tracing a practitioner's decision through delivered care and follow-up in fictional knee osteoarthritis cases. The application, corpus and database work offline. AyurParam runs in a separate process on the same machine.
+[Live demo](https://sandhitrack-project-sandhitrack.vercel.app/) · [MIT source](https://github.com/Atom256-Ct/SandhiTrack) · [Report](https://sandhitrack-project-sandhitrack.vercel.app/report) · [Benchmark](docs/evaluation.json)
+
+SandhiTrack follows fictional cases from a visit note to reviewed decisions and follow-up. In **New case**, select a main complaint or choose **Other (type your own)**. Existing knee cases keep their original labels. The application, corpus and database work offline. AyurParam runs in a separate process on the same machine.
 
 ## Run the web app
 
 From this directory, with Python 3.10 or newer:
 
 ```powershell
-python app.py
+python -m venv .venv-api
+.\.venv-api\Scripts\python.exe -m pip install -r requirements-api.txt
+python scripts/download_search.py
+.\.venv-api\Scripts\python.exe app.py
 ```
 
-Open **http://127.0.0.1:8741**. Use `python app.py --port 8740` for the alternative preview port. There is no frontend build or application dependency installation. First launch creates three fictional cases and a small signed history under `local/workspace.sqlite3`. Restarting preserves it. Set `SANDHITRACK_DB` to a different file for another demo workspace. Open source edition links need internet access.
+Open **http://127.0.0.1:8741**. Use `python app.py --port 8740` for the alternative preview port. The UI needs no build step. Missing search weights use BM25 only. The account database lives at `local/workspace.sqlite3`. Each isolated casebook starts with three fictional examples. Restarting preserves it. Set `SANDHITRACK_DB` to a different file for another demo workspace. Open source edition links need internet access.
 
 ### Open on Android or iPhone
 
@@ -18,7 +23,15 @@ The casebook can launch from a phone home screen. The laptop serves the casebook
 
 ### Practitioner sign-in
 
-On the first visit, choose **Create an account** and set a display name, username and password. Returning practitioners can sign in directly. Accounts share the same fictional-case workspace on this device. Signed decisions use the authenticated name and username. Sessions expire after eight hours or on sign-out.
+On the first visit, choose **Create an account** and set a display name, username and password. Returning practitioners can sign in directly. Each account has a separate casebook. The legacy shared database is retained locally. Its unowned additions are not assigned to new accounts. Signed decisions use the authenticated name and username. Sessions expire after eight hours or on sign-out.
+
+### Vercel demo
+
+The hosted site uses the same sign-in, registration and casebook files as the local server. **Anyone with the URL can register for an isolated fictional workspace.** Use synthetic data only. The database, model and API run on the laptop.
+
+Run `.\.venv-api\Scripts\python.exe SandhiTrack-Connector.py` with Cloudflare's `cloudflared` installed or placed in `local/`. Keep it running. Set the Production environment variables `SANDHI_BACKEND_URL` to the printed HTTPS tunnel URL and `SANDHI_BRIDGE_KEY` to the private value in `local/vercel-bridge.key`. A new quick tunnel gets a new URL. Update the URL in Vercel and redeploy whenever it changes.
+
+Edit the client in `web/`. Run `python scripts/package_vercel.py` to regenerate the upload folder and ZIP. The Vercel project watches the main branch of `Atom256-Ct/SandhiTrack-Project`. To refresh that checkout from the main SandhiTrack folder, clone it once into `local/vercel-release`, then run `python scripts/package_vercel.py --release`. Review and push the deployment changes there. The script copies only the public assets, server-side bridge and deployment configuration.
 
 ### A five-minute demonstration
 
@@ -32,9 +45,9 @@ On the first visit, choose **Create an account** and set a display name, usernam
 
 ### Drafts from the current note
 
-**Prepare draft** sends AyurParam the numbered sentences in the current note and a question for each field. The model selects one sentence or marks the field absent. The web app checks the text and offsets against the original note. Review every field before signing.
+**Prepare draft** uses a bilingual, constrained AyurParam role classifier with lexical patterns and a global assignment step. It selects at most one source sentence per role, with no reuse. A rule parser copies explicit labels such as `Dosha: Vata` and `Agni: recorded`. The server redacts common identifier patterns before inference. This can miss identifying information. Only use fictional records.
 
-**Find candidate passages** and **Sources** search the separate passage register in `data/passages.json`. Those results never enter the drafting prompt or affect the model scores.
+**Use source context for drafting** is optional. It adds up to three exact source excerpts. The **Sources** tab and citation picker search 14 records with BM25 and multilingual E5 small, merging ranks among lexical matches. Review each match in its original edition. See [deployment and review](docs/operations.md) for scope, recovery, and remaining gates.
 
 The worker uses the official **bharatgenai/AyurParam**, pinned to `b98a2c78ac3c2560c4f88fe5fbb0d95912309d7d`. The publisher requires sign-in and acceptance of its access form. The three weight shards total about 11.4 GB. Allow extra space for dependencies and download staging. The form and authentication belong to the account holder. [Official model and access form](https://huggingface.co/bharatgenai/AyurParam)
 
@@ -76,7 +89,7 @@ Both modes accept `--model-dir "D:\path\to\AyurParam"`. Signing in checks the co
 | `app.py` | Loopback web server, JSON API, model client and exact-span verification |
 | `worker.py`, `scripts/download_model.py` | Offline Transformers worker and pinned checkpoint acquisition |
 | `ledger.py`, `demo.py` | SQLite schema, transactions, revisions and synthetic startup data |
-| `grounding.py`, `data/passages.json` | BM25 passage ranking, safety response and edition-level excerpts |
+| `grounding.py`, `data/passages.json` | Hybrid passage ranking, safety response and edition-level excerpts |
 | `web/` | Accessible HTML forms, responsive styles and client-side case navigation |
 | `data/SOURCES.md` | Edition provenance, transcription choices, rights and review limits |
 | `data/*_cases.json`, `evaluate.py` | Reproducible retrieval, refusal and optional extraction evaluations |
@@ -98,7 +111,7 @@ The HTTP tests create temporary databases and use loopback ports. Model-boundary
 python evaluate.py --model --output local/model-evaluation.json
 ```
 
-The model harness evaluates 32 constructed variants, counts missing or invalid drafts and records per-note latency. On the 32 fictional notes, the model matched 30 of 87 expected fields exactly. The full model and source lookup results are in [evaluation.json](docs/evaluation.json). The annotated variants share scenarios and are suitable for calibration. Independent reviewer annotation is still needed.
+The RTX 4050 Laptop GPU run covered 50 synthetic notes (40 English, 10 Hindi). The combined classifier and rules matched 123 of 133 expected fields, with 92.5% precision, recall and F1. Median local latency was 0.497 s and nearest-rank p95 was 0.627 s. A separate 50-note knee template check matched 150/150 fields (p95 0.575 s). These timings exclude model loading and network transit to Vercel. The full model and source lookup results are in [evaluation.json](docs/evaluation.json). The annotated variants share scenarios and are suitable for calibration. Independent reviewer annotation is still needed.
 
 The optional browser smoke test uses Node 18+, Playwright and Chromium. With Playwright available to Node, run `node tests/browser.cjs`. Set `CHROME_PATH` to use an installed Chrome executable. It starts a temporary server and verifies case creation, signed citation, follow-up, adverse-event history, source lookup, safety refusal, persistence and mobile width. Set `SANDHI_REPORT_PDF` to a PDF output path to reprint the report.
 
@@ -106,6 +119,9 @@ The optional browser smoke test uses Node 18+, Playwright and Chromium. With Pla
 
 | Endpoint | Purpose |
 |---|---|
+| `POST /api/cases/{id}/consent`, `/export` | Update simulated permissions or download numeric outcomes |
+| `POST /api/cases/{id}/safety`, `/invite` | Screen a draft or issue a single-use check-in link |
+| `POST /api/patient-checkin` | Submit a synthetic response with the participant token |
 | `GET /api/cases`, `POST /api/cases` | List or create a fictional case |
 | `GET /api/model` | Check the local worker's readiness |
 | `POST /api/cases/{id}/extract` | Create an unsigned source-span draft |
@@ -117,6 +133,8 @@ The optional browser smoke test uses Node 18+, Playwright and Chromium. With Pla
 
 ## Scope and licensing
 
-Use fictional records only. Sign-off is linked to a local account. Self-registration does not verify professional credentials. The app is for documenting a clinician-established condition and inspecting classical language. No patient-specific advice is generated. Attribution of treatment effects, clinical validation, multi-tenant access control, clinical consent and research exports are outside the prototype. The report sets out the pilot requirements.
+Use fictional records only. Sign-off is linked to a local account. Self-registration does not verify professional credentials. The app is for documenting a clinician-established condition and inspecting classical language. No patient-specific advice is generated. Attribution of treatment effects, clinical validation, professional credentialing, legal compliance and real research exports are outside the prototype. The report sets out the pilot requirements.
 
-The original code is [MIT licensed](LICENSE). Classical sources are attributed separately in [the source register](data/SOURCES.md). Model weights and publisher code follow the upstream release's license and NOTICE. Review the pinned release's terms for your deployment. The local repository and loopback preview are suitable for a laptop demonstration. Public repository publication, public hosting and competition submission are separate team actions.
+The original code is [MIT licensed](LICENSE). Classical sources are attributed separately in [the source register](data/SOURCES.md). Model weights and publisher code follow the upstream release's license and NOTICE. Review the pinned release's terms for your deployment.
+
+The [live demo](https://sandhitrack-project-sandhitrack.vercel.app/) depends on the host laptop staying online. See the [presentation notes](docs/presentation-notes.md) for measured results, team verification and rehearsal steps.

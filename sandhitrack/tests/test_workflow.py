@@ -70,6 +70,18 @@ class Workflow(unittest.TestCase):
         self.assertEqual(code,201)
         self.assertEqual(self.send("/api/cases/"+r["id"]+"/timeline"),(200,[]))
 
+    def test_complaints_and_legacy_case_labels(self):
+        obj = dict(synthetic=True, name="Test patient", age="25–34")
+        for complaint in ["Dry cough", "Voice change after rehearsal", "थकान", "Both knees"]:
+            code, item = self.send("/api/cases", dict(obj, complaint=complaint))
+            self.assertEqual(code, 201)
+            cases = self.send("/api/cases")[1]
+            self.assertEqual(cases[0]["complaint"], "Right knee")
+            self.assertEqual(cases[-1]["id"], item["id"])
+            self.assertEqual(cases[-1]["complaint"], complaint)
+        for invalid in ["", "   ", "custom", "a"*101, "a\nb", None]:
+            self.assertEqual(self.send("/api/cases", dict(obj, complaint=invalid))[0], 400)
+
     def test_signout_revokes_cookie_and_login_restores_session(self):
         previous=self.cookie
         self.assertEqual(self.send("/api/session")[1]["username"],"test.vaidya")
@@ -194,7 +206,7 @@ class Workflow(unittest.TestCase):
         with patch.object(app,"WORKER",f"http://127.0.0.1:{worker.server_port}"):
             status = self.send("/api/model")[1]
             self.assertTrue(status["ready"])
-            self.assertEqual(status["drafting"], "note-only")
+            self.assertEqual(status["drafting"], "structured")
             code,raw=self.send("/api/cases/ST-002/extract",{"note":SEED_NOTE})
             self.assertEqual(code,201)
             self.assertEqual(raw["model"],MODEL_ID)
@@ -214,3 +226,73 @@ class Workflow(unittest.TestCase):
                 db.execute("UPDATE events SET author='X' WHERE id=1")
             with self.assertRaises(sqlite3.IntegrityError):
                 db.execute("DELETE FROM events WHERE id=1")
+
+    def test_private_casebooks(self):
+        path="/api/cases"
+        code,r=self.send(path,dict(name="Fictional demo",age="55–64",complaint="Voice change",synthetic=True))
+        self.assertEqual(code,201)
+        other=dict(self.account,username="other.demo")
+        self.assertEqual(self.send("/api/register",other)[0],200)
+        self.assertNotIn(r["id"],[c["id"] for c in self.send(path)[1]])
+        self.assertEqual(self.send(path+"/"+r["id"]+"/timeline")[0],400)
+
+    def test_revoke_export_and_single_use_checkin(self):
+        path="/api/cases/ST-001/"
+        self.assertEqual(self.send(path+"export",{})[0],400)
+        token=self.send(path+"invite",{})[1]["token"]
+        obj=dict(token=token,adherence="Partial",function="Fictional activity",pain=2)
+        self.assertEqual(self.send("/api/patient-checkin",obj,{"Cookie":""})[0],201)
+        self.assertEqual(self.send("/api/patient-checkin",obj)[0],400)
+        obj["token"]=self.send(path+"invite",{})[1]["token"]
+        permissions=dict(care=True,followup=False,rwe=True,revision=0)
+        self.assertEqual(self.send(path+"consent",permissions)[0],201)
+        self.assertEqual(self.send(path+"invite",{})[0],400)
+        status,res=self.send(path+"export",{})
+        self.assertEqual(status,201)
+        self.assertEqual(res["outcomes"],[{"pain":7},{"pain":6},{"pain":4}])
+        self.assertEqual(self.send(path+"consent",dict(permissions,revision=1,followup=True))[0],201)
+        self.assertEqual(self.send("/api/patient-checkin",obj)[0],400)
+        self.assertEqual(self.send(path+"consent",dict(permissions,revision=2,care=False))[0],201)
+        self.assertEqual(self.send(path+"timeline")[1],[])
+        for action in ["export","decisions","extract","followup","invite"]:
+            self.assertEqual(self.send(path+action,self.decision())[0],400)
+
+    def test_clinical_review_and_storage(self):
+        path="/api/cases/ST-001/"
+        obj=self.decision(dosha="Vata",agni="Documented",medicines="Warfarin",dravya="Shallaki")
+        code,result=self.send(path+"decisions",dict(obj,safety_reviewed=True))
+        self.assertEqual(code,422)
+        self.assertIn("interaction",[f["code"] for f in result["safety"]["flags"]])
+        obj.pop("dravya")
+        self.assertEqual(self.send(path+"decisions",obj)[0],400)
+        self.assertEqual(self.send(path+"decisions",dict(obj,safety_reviewed=True))[0],201)
+        self.assertEqual(self.send(path+"timeline")[1][0]["payload"]["dosha"],"Vata")
+        from clinical import outcomes
+        self.assertEqual(outcomes({"shoola":"0","koos":100,"womac":96}),{"shoola":0,"koos":100,"womac":96})
+        for k,v in [("shotha",4),("koos",-1),("womac",97)]:
+            with self.assertRaises(ValueError):
+                outcomes({k:v})
+
+    def test_scrubbed_context_and_source_validation(self):
+        note="Name: Demo Person; Phone: 9876543210\nPain when bending.\nDosha: Vata"
+        def fixture(path,clean,context):
+            self.assertNotIn("Demo Person",clean)
+            self.assertNotIn("9876543210",clean)
+            self.assertTrue(0<len(context)<=3)
+            return {"fields":dict(finding=spans(clean)[1],plan=None,rationale=None)}
+        with patch.object(app,"local_worker",side_effect=fixture):
+            code,result=self.send("/api/cases/ST-001/extract",dict(note=note,assisted=True))
+        self.assertEqual(code,201)
+        self.assertEqual(result["clinical"]["dosha"],"Vata")
+        with self.assertRaises(ValueError):
+            app.checked_draft(note,{"fields":dict.fromkeys(ledger.FIELDS,spans(note)[0])})
+
+    def test_review_probes_and_audit(self):
+        import clinical, privacy, evaluate
+        for obj,age,expected in evaluate.read("review_probes.json"):
+            self.assertIn(expected,[f["code"] for f in clinical.check(obj,age)["flags"]])
+        with closing(privacy.workspace("test.vaidya")) as db, db:
+            privacy.audit(db,"ST-001","test.vaidya","demo")
+            for sql in ["UPDATE audit_logs SET actor='x'","DELETE FROM audit_logs"]:
+                with self.assertRaises(sqlite3.IntegrityError):
+                    db.execute(sql)

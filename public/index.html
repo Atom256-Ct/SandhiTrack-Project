@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SandhiTrack · Case workspace</title><meta name="theme-color" content="#f7f5ee"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="/app.webmanifest"><link rel="apple-touch-icon" href="/touch-icon.png"><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/styles.css"><script defer src="/app.js"></script><script defer src="/install.js"></script></head>
+<title>SandhiTrack · Case workspace</title><meta name="theme-color" content="#f7f5ee"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="/app.webmanifest"><link rel="apple-touch-icon" href="/touch-icon.png"><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/styles.css"><script defer src="/language.js"></script><script defer src="/features.js"></script><script defer src="/app.js"></script><script defer src="/install.js"></script></head>
 <body><a class="skip" href="#main">Skip to workspace</a>
 <header class="masthead"><div class="mast-inner"><div class="brand"><img src="/mark.svg" width="34" height="34" alt=""><strong>SandhiTrack</strong></div>
 <nav id="nav" aria-label="Casebook"></nav>
@@ -13,12 +13,29 @@
 <button type="button" id="openProfile"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16"/><path d="M6 8h4v4H6zM5 16h6m3-7h4m-4 5h4"/></svg>My profile</button>
 <button type="button" id="signOut"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H5v16h5m0-8h11m-4-4 4 4-4 4"/></svg>Sign out</button></section>
 </div></div></header>
-<main id="main" tabindex="-1"><header class="heading"><div><h1 id="title">Visit notes</h1></div>
+<main id="main" tabindex="-1"><div class="notice"><small>Fictional cases only. Practitioner review required. No medical advice.</small><select aria-label="Language" id="language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="sa">संस्कृतम्</option></select></div><header class="heading"><div><h1 id="title">Visit notes</h1></div>
 <button class="secondary" id="newCase" type="button">+ New case</button></header>
 <div id="casebar"></div><div id="content" aria-busy="true">Loading case…</div>
 <div id="announce" role="status" aria-live="polite"></div></main>
 <dialog id="caseDialog" aria-labelledby="caseTitle"><form id="caseForm"><div class="row"><h2 id="caseTitle">New demo case</h2><button type="button" class="iconbtn" id="closeDialog" aria-label="Close">×</button></div>
-<label>Fictional name<input name="name" maxlength="60" required></label><label>Age band<select name="age"><option>45–54</option><option selected>55–64</option><option>65–74</option><option>75+</option></select></label><label>Affected knee<select name="joint"><option>Right knee</option><option>Left knee</option><option>Both knees</option></select></label>
+<label>Fictional name<input name="name" maxlength="60" required></label>
+<label>Age band<select name="age"><option>Under 18</option><option>18–24</option><option>25–34</option><option>35–44</option><option>45–54</option><option selected>55–64</option><option>65–74</option><option>75+</option></select></label>
+<label>Main complaint<select name="complaint" id="complaint" required>
+<option value="">Choose a complaint</option>
+<option value="custom">Other (type your own)</option>
+<optgroup label="General"><option>Fatigue</option><option>Fever</option><option>Sleep difficulty</option><option>Change in appetite</option><option>General discomfort</option></optgroup>
+<optgroup label="Head and senses"><option>Headache</option><option>Dizziness</option><option>Eye discomfort</option><option>Ear discomfort</option><option>Dental pain</option></optgroup>
+<optgroup label="Breathing and throat"><option>Cough</option><option>Breathlessness</option><option>Nasal congestion</option><option>Sore throat</option></optgroup>
+<optgroup label="Digestion"><option>Abdominal pain</option><option>Bloating</option><option>Heartburn</option><option>Nausea</option><option>Constipation</option><option>Diarrhoea</option></optgroup>
+<optgroup label="Skin and hair"><option>Rash</option><option>Itching</option><option>Dry skin</option><option>Hair loss</option></optgroup>
+<optgroup label="Muscles and joints"><option>Neck pain</option><option>Shoulder pain</option><option>Elbow pain</option><option>Wrist or hand pain</option><option>Back pain</option><option>Hip pain</option><option>Right knee</option><option>Left knee</option><option>Both knees</option><option>Ankle or foot pain</option><option>Joint stiffness</option><option>Muscle pain</option></optgroup>
+<optgroup label="Other concerns"><option>Urinary symptoms</option><option>Menstrual symptoms</option><option>Stress</option><option>Mood changes</option><option>Multiple concerns</option></optgroup>
+</select></label>
+<label id="customLabel" hidden>Describe the complaint<input id="customComplaint" disabled maxlength="100" placeholder="Enter a symptom or concern"></label>
+<details><summary>Case permissions</summary>
+<label class="check"><input type="checkbox" name="care" checked>Care documentation</label>
+<label class="check"><input type="checkbox" name="followup" checked>Follow-up contact</label>
+<label class="check"><input type="checkbox" name="rwe">Research export</label></details>
 <label class="check"><input type="checkbox" name="synthetic" required> This is a fictional demonstration case.</label><p class="error" id="dialogError" role="alert"></p><button class="primary">Create case</button></form></dialog>
 <dialog id="profileDialog" aria-labelledby="profileTitle"><form id="profileForm">
 <div class="row"><h2 id="profileTitle">My profile</h2><button type="button" id="closeProfile" class="iconbtn" aria-label="Close profile">×</button></div>

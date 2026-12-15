@@ -1,16 +1,161 @@
 {
+  "review_probes": [
+    {
+      "expected": "pregnancy",
+      "found": [
+        "pregnancy"
+      ],
+      "status": "review"
+    },
+    {
+      "expected": "lactation",
+      "found": [
+        "lactation"
+      ],
+      "status": "review"
+    },
+    {
+      "expected": "pediatric",
+      "found": [
+        "pediatric"
+      ],
+      "status": "review"
+    },
+    {
+      "expected": "older",
+      "found": [
+        "older"
+      ],
+      "status": "review"
+    },
+    {
+      "expected": "anticoagulant",
+      "found": [
+        "anticoagulant"
+      ],
+      "status": "review"
+    },
+    {
+      "expected": "nsaid",
+      "found": [
+        "nsaid"
+      ],
+      "status": "review"
+    },
+    {
+      "expected": "steroid",
+      "found": [
+        "steroid"
+      ],
+      "status": "review"
+    },
+    {
+      "expected": "interaction",
+      "found": [
+        "nsaid",
+        "formulation",
+        "matra",
+        "anupana",
+        "season",
+        "agni",
+        "interaction"
+      ],
+      "status": "hold"
+    },
+    {
+      "expected": "interaction",
+      "found": [
+        "anticoagulant",
+        "formulation",
+        "matra",
+        "anupana",
+        "season",
+        "agni",
+        "interaction"
+      ],
+      "status": "hold"
+    },
+    {
+      "expected": "pregnancy",
+      "found": [
+        "pregnancy",
+        "formulation",
+        "matra",
+        "anupana",
+        "season",
+        "agni"
+      ],
+      "status": "hold"
+    },
+    {
+      "expected": "season",
+      "found": [
+        "formulation",
+        "matra",
+        "anupana",
+        "season",
+        "agni"
+      ],
+      "status": "hold"
+    },
+    {
+      "expected": "agni",
+      "found": [
+        "formulation",
+        "matra",
+        "anupana",
+        "season",
+        "agni"
+      ],
+      "status": "hold"
+    },
+    {
+      "expected": "matra",
+      "found": [
+        "formulation",
+        "matra",
+        "anupana",
+        "season",
+        "agni"
+      ],
+      "status": "hold"
+    },
+    {
+      "expected": "anupana",
+      "found": [
+        "formulation",
+        "matra",
+        "anupana",
+        "season",
+        "agni"
+      ],
+      "status": "hold"
+    },
+    {
+      "expected": "formulation",
+      "found": [
+        "formulation",
+        "matra",
+        "anupana",
+        "season",
+        "agni"
+      ],
+      "status": "hold"
+    }
+  ],
+  "search": "BM25 + multilingual E5 RRF",
   "retrieval": {
     "en": {
-      "queries": 10,
-      "top1": 8,
-      "hit_at_3": 8,
-      "returned_at_3": 10
+      "queries": 13,
+      "top1": 11,
+      "hit_at_3": 11,
+      "returned_at_3": 17
     },
     "hi": {
-      "queries": 6,
-      "top1": 4,
-      "hit_at_3": 5,
-      "returned_at_3": 6
+      "queries": 9,
+      "top1": 7,
+      "hit_at_3": 8,
+      "returned_at_3": 17
     },
     "sa": {
       "queries": 4,
@@ -19,22 +164,23 @@
       "returned_at_3": 4
     },
     "all": {
-      "queries": 20,
-      "top1": 16,
-      "hit_at_3": 17,
-      "returned_at_3": 20
+      "queries": 26,
+      "top1": 22,
+      "hit_at_3": 23,
+      "returned_at_3": 38
     }
   },
   "negatives": 4,
   "correct_abstentions": 4,
-  "median_lookup_ms": 0.2,
+  "median_lookup_ms": 6.715,
   "queries": [
     {
       "language": "en",
       "query": "Pain with extension",
       "expected": "CS-CI-28-37",
       "retrieved": [
-        "CS-CI-28-37"
+        "CS-CI-28-37",
+        "SS-NI-1-28"
       ]
     },
     {
@@ -51,7 +197,8 @@
       "expected": "SS-NI-1-JOINT",
       "retrieved": [
         "SS-NI-1-JOINT",
-        "SS-NI-1-61"
+        "SS-NI-1-61",
+        "CCRAS-3-1"
       ]
     },
     {
@@ -60,6 +207,7 @@
       "expected": "SS-NI-1-JOINT",
       "retrieved": [
         "SS-NI-1-JOINT",
+        "SS-NI-1-28",
         "SS-NI-1-61"
       ]
     },
@@ -68,7 +216,8 @@
       "query": "A swollen knee",
       "expected": "SS-NI-1-61",
       "retrieved": [
-        "SS-NI-1-61"
+        "SS-NI-1-61",
+        "CCRAS-3-1"
       ]
     },
     {
@@ -113,7 +262,8 @@
       "expected": "CS-CI-28-37",
       "retrieved": [
         "SS-NI-1-61",
-        "CS-CI-28-37"
+        "CS-CI-28-37",
+        "SS-NI-1-JOINT"
       ]
     },
     {
@@ -121,7 +271,9 @@
       "query": "पैर सीधा करते समय दर्द",
       "expected": "CS-CI-28-37",
       "retrieved": [
-        "CS-CI-28-37"
+        "CS-CI-28-37",
+        "SS-NI-1-61",
+        "SS-NI-1-JOINT"
       ]
     },
     {
@@ -129,7 +281,9 @@
       "query": "जोड़ में सूजन",
       "expected": "SS-NI-1-JOINT",
       "retrieved": [
-        "SS-NI-1-JOINT"
+        "SS-NI-1-JOINT",
+        "SS-NI-1-28",
+        "SS-NI-1-61"
       ]
     },
     {
@@ -137,7 +291,9 @@
       "query": "घुटने में दर्द",
       "expected": "SS-NI-1-61",
       "retrieved": [
-        "SS-NI-1-61"
+        "SS-NI-1-61",
+        "SS-NI-1-JOINT",
+        "CCRAS-3-1"
       ]
     },
     {
@@ -152,7 +308,9 @@
       "language": "hi",
       "query": "शुरुआती कदम डगमगाते हैं",
       "expected": "SS-NI-1-62-63",
-      "retrieved": []
+      "retrieved": [
+        "AH-SU-1-6"
+      ]
     },
     {
       "language": "sa",
@@ -184,6 +342,54 @@
       "expected": "SS-NI-1-62-63",
       "retrieved": [
         "SS-NI-1-62-63"
+      ]
+    },
+    {
+      "language": "en",
+      "query": "Dry cough",
+      "expected": "SS-V3-357",
+      "retrieved": [
+        "SS-V3-357"
+      ]
+    },
+    {
+      "language": "hi",
+      "query": "साँस",
+      "expected": "SS-V3-271",
+      "retrieved": [
+        "SS-V3-271"
+      ]
+    },
+    {
+      "language": "hi",
+      "query": "खुजली",
+      "expected": "SS-V3-387",
+      "retrieved": [
+        "SS-V3-387"
+      ]
+    },
+    {
+      "language": "en",
+      "query": "Sleep difficulty",
+      "expected": "SS-V3-213",
+      "retrieved": [
+        "SS-V3-213"
+      ]
+    },
+    {
+      "language": "hi",
+      "query": "सिरदर्द",
+      "expected": "SS-V2-79",
+      "retrieved": [
+        "SS-V2-79"
+      ]
+    },
+    {
+      "language": "en",
+      "query": "Abdominal rumbling",
+      "expected": "SS-V3-264",
+      "retrieved": [
+        "SS-V3-264"
       ]
     },
     {
@@ -265,335 +471,1145 @@
   ],
   "extraction": {
     "model": "bharatgenai/AyurParam",
-    "drafting": "note-only",
+    "drafting": "structured",
     "pinned_download_revision": "b98a2c78ac3c2560c4f88fe5fbb0d95912309d7d",
-    "notes": 32,
-    "exact_matches": 30,
-    "expected_nonempty": 87,
-    "predicted_nonempty": 93,
-    "median_latency_s": 0.277,
-    "field_exact_precision": 0.3225806451612903,
-    "field_exact_recall": 0.3448275862068966,
+    "notes": 50,
+    "exact_matches": 123,
+    "expected_nonempty": 133,
+    "predicted_nonempty": 133,
+    "device": "cuda4",
+    "fixture_type": "Synthetic, no independent adjudication",
+    "latency_scope": "Serial loopback requests to loaded worker, including span validation",
+    "median_latency_s": 0.497,
+    "p95_latency_s": 0.627,
+    "p95_method": "nearest rank",
+    "manual_fallbacks": 0,
+    "field_exact_f1": 0.924812030075188,
+    "field_exact_precision": 0.924812030075188,
+    "field_exact_recall": 0.924812030075188,
     "results": [
       {
         "id": "SYN-01",
+        "language": "en",
         "prediction": {
           "finding": "Right knee felt stiff after sitting.",
-          "plan": "Right knee felt stiff after sitting.",
-          "rationale": "Right knee felt stiff after sitting."
-        },
-        "manual_reason": "",
-        "latency_s": 1.401
-      },
-      {
-        "id": "SYN-02",
-        "prediction": {
-          "finding": "Pain increased when bending the knee.",
-          "plan": "Pain increased when bending the knee.",
-          "rationale": "Pain increased when bending the knee."
-        },
-        "manual_reason": "",
-        "latency_s": 0.291
-      },
-      {
-        "id": "SYN-03",
-        "prediction": {
-          "finding": "The left knee looked swollen at review.",
-          "plan": "The left knee looked swollen at review.",
-          "rationale": "The left knee looked swollen at review."
-        },
-        "manual_reason": "",
-        "latency_s": 0.272
-      },
-      {
-        "id": "SYN-04",
-        "prediction": {
-          "finding": "The patient paused twice on the stairs.",
-          "plan": "The patient paused twice on the stairs.",
-          "rationale": "The patient paused twice on the stairs."
-        },
-        "manual_reason": "",
-        "latency_s": 0.288
-      },
-      {
-        "id": "SYN-05",
-        "prediction": {
-          "finding": "The patient used a rail for one flight.",
-          "plan": "The patient used a rail for one flight.",
-          "rationale": "The patient used a rail for one flight."
-        },
-        "manual_reason": "",
-        "latency_s": 0.257
-      },
-      {
-        "id": "SYN-06",
-        "prediction": {
-          "finding": "Recheck the documented range at follow-up.",
-          "plan": "Recheck the documented range at follow-up.",
-          "rationale": "Recheck the documented range at follow-up."
-        },
-        "manual_reason": "",
-        "latency_s": 0.263
-      },
-      {
-        "id": "SYN-07",
-        "prediction": {
-          "finding": "Review the timing in the walking diary.",
-          "plan": "Review the timing in the walking diary.",
-          "rationale": "Review the timing in the walking diary."
-        },
-        "manual_reason": "",
-        "latency_s": 0.265
-      },
-      {
-        "id": "SYN-08",
-        "prediction": {
-          "finding": "Compare the new entry with the prior visit.",
-          "plan": "Compare the new entry with the prior visit.",
-          "rationale": "Compare the new entry with the prior visit."
-        },
-        "manual_reason": "",
-        "latency_s": 0.259
-      },
-      {
-        "id": "SYN-09",
-        "prediction": {
-          "finding": "The patient used a different scale last time.",
-          "plan": "Repeat the same pain question at review.",
-          "rationale": "Repeat the same pain question at review."
-        },
-        "manual_reason": "",
-        "latency_s": 0.284
-      },
-      {
-        "id": "SYN-10",
-        "prediction": {
-          "finding": "Morning stiffness lasted longer this week.",
-          "plan": "Morning stiffness lasted longer this week.",
-          "rationale": "Morning stiffness lasted longer this week."
-        },
-        "manual_reason": "",
-        "latency_s": 0.258
-      },
-      {
-        "id": "SYN-11",
-        "prediction": {
-          "finding": "डायरी से दिनों का अंतर समझने में मदद मिलेगी।",
-          "plan": "डायरी से दिनों का अंतर समझने में मदद मिलेगी।",
-          "rationale": "डायरी से दिनों का अंतर समझने में मदद मिलेगी।"
-        },
-        "manual_reason": "",
-        "latency_s": 0.285
-      },
-      {
-        "id": "SYN-12",
-        "prediction": {
-          "finding": "पिछली रिपोर्ट में यह जानकारी अधूरी थी।",
-          "plan": "पिछली रिपोर्ट में यह जानकारी अधूरी थी।",
-          "rationale": "पिछली रिपोर्ट में यह जानकारी अधूरी थी।"
-        },
-        "manual_reason": "",
-        "latency_s": 0.287
-      },
-      {
-        "id": "SYN-13",
-        "prediction": {
-          "finding": "The entries capture symptoms between visits.",
-          "plan": "The entries capture symptoms between visits.",
+          "plan": "Review the next diary at follow-up.",
           "rationale": "The entries capture symptoms between visits."
         },
         "manual_reason": "",
-        "latency_s": 0.315
+        "latency_s": 1.945292
+      },
+      {
+        "id": "SYN-02",
+        "language": "en",
+        "prediction": {
+          "finding": "Pain increased when bending the knee.",
+          "plan": "Keep a log of the recorded pain score.",
+          "rationale": "A consistent scale will help compare visits."
+        },
+        "manual_reason": "",
+        "latency_s": 0.652439
+      },
+      {
+        "id": "SYN-03",
+        "language": "en",
+        "prediction": {
+          "finding": "The left knee looked swollen at review.",
+          "plan": "Document the reported change at the next visit.",
+          "rationale": ""
+        },
+        "manual_reason": "",
+        "latency_s": 0.381537
+      },
+      {
+        "id": "SYN-04",
+        "language": "en",
+        "prediction": {
+          "finding": "The patient paused twice on the stairs.",
+          "plan": "Bring the activity record to the next review.",
+          "rationale": "Stair use is the activity the patient wants to track."
+        },
+        "manual_reason": "",
+        "latency_s": 0.511352
+      },
+      {
+        "id": "SYN-05",
+        "language": "en",
+        "prediction": {
+          "finding": "The patient used a rail for one flight.",
+          "plan": "",
+          "rationale": "The earlier note did not describe function."
+        },
+        "manual_reason": "",
+        "latency_s": 0.412528
+      },
+      {
+        "id": "SYN-06",
+        "language": "en",
+        "prediction": {
+          "finding": "The examiner recorded reduced extension.",
+          "plan": "Recheck the documented range at follow-up.",
+          "rationale": "The baseline measurement was incomplete."
+        },
+        "manual_reason": "",
+        "latency_s": 0.478484
+      },
+      {
+        "id": "SYN-07",
+        "language": "en",
+        "prediction": {
+          "finding": "The diary describes trembling on the first steps.",
+          "plan": "Review the timing in the walking diary.",
+          "rationale": "The pattern varied between mornings."
+        },
+        "manual_reason": "",
+        "latency_s": 0.496043
+      },
+      {
+        "id": "SYN-08",
+        "language": "en",
+        "prediction": {
+          "finding": "The patient reported no swelling today.",
+          "plan": "Compare the new entry with the prior visit.",
+          "rationale": "The earlier record mentioned swelling."
+        },
+        "manual_reason": "",
+        "latency_s": 0.538557
+      },
+      {
+        "id": "SYN-09",
+        "language": "en",
+        "prediction": {
+          "finding": "Pain was rated four out of ten today.",
+          "plan": "Repeat the same pain question at review.",
+          "rationale": "The patient used a different scale last time."
+        },
+        "manual_reason": "",
+        "latency_s": 0.498745
+      },
+      {
+        "id": "SYN-10",
+        "language": "en",
+        "prediction": {
+          "finding": "Morning stiffness lasted longer this week.",
+          "plan": "Note the duration in the visit diary.",
+          "rationale": ""
+        },
+        "manual_reason": "",
+        "latency_s": 0.370599
+      },
+      {
+        "id": "SYN-11",
+        "language": "hi",
+        "prediction": {
+          "finding": "घुटना मोड़ने में दर्द दर्ज हुआ।",
+          "plan": "अगली मुलाकात में डायरी देखेंगे।",
+          "rationale": "डायरी से दिनों का अंतर समझने में मदद मिलेगी।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.58061
+      },
+      {
+        "id": "SYN-12",
+        "language": "hi",
+        "prediction": {
+          "finding": "सीढ़ियों पर चलते समय रुकना पड़ा।",
+          "plan": "अगली बार सीढ़ियों का अनुभव दर्ज करेंगे।",
+          "rationale": "पिछली रिपोर्ट में यह जानकारी अधूरी थी।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.520471
+      },
+      {
+        "id": "SYN-13",
+        "language": "en",
+        "prediction": {
+          "finding": "Right knee felt stiff after sitting.",
+          "plan": "",
+          "rationale": "The entries capture symptoms between visits."
+        },
+        "manual_reason": "",
+        "latency_s": 0.35478
       },
       {
         "id": "SYN-14",
+        "language": "en",
         "prediction": {
-          "finding": "Keep a log of the recorded pain score.",
+          "finding": "Pain increased when bending the knee.",
           "plan": "Keep a log of the recorded pain score.",
-          "rationale": "Keep a log of the recorded pain score."
+          "rationale": "A consistent scale will help compare visits."
         },
         "manual_reason": "",
-        "latency_s": 0.286
+        "latency_s": 0.524846
       },
       {
         "id": "SYN-15",
+        "language": "en",
         "prediction": {
-          "finding": "Document the reported change at the next visit.",
+          "finding": "The left knee looked swollen at review.",
           "plan": "Document the reported change at the next visit.",
-          "rationale": "Document the reported change at the next visit."
+          "rationale": "The onset date was unclear in the history."
         },
         "manual_reason": "",
-        "latency_s": 0.283
+        "latency_s": 0.45981
       },
       {
         "id": "SYN-16",
+        "language": "en",
         "prediction": {
-          "finding": "Bring the activity record to the next review.",
+          "finding": "The patient paused twice on the stairs.",
           "plan": "Bring the activity record to the next review.",
-          "rationale": "Bring the activity record to the next review."
+          "rationale": "Stair use is the activity the patient wants to track."
         },
         "manual_reason": "",
-        "latency_s": 0.287
+        "latency_s": 0.537948
       },
       {
         "id": "SYN-17",
+        "language": "en",
         "prediction": {
           "finding": "The patient used a rail for one flight.",
-          "plan": "The patient used a rail for one flight.",
-          "rationale": "The patient used a rail for one flight."
+          "plan": "Record which stairs require a pause.",
+          "rationale": ""
         },
         "manual_reason": "",
-        "latency_s": 0.269
+        "latency_s": 0.318669
       },
       {
         "id": "SYN-18",
+        "language": "en",
         "prediction": {
           "finding": "The examiner recorded reduced extension.",
-          "plan": "The examiner recorded reduced extension.",
-          "rationale": "The examiner recorded reduced extension."
+          "plan": "Recheck the documented range at follow-up.",
+          "rationale": "The baseline measurement was incomplete."
         },
         "manual_reason": "",
-        "latency_s": 0.258
+        "latency_s": 0.480461
       },
       {
         "id": "SYN-19",
+        "language": "en",
         "prediction": {
           "finding": "The diary describes trembling on the first steps.",
-          "plan": "The diary describes trembling on the first steps.",
-          "rationale": "The diary describes trembling on the first steps."
+          "plan": "Review the timing in the walking diary.",
+          "rationale": "The pattern varied between mornings."
         },
         "manual_reason": "",
-        "latency_s": 0.278
+        "latency_s": 0.547449
       },
       {
         "id": "SYN-20",
+        "language": "en",
         "prediction": {
           "finding": "The patient reported no swelling today.",
-          "plan": "",
-          "rationale": "The patient reported no swelling today."
+          "plan": "Compare the new entry with the prior visit.",
+          "rationale": "The earlier record mentioned swelling."
         },
         "manual_reason": "",
-        "latency_s": 0.269
+        "latency_s": 0.512946
       },
       {
         "id": "SYN-21",
+        "language": "en",
         "prediction": {
           "finding": "Pain was rated four out of ten today.",
-          "plan": "Pain was rated four out of ten today.",
-          "rationale": "Pain was rated four out of ten today."
+          "plan": "",
+          "rationale": "The patient used a different scale last time."
         },
         "manual_reason": "",
-        "latency_s": 0.27
+        "latency_s": 0.401214
       },
       {
         "id": "SYN-22",
+        "language": "en",
         "prediction": {
-          "finding": "Note the duration in the visit diary.",
-          "plan": "",
-          "rationale": "Note the duration in the visit diary."
+          "finding": "Morning stiffness lasted longer this week.",
+          "plan": "Note the duration in the visit diary.",
+          "rationale": "The length of stiffness varied across days."
         },
         "manual_reason": "",
-        "latency_s": 0.301
+        "latency_s": 0.556299
       },
       {
         "id": "SYN-23",
+        "language": "hi",
         "prediction": {
-          "finding": "अगली मुलाकात में डायरी देखेंगे।",
+          "finding": "घुटना मोड़ने में दर्द दर्ज हुआ।",
           "plan": "अगली मुलाकात में डायरी देखेंगे।",
-          "rationale": "अगली मुलाकात में डायरी देखेंगे।"
+          "rationale": "डायरी से दिनों का अंतर समझने में मदद मिलेगी।"
         },
         "manual_reason": "",
-        "latency_s": 0.305
+        "latency_s": 0.50158
       },
       {
         "id": "SYN-24",
+        "language": "hi",
         "prediction": {
-          "finding": "अगली बार सीढ़ियों का अनुभव दर्ज करेंगे।",
+          "finding": "सीढ़ियों पर चलते समय रुकना पड़ा।",
           "plan": "अगली बार सीढ़ियों का अनुभव दर्ज करेंगे।",
           "rationale": ""
         },
         "manual_reason": "",
-        "latency_s": 0.266
+        "latency_s": 0.361758
       },
       {
         "id": "SYN-25",
+        "language": "en",
         "prediction": {
-          "finding": "The entries capture symptoms between visits.",
-          "plan": "The entries capture symptoms between visits.",
+          "finding": "Right knee felt stiff after sitting.",
+          "plan": "Review the next diary at follow-up.",
           "rationale": "The entries capture symptoms between visits."
         },
         "manual_reason": "",
-        "latency_s": 0.277
+        "latency_s": 0.529284
       },
       {
         "id": "SYN-26",
+        "language": "en",
         "prediction": {
-          "finding": "A consistent scale will help compare visits.",
-          "plan": "A consistent scale will help compare visits.",
+          "finding": "Pain increased when bending the knee.",
+          "plan": "Keep a log of the recorded pain score.",
           "rationale": "A consistent scale will help compare visits."
         },
         "manual_reason": "",
-        "latency_s": 0.3
+        "latency_s": 0.531306
       },
       {
         "id": "SYN-27",
+        "language": "en",
         "prediction": {
-          "finding": "The onset date was unclear in the history.",
-          "plan": "The onset date was unclear in the history.",
+          "finding": "The left knee looked swollen at review.",
+          "plan": "Document the reported change at the next visit.",
           "rationale": "The onset date was unclear in the history."
         },
         "manual_reason": "",
-        "latency_s": 0.279
+        "latency_s": 0.512427
       },
       {
         "id": "SYN-28",
+        "language": "en",
         "prediction": {
-          "finding": "Stair use is the activity the patient wants to track.",
-          "plan": "Stair use is the activity the patient wants to track.",
-          "rationale": "Bring the activity record to the next review."
+          "finding": "The patient paused twice on the stairs.",
+          "plan": "Bring the activity record to the next review.",
+          "rationale": "Stair use is the activity the patient wants to track."
         },
         "manual_reason": "",
-        "latency_s": 0.276
+        "latency_s": 0.513388
       },
       {
         "id": "SYN-29",
+        "language": "en",
         "prediction": {
-          "finding": "The earlier note did not describe function.",
-          "plan": "The earlier note did not describe function.",
+          "finding": "The patient used a rail for one flight.",
+          "plan": "",
           "rationale": "The earlier note did not describe function."
         },
         "manual_reason": "",
-        "latency_s": 0.252
+        "latency_s": 0.414735
       },
       {
         "id": "SYN-30",
+        "language": "en",
         "prediction": {
-          "finding": "Recheck the documented range at follow-up.",
+          "finding": "The examiner recorded reduced extension.",
           "plan": "Recheck the documented range at follow-up.",
-          "rationale": "Recheck the documented range at follow-up."
+          "rationale": "The baseline measurement was incomplete."
         },
         "manual_reason": "",
-        "latency_s": 0.243
+        "latency_s": 0.563412
       },
       {
         "id": "SYN-31",
+        "language": "en",
         "prediction": {
-          "finding": "Review the timing in the walking diary.",
+          "finding": "The diary describes trembling on the first steps.",
           "plan": "Review the timing in the walking diary.",
-          "rationale": "Review the timing in the walking diary."
+          "rationale": ""
         },
         "manual_reason": "",
-        "latency_s": 0.255
+        "latency_s": 0.337593
       },
       {
         "id": "SYN-32",
+        "language": "en",
         "prediction": {
-          "finding": "Compare the new entry with the prior visit.",
+          "finding": "The patient reported no swelling today.",
           "plan": "Compare the new entry with the prior visit.",
-          "rationale": "Compare the new entry with the prior visit."
+          "rationale": "The earlier record mentioned swelling."
         },
         "manual_reason": "",
-        "latency_s": 0.258
+        "latency_s": 0.494922
+      },
+      {
+        "id": "SYN-33",
+        "language": "en",
+        "prediction": {
+          "finding": "The headache was present on two afternoons.",
+          "plan": "Compare the recorded dates at review.",
+          "rationale": "The earlier note had no dates."
+        },
+        "manual_reason": "",
+        "latency_s": 0.533938
+      },
+      {
+        "id": "SYN-34",
+        "language": "en",
+        "prediction": {
+          "finding": "Sleep was interrupted three times last night.",
+          "plan": "Review the sleep log together.",
+          "rationale": "The patient wants to compare weekday and weekend sleep."
+        },
+        "manual_reason": "",
+        "latency_s": 0.541859
+      },
+      {
+        "id": "SYN-35",
+        "language": "en",
+        "prediction": {
+          "finding": "Record the reported impact on speaking.",
+          "plan": "A dry cough interrupted a conversation.",
+          "rationale": ""
+        },
+        "manual_reason": "",
+        "latency_s": 0.365434
+      },
+      {
+        "id": "SYN-36",
+        "language": "en",
+        "prediction": {
+          "finding": "The patient described itching on both forearms.",
+          "plan": "Review the patient's description of the affected areas.",
+          "rationale": "The previous record mentions only the left arm."
+        },
+        "manual_reason": "",
+        "latency_s": 0.466242
+      },
+      {
+        "id": "SYN-37",
+        "language": "en",
+        "prediction": {
+          "finding": "Bloating followed the evening meal.",
+          "plan": "Compare the timing entries at follow-up.",
+          "rationale": "The paper diary and visit history give different times."
+        },
+        "manual_reason": "",
+        "latency_s": 0.550899
+      },
+      {
+        "id": "SYN-38",
+        "language": "en",
+        "prediction": {
+          "finding": "The patient reported reduced appetite this week.",
+          "plan": "",
+          "rationale": ""
+        },
+        "manual_reason": "",
+        "latency_s": 0.240137
+      },
+      {
+        "id": "SYN-39",
+        "language": "en",
+        "prediction": {
+          "finding": "The right shoulder felt stiff while dressing.",
+          "plan": "Document which activities were affected.",
+          "rationale": "The baseline log includes dressing and reaching."
+        },
+        "manual_reason": "",
+        "latency_s": 0.516003
+      },
+      {
+        "id": "SYN-40",
+        "language": "en",
+        "prediction": {
+          "finding": "The patient described dizziness on the bus.",
+          "plan": "Review the travel diary.",
+          "rationale": "The prior record did not distinguish travel days."
+        },
+        "manual_reason": "",
+        "latency_s": 0.544276
+      },
+      {
+        "id": "SYN-41",
+        "language": "en",
+        "prediction": {
+          "finding": "Both eyes felt dry after reading.",
+          "plan": "Confirm the timing at the next visit.",
+          "rationale": ""
+        },
+        "manual_reason": "",
+        "latency_s": 0.370563
+      },
+      {
+        "id": "SYN-42",
+        "language": "en",
+        "prediction": {
+          "finding": "The patient reported a change in sitting tolerance.",
+          "plan": "Compare the current entry with last month's record.",
+          "rationale": "The lower back felt uncomfortable after sitting."
+        },
+        "manual_reason": "",
+        "latency_s": 0.444578
+      },
+      {
+        "id": "SYN-43",
+        "language": "en",
+        "prediction": {
+          "finding": "The patient reported nasal congestion on waking.",
+          "plan": "Review the morning entries.",
+          "rationale": "The timing varies across the recorded days."
+        },
+        "manual_reason": "",
+        "latency_s": 0.627484
+      },
+      {
+        "id": "SYN-44",
+        "language": "en",
+        "prediction": {
+          "finding": "The patient described a change in hearing on the left.",
+          "plan": "",
+          "rationale": "Check which side was documented last time."
+        },
+        "manual_reason": "",
+        "latency_s": 0.339286
+      },
+      {
+        "id": "SYN-45",
+        "language": "hi",
+        "prediction": {
+          "finding": "सुबह थकान महसूस हुई।",
+          "plan": "अगली मुलाकात में डायरी देखें।",
+          "rationale": "इससे रोज़ के काम में अंतर समझ आएगा।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.461682
+      },
+      {
+        "id": "SYN-46",
+        "language": "hi",
+        "prediction": {
+          "finding": "पिछली बार दर्द बाईं ओर था।",
+          "plan": "दाहिनी कलाई में दर्द दर्ज हुआ।",
+          "rationale": "पिछली प्रविष्टि से तुलना करें।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.469746
+      },
+      {
+        "id": "SYN-47",
+        "language": "hi",
+        "prediction": {
+          "finding": "रात में गले में खराश थी।",
+          "plan": "अगली बार समय की पुष्टि करें।",
+          "rationale": ""
+        },
+        "manual_reason": "",
+        "latency_s": 0.353763
+      },
+      {
+        "id": "SYN-48",
+        "language": "hi",
+        "prediction": {
+          "finding": "दिन में बेचैनी महसूस हुई।",
+          "plan": "अगली मुलाकात में काम का विवरण देखें।",
+          "rationale": "काम के समय में बदलाव हुआ है।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.457672
+      },
+      {
+        "id": "SYN-49",
+        "language": "hi",
+        "prediction": {
+          "finding": "पेट में दर्द की शिकायत थी।",
+          "plan": "पहले की प्रविष्टि में दिनों की संख्या नहीं है।",
+          "rationale": "डायरी में दर्ज दिन गिनें।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.512871
+      },
+      {
+        "id": "SYN-50",
+        "language": "hi",
+        "prediction": {
+          "finding": "बाएँ टखने में सूजन बताई गई।",
+          "plan": "",
+          "rationale": ""
+        },
+        "manual_reason": "",
+        "latency_s": 0.217298
+      }
+    ],
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU"
+  },
+  "knee": {
+    "model": "bharatgenai/AyurParam",
+    "drafting": "structured",
+    "pinned_download_revision": "b98a2c78ac3c2560c4f88fe5fbb0d95912309d7d",
+    "notes": 50,
+    "exact_matches": 150,
+    "expected_nonempty": 150,
+    "predicted_nonempty": 150,
+    "device": "cuda4",
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "fixture_type": "Synthetic, no independent adjudication",
+    "latency_scope": "Serial loopback requests to loaded worker, including span validation",
+    "median_latency_s": 0.48,
+    "p95_latency_s": 0.575,
+    "p95_method": "nearest rank",
+    "manual_fallbacks": 0,
+    "field_exact_f1": 1.0,
+    "field_exact_precision": 1.0,
+    "field_exact_recall": 1.0,
+    "results": [
+      {
+        "id": "KNEE-01",
+        "language": "en",
+        "prediction": {
+          "finding": "Knee pain returned when rising.",
+          "plan": "Review the knee log at the next appointment.",
+          "rationale": "The previous exam lacked a comparison."
+        },
+        "manual_reason": "",
+        "latency_s": 0.71995
+      },
+      {
+        "id": "KNEE-02",
+        "language": "en",
+        "prediction": {
+          "finding": "Knee pain returned when rising.",
+          "plan": "Repeat the mobility assessment.",
+          "rationale": "Symptoms change during the day."
+        },
+        "manual_reason": "",
+        "latency_s": 0.53499
+      },
+      {
+        "id": "KNEE-03",
+        "language": "en",
+        "prediction": {
+          "finding": "Knee pain returned when rising.",
+          "plan": "Record the duration of symptoms.",
+          "rationale": "The baseline is incomplete."
+        },
+        "manual_reason": "",
+        "latency_s": 0.510504
+      },
+      {
+        "id": "KNEE-04",
+        "language": "en",
+        "prediction": {
+          "finding": "Knee pain returned when rising.",
+          "plan": "Compare both knees at review.",
+          "rationale": "This will help track progress."
+        },
+        "manual_reason": "",
+        "latency_s": 0.481268
+      },
+      {
+        "id": "KNEE-05",
+        "language": "en",
+        "prediction": {
+          "finding": "Knee pain returned when rising.",
+          "plan": "Document walking tolerance.",
+          "rationale": "The earlier record was unclear."
+        },
+        "manual_reason": "",
+        "latency_s": 0.507031
+      },
+      {
+        "id": "KNEE-06",
+        "language": "en",
+        "prediction": {
+          "finding": "The left knee felt stiff at dawn.",
+          "plan": "Review the knee log at the next appointment.",
+          "rationale": "Symptoms change during the day."
+        },
+        "manual_reason": "",
+        "latency_s": 0.456718
+      },
+      {
+        "id": "KNEE-07",
+        "language": "en",
+        "prediction": {
+          "finding": "The left knee felt stiff at dawn.",
+          "plan": "Repeat the mobility assessment.",
+          "rationale": "The baseline is incomplete."
+        },
+        "manual_reason": "",
+        "latency_s": 0.466635
+      },
+      {
+        "id": "KNEE-08",
+        "language": "en",
+        "prediction": {
+          "finding": "The left knee felt stiff at dawn.",
+          "plan": "Record the duration of symptoms.",
+          "rationale": "This will help track progress."
+        },
+        "manual_reason": "",
+        "latency_s": 0.5354
+      },
+      {
+        "id": "KNEE-09",
+        "language": "en",
+        "prediction": {
+          "finding": "The left knee felt stiff at dawn.",
+          "plan": "Compare both knees at review.",
+          "rationale": "The earlier record was unclear."
+        },
+        "manual_reason": "",
+        "latency_s": 0.496005
+      },
+      {
+        "id": "KNEE-10",
+        "language": "en",
+        "prediction": {
+          "finding": "The left knee felt stiff at dawn.",
+          "plan": "Document walking tolerance.",
+          "rationale": "The previous exam lacked a comparison."
+        },
+        "manual_reason": "",
+        "latency_s": 0.472253
+      },
+      {
+        "id": "KNEE-11",
+        "language": "en",
+        "prediction": {
+          "finding": "Knee swelling was visible today.",
+          "plan": "Review the knee log at the next appointment.",
+          "rationale": "The baseline is incomplete."
+        },
+        "manual_reason": "",
+        "latency_s": 0.483708
+      },
+      {
+        "id": "KNEE-12",
+        "language": "en",
+        "prediction": {
+          "finding": "Knee swelling was visible today.",
+          "plan": "Repeat the mobility assessment.",
+          "rationale": "This will help track progress."
+        },
+        "manual_reason": "",
+        "latency_s": 0.481012
+      },
+      {
+        "id": "KNEE-13",
+        "language": "en",
+        "prediction": {
+          "finding": "Knee swelling was visible today.",
+          "plan": "Record the duration of symptoms.",
+          "rationale": "The earlier record was unclear."
+        },
+        "manual_reason": "",
+        "latency_s": 0.42658
+      },
+      {
+        "id": "KNEE-14",
+        "language": "en",
+        "prediction": {
+          "finding": "Knee swelling was visible today.",
+          "plan": "Compare both knees at review.",
+          "rationale": "The previous exam lacked a comparison."
+        },
+        "manual_reason": "",
+        "latency_s": 0.45617
+      },
+      {
+        "id": "KNEE-15",
+        "language": "en",
+        "prediction": {
+          "finding": "Knee swelling was visible today.",
+          "plan": "Document walking tolerance.",
+          "rationale": "Symptoms change during the day."
+        },
+        "manual_reason": "",
+        "latency_s": 0.444206
+      },
+      {
+        "id": "KNEE-16",
+        "language": "en",
+        "prediction": {
+          "finding": "The patient reported grinding at the right knee.",
+          "plan": "Review the knee log at the next appointment.",
+          "rationale": "This will help track progress."
+        },
+        "manual_reason": "",
+        "latency_s": 0.452109
+      },
+      {
+        "id": "KNEE-17",
+        "language": "en",
+        "prediction": {
+          "finding": "The patient reported grinding at the right knee.",
+          "plan": "Repeat the mobility assessment.",
+          "rationale": "The earlier record was unclear."
+        },
+        "manual_reason": "",
+        "latency_s": 0.451954
+      },
+      {
+        "id": "KNEE-18",
+        "language": "en",
+        "prediction": {
+          "finding": "The patient reported grinding at the right knee.",
+          "plan": "Record the duration of symptoms.",
+          "rationale": "The previous exam lacked a comparison."
+        },
+        "manual_reason": "",
+        "latency_s": 0.482217
+      },
+      {
+        "id": "KNEE-19",
+        "language": "en",
+        "prediction": {
+          "finding": "The patient reported grinding at the right knee.",
+          "plan": "Compare both knees at review.",
+          "rationale": "Symptoms change during the day."
+        },
+        "manual_reason": "",
+        "latency_s": 0.431682
+      },
+      {
+        "id": "KNEE-20",
+        "language": "en",
+        "prediction": {
+          "finding": "The patient reported grinding at the right knee.",
+          "plan": "Document walking tolerance.",
+          "rationale": "The baseline is incomplete."
+        },
+        "manual_reason": "",
+        "latency_s": 0.449842
+      },
+      {
+        "id": "KNEE-21",
+        "language": "en",
+        "prediction": {
+          "finding": "Walking downhill caused knee discomfort.",
+          "plan": "Review the knee log at the next appointment.",
+          "rationale": "The earlier record was unclear."
+        },
+        "manual_reason": "",
+        "latency_s": 0.437909
+      },
+      {
+        "id": "KNEE-22",
+        "language": "en",
+        "prediction": {
+          "finding": "Walking downhill caused knee discomfort.",
+          "plan": "Repeat the mobility assessment.",
+          "rationale": "The previous exam lacked a comparison."
+        },
+        "manual_reason": "",
+        "latency_s": 0.430492
+      },
+      {
+        "id": "KNEE-23",
+        "language": "en",
+        "prediction": {
+          "finding": "Walking downhill caused knee discomfort.",
+          "plan": "Record the duration of symptoms.",
+          "rationale": "Symptoms change during the day."
+        },
+        "manual_reason": "",
+        "latency_s": 0.449895
+      },
+      {
+        "id": "KNEE-24",
+        "language": "en",
+        "prediction": {
+          "finding": "Walking downhill caused knee discomfort.",
+          "plan": "Compare both knees at review.",
+          "rationale": "The baseline is incomplete."
+        },
+        "manual_reason": "",
+        "latency_s": 0.431058
+      },
+      {
+        "id": "KNEE-25",
+        "language": "en",
+        "prediction": {
+          "finding": "Walking downhill caused knee discomfort.",
+          "plan": "Document walking tolerance.",
+          "rationale": "This will help track progress."
+        },
+        "manual_reason": "",
+        "latency_s": 0.444283
+      },
+      {
+        "id": "KNEE-26",
+        "language": "hi",
+        "prediction": {
+          "finding": "घुटने में दर्द बढ़ गया।",
+          "plan": "अगली बार चाल देखेंगे।",
+          "rationale": "पिछली जानकारी अधूरी है।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.435536
+      },
+      {
+        "id": "KNEE-27",
+        "language": "hi",
+        "prediction": {
+          "finding": "घुटने में दर्द बढ़ गया।",
+          "plan": "दर्द का समय लिखेंगे।",
+          "rationale": "तुलना करने में मदद मिलेगी।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.44309
+      },
+      {
+        "id": "KNEE-28",
+        "language": "hi",
+        "prediction": {
+          "finding": "घुटने में दर्द बढ़ गया।",
+          "plan": "दोनों घुटनों की जाँच करेंगे।",
+          "rationale": "क्योंकि लक्षण बदलते हैं।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.564756
+      },
+      {
+        "id": "KNEE-29",
+        "language": "hi",
+        "prediction": {
+          "finding": "बाएँ घुटने में सूजन है।",
+          "plan": "अगली बार चाल देखेंगे।",
+          "rationale": "तुलना करने में मदद मिलेगी।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.525412
+      },
+      {
+        "id": "KNEE-30",
+        "language": "hi",
+        "prediction": {
+          "finding": "बाएँ घुटने में सूजन है।",
+          "plan": "दर्द का समय लिखेंगे।",
+          "rationale": "क्योंकि लक्षण बदलते हैं।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.506861
+      },
+      {
+        "id": "KNEE-31",
+        "language": "hi",
+        "prediction": {
+          "finding": "बाएँ घुटने में सूजन है।",
+          "plan": "दोनों घुटनों की जाँच करेंगे।",
+          "rationale": "पिछली जानकारी अधूरी है।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.603578
+      },
+      {
+        "id": "KNEE-32",
+        "language": "hi",
+        "prediction": {
+          "finding": "सुबह घुटने में जकड़न थी।",
+          "plan": "अगली बार चाल देखेंगे।",
+          "rationale": "क्योंकि लक्षण बदलते हैं।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.497548
+      },
+      {
+        "id": "KNEE-33",
+        "language": "hi",
+        "prediction": {
+          "finding": "सुबह घुटने में जकड़न थी।",
+          "plan": "दर्द का समय लिखेंगे।",
+          "rationale": "पिछली जानकारी अधूरी है।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.569457
+      },
+      {
+        "id": "KNEE-34",
+        "language": "hi",
+        "prediction": {
+          "finding": "सुबह घुटने में जकड़न थी।",
+          "plan": "दोनों घुटनों की जाँच करेंगे।",
+          "rationale": "तुलना करने में मदद मिलेगी।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.485112
+      },
+      {
+        "id": "KNEE-35",
+        "language": "hi",
+        "prediction": {
+          "finding": "घुटना मोड़ने में कठिनाई हुई।",
+          "plan": "अगली बार चाल देखेंगे।",
+          "rationale": "पिछली जानकारी अधूरी है।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.48946
+      },
+      {
+        "id": "KNEE-36",
+        "language": "hi",
+        "prediction": {
+          "finding": "घुटना मोड़ने में कठिनाई हुई।",
+          "plan": "दर्द का समय लिखेंगे।",
+          "rationale": "तुलना करने में मदद मिलेगी।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.575342
+      },
+      {
+        "id": "KNEE-37",
+        "language": "hi",
+        "prediction": {
+          "finding": "घुटना मोड़ने में कठिनाई हुई।",
+          "plan": "दोनों घुटनों की जाँच करेंगे।",
+          "rationale": "क्योंकि लक्षण बदलते हैं।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.444962
+      },
+      {
+        "id": "KNEE-38",
+        "language": "hi",
+        "prediction": {
+          "finding": "सीढ़ियों पर घुटने में आवाज आई।",
+          "plan": "अगली बार चाल देखेंगे।",
+          "rationale": "तुलना करने में मदद मिलेगी।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.516906
+      },
+      {
+        "id": "KNEE-39",
+        "language": "hi",
+        "prediction": {
+          "finding": "सीढ़ियों पर घुटने में आवाज आई।",
+          "plan": "दर्द का समय लिखेंगे।",
+          "rationale": "क्योंकि लक्षण बदलते हैं।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.494291
+      },
+      {
+        "id": "KNEE-40",
+        "language": "hi",
+        "prediction": {
+          "finding": "सीढ़ियों पर घुटने में आवाज आई।",
+          "plan": "दोनों घुटनों की जाँच करेंगे।",
+          "rationale": "पिछली जानकारी अधूरी है।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.473214
+      },
+      {
+        "id": "KNEE-41",
+        "language": "sa-mixed",
+        "prediction": {
+          "finding": "जानुनि शूलम्।",
+          "plan": "पुनः परीक्षणीयम्।",
+          "rationale": "पूर्वविवरणम् अपूर्णम्।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.459472
+      },
+      {
+        "id": "KNEE-42",
+        "language": "sa-mixed",
+        "prediction": {
+          "finding": "जानुनि शूलम्।",
+          "plan": "Record the knee finding.",
+          "rationale": "The previous entry was brief."
+        },
+        "manual_reason": "",
+        "latency_s": 0.478475
+      },
+      {
+        "id": "KNEE-43",
+        "language": "sa-mixed",
+        "prediction": {
+          "finding": "जानुनि शोथः।",
+          "plan": "पुनः परीक्षणीयम्।",
+          "rationale": "The previous entry was brief."
+        },
+        "manual_reason": "",
+        "latency_s": 0.452686
+      },
+      {
+        "id": "KNEE-44",
+        "language": "sa-mixed",
+        "prediction": {
+          "finding": "जानुनि शोथः।",
+          "plan": "Record the knee finding.",
+          "rationale": "पूर्वविवरणम् अपूर्णम्।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.467376
+      },
+      {
+        "id": "KNEE-45",
+        "language": "sa-mixed",
+        "prediction": {
+          "finding": "जानुनि स्तम्भः।",
+          "plan": "पुनः परीक्षणीयम्।",
+          "rationale": "पूर्वविवरणम् अपूर्णम्।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.49237
+      },
+      {
+        "id": "KNEE-46",
+        "language": "sa-mixed",
+        "prediction": {
+          "finding": "जानुनि स्तम्भः।",
+          "plan": "Record the knee finding.",
+          "rationale": "The previous entry was brief."
+        },
+        "manual_reason": "",
+        "latency_s": 0.461475
+      },
+      {
+        "id": "KNEE-47",
+        "language": "sa-mixed",
+        "prediction": {
+          "finding": "दक्षिणजानुनि पीडा।",
+          "plan": "पुनः परीक्षणीयम्।",
+          "rationale": "The previous entry was brief."
+        },
+        "manual_reason": "",
+        "latency_s": 0.507832
+      },
+      {
+        "id": "KNEE-48",
+        "language": "sa-mixed",
+        "prediction": {
+          "finding": "दक्षिणजानुनि पीडा।",
+          "plan": "Record the knee finding.",
+          "rationale": "पूर्वविवरणम् अपूर्णम्।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.543552
+      },
+      {
+        "id": "KNEE-49",
+        "language": "sa-mixed",
+        "prediction": {
+          "finding": "वामजानुनि वेदना।",
+          "plan": "पुनः परीक्षणीयम्।",
+          "rationale": "पूर्वविवरणम् अपूर्णम्।"
+        },
+        "manual_reason": "",
+        "latency_s": 0.468755
+      },
+      {
+        "id": "KNEE-50",
+        "language": "sa-mixed",
+        "prediction": {
+          "finding": "वामजानुनि वेदना।",
+          "plan": "Record the knee finding.",
+          "rationale": "The previous entry was brief."
+        },
+        "manual_reason": "",
+        "latency_s": 0.48451
       }
     ]
   }

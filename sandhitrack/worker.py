@@ -1,9 +1,13 @@
 """Local AyurParam process. Loads the official checkpoint once; only selects note spans."""
 import argparse
 import hashlib
+import hmac
+import itertools
+import math
 import json
 import os
 import re
+import secrets
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -22,21 +26,37 @@ ROLES = {
     "plan": "the plan already documented by the practitioner",
     "rationale": "the practitioner's reason for that plan",
 }
-ANSWER_PREFIX = "<assistant> "
+SCHEMA = """Label one note sentence as a JSON object. F = symptom or exam finding, P = documented plan, R = reason, X = unrelated or absent. Never give advice.
+Pain at rest. => {"role":"F"}
+Reassess next week. => {"role":"P"}
+The prior log is incomplete. => {"role":"R"}
+चलने में कठिनाई। => {"role":"F"}
+अगली बार जाँच करेंगे। => {"role":"P"}
+क्योंकि पिछली जाँच अधूरी थी। => {"role":"R"}
+नाम गुप्त है। => {"role":"X"}"""
+LABELS = "FPRX"
+PREFIX = '<assistant> {"role":"'
+CUES = [
+    r"pain|stiff|swoll|swelling|difficulty|reported|examiner|observed|paused|used a rail|trembl|complaint|दर्द|जकड़|सूजन|कठिनाई|रुकना|पीडा|शूल|शोथ|स्तम्भ",
+    r"^(?:plan[ :]|please |will |review|recheck|keep|bring|continue|compare|record|document|repeat|note |reassess|monitor|track|check|schedule|follow up)|करेंगे|देखेंगे|लिखेंगे|अगली|पुनः|लेखनीय|परीक्षणीय",
+    r"because|reason|rationale|to compare|help|prior |previous|earlier|last time|unclear|incomplete|varied|capture|across|between visits|wants to|क्योंकि|पिछल|मदद|अधूर|यतः|पूर्व|हेतु",
+]
 
 
-def digit_continuations(tokenizer):
-    """Find the next token after the exact answer prefix, including its space."""
-    prefix = tokenizer.encode(ANSWER_PREFIX, add_special_tokens=False)
-    digits = []
-    for n in range(10):
-        encoded = tokenizer.encode(ANSWER_PREFIX + str(n), add_special_tokens=False)
-        if encoded[:-1] != prefix:
-            raise ValueError("The tokenizer cannot score a digit after the answer prefix.")
-        digits.append(encoded[-1])
-    if len(set(digits)) != 10:
-        raise ValueError("The tokenizer does not distinguish all ten answer digits.")
-    return digits
+def assign_roles(rows, scores):
+    """Global constrained decoder. Allow absent fields, forbid span reuse."""
+    weights = []
+    for row, logits in zip(rows, scores):
+        text = row["text"]
+        matches = [bool(re.search(pattern, text, re.I)) for pattern in CUES]
+        weights.append([math.tanh((v - logits[3]) / 3) + (3 if matches[i] else 0)
+                        for i, v in enumerate(logits[:3])])
+    def score(choice):
+        return sum(weights[n][k] for k, n in enumerate(choice) if n >= 0)
+    candidates = (c for c in itertools.product(range(-1,len(rows)), repeat=3)
+                  if len(set(c) - {-1}) == sum(n >= 0 for n in c))
+    choice = max(candidates, key=score)
+    return {key: rows[n] if n >= 0 else None for key, n in zip(ROLES, choice)}
 
 
 def spans(note):
@@ -51,15 +71,6 @@ def spans(note):
     return rows
 
 
-def draft_inputs(tokenizer, limit, numbered, key):
-    question = (f"Note sentences:\n{numbered}\n<user> Which single sentence records {ROLES[key]}? "
-                f"Reply with its number. Reply 0 when absent. {ANSWER_PREFIX}")
-    inputs = tokenizer("<context> " + question, return_tensors="pt")
-    if inputs.input_ids.shape[1] + 1 > limit:
-        raise ValueError("This note exceeds the model context. Shorten it or enter manually.")
-    return inputs
-
-
 class Extractor:
     def __init__(self, path, device):
         for filename, expected in PUBLISHER_BLOBS.items():
@@ -72,7 +83,14 @@ class Extractor:
         self.torch = torch
         self.lock = threading.Lock()
         self.tokenizer = AutoTokenizer.from_pretrained(str(path), local_files_only=True, trust_remote_code=False)
-        self.digit_ids = digit_continuations(self.tokenizer)
+        self.label_ids = []
+        for label in LABELS:
+            ids = self.tokenizer.encode(PREFIX + label, add_special_tokens=False)
+            if self.tokenizer.encode(PREFIX, add_special_tokens=False) != ids[:-1]:
+                raise ValueError("Unstable JSON label boundary.")
+            self.label_ids.append(ids[-1])
+        if len(set(self.label_ids)) != 4:
+            raise ValueError("Non-distinct label ids.")
         options = {"local_files_only": True, "trust_remote_code": True, "low_cpu_mem_usage": True}
         if device == "cuda4":
             if not torch.cuda.is_available():
@@ -85,18 +103,48 @@ class Extractor:
         self.model = AutoModelForCausalLM.from_pretrained(str(path), **options).eval()
         self.limit = min(2048, getattr(self.model.config, "max_position_embeddings", 2048))
 
-    def extract(self, note):
+    def extract(self, note, context=()):
         rows = spans(note)
-        numbered = "\n".join(f"{n}. {r['text']}" for n, r in enumerate(rows, 1))
-        fields = {}
+        if len(self.tokenizer.encode(note)) > 450:
+            raise ValueError("Shorten the note.")
+        evidence = "\n".join(context[:3])
+        if len(self.tokenizer.encode(evidence)) > 900:
+            raise ValueError("Reference context is too long.")
+        scores = []
         with self.lock, self.torch.inference_mode():
-            for key in ROLES:
-                inputs = draft_inputs(self.tokenizer, self.limit, numbered, key).to(self.model.device)
+            for row in rows:
+                prompt = f"<context> {SCHEMA}\nReference wording only: {evidence}\n<user> {json.dumps(row['text'], ensure_ascii=False)}\n{PREFIX}"
+                inputs = self.tokenizer(prompt, return_tensors="pt").to(self.model.device)
+                if inputs.input_ids.shape[1] + 448 > self.limit:
+                    raise ValueError("Context limit exceeded.")
                 logits = self.model(**inputs, use_cache=False).logits[0, -1]
-                scores = logits[self.digit_ids[:len(rows) + 1]]
-                idx = int(scores.argmax().item())
-                fields[key] = rows[idx - 1] if idx else None
-        return fields
+                scores.append(logits[self.label_ids].float().tolist())
+        return assign_roles(rows, scores)
+
+
+def worker_secret(create=False):
+    secret = os.getenv("WORKER_BEARER_SECRET")
+    if secret is None:
+        path = DEFAULT_MODEL.parent/"worker.key"
+        if create and not path.is_file():
+            path.parent.mkdir(exist_ok=True, parents=True)
+            with path.open("x",encoding="ascii") as f:
+                f.write(secrets.token_urlsafe(32))
+        if path.is_file():
+            secret = path.read_text(encoding="ascii").strip()
+    if secret is not None and (len(secret)<32 or not secret.isascii() or not secret.isprintable()):
+        raise RuntimeError("Invalid worker secret.")
+    return secret or ""
+
+
+def authorized(handler):
+    secret = getattr(handler.server,"secret",None)
+    if secret is None:
+        secret = worker_secret()
+    if secret:
+        return len(secret) >= 32 and hmac.compare_digest(
+            handler.headers.get("Authorization","").encode(), ("Bearer " + secret).encode())
+    return handler.headers.get("Host","").split(":")[0] in ("localhost","127.0.0.1")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -109,22 +157,28 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if not authorized(self):
+            return self.send_json(403, {})
         if self.path == "/health":
-            self.send_json(200, {"model": MODEL_ID, "ready": True, "device": self.server.device, "drafting": "note-only"})
+            self.send_json(200, {"model": MODEL_ID, "ready": True, "device": self.server.device, "drafting": "structured", "context": "optional"})
         else:
             self.send_json(404, {})
 
     def do_POST(self):
-        if self.path != "/extract" or self.headers.get_content_type() != "application/json" or self.headers.get("Origin"):
+        if not authorized(self) or self.path != "/extract" or self.headers.get_content_type() != "application/json" or self.headers.get("Origin"):
             return self.send_json(403, {})
         try:
             length = int(self.headers.get("Content-Length", "0"))
             if not 0 < length <= 20000:
                 raise ValueError("Invalid input size.")
-            note = json.loads(self.rfile.read(length))["note"]
+            payload = json.loads(self.rfile.read(length))
+            note = payload["note"]
+            context = payload.get("context", [])
+            if not isinstance(context, list) or len(context)>3 or any(not isinstance(x,str) or len(x)>700 for x in context):
+                raise ValueError("Invalid source context.")
             if not isinstance(note, str) or not 0 < len(note) <= 3000:
                 raise ValueError("Invalid note.")
-            self.send_json(200, {"model": MODEL_ID, "fields": self.server.extractor.extract(note)})
+            self.send_json(200, {"model": MODEL_ID, "fields": self.server.extractor.extract(note, context) if context else self.server.extractor.extract(note)})
         except (ValueError, KeyError, TypeError) as exc:
             self.send_json(422, {"error": str(exc)})
         except Exception:
@@ -141,8 +195,10 @@ def main():
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     os.environ.setdefault("HF_MODULES_CACHE", str(DEFAULT_MODEL.parent / "modules"))
+    secret = worker_secret(create=True)
     extractor = Extractor(args.model_dir.resolve(), args.device)
     server = ThreadingHTTPServer(("127.0.0.1", 8742), Handler)
+    server.secret = secret
     server.extractor, server.device = extractor, args.device
     print("AyurParam loaded on http://127.0.0.1:8742", flush=True)
     server.serve_forever()

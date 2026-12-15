@@ -1,0 +1,39 @@
+{
+  "version": "demo-review-1",
+  "clinical_signoff": false,
+  "formulations": [
+    "(?:maha\\s*)?yoga\\s*raj",
+    "guggul",
+    "maha\\s*rasnadi",
+    "maha\\s*narayan",
+    "shallaki",
+    "boswellia",
+    "ashwa[kg]andha",
+    "withania",
+    "अश्वगंधा|अश्वगन्धा|गुग्गुल|शल्लकी|महारास्नादि|महानारायण",
+    "\\d\\s*(mg|ml|mcg|grams?|tablets?|capsules?|मिग्रा|ग्राम)\\b",
+    "\\b(matra|anupana|dose|dosage|prescribe)\\b|मात्रा|अनुपान"
+  ],
+  "patterns": {
+    "pregnancy": "pregnan|गर्भ",
+    "lactation": "lactating|breast[ -]?feeding|स्तनपान",
+    "nsaid": "ibuprofen|diclofenac|nsaid|इबुप्रोफेन|डाइक्लोफेनाक",
+    "anticoagulant": "aspirin|warfarin|anticoagulant|antiplatelet|एस्पिरिन|वारफरिन",
+    "steroid": "prednis|corticosteroid|dexamethasone|स्टेरॉयड"
+  },
+  "messages": {
+    "pregnancy": "Pregnancy requires qualified review.",
+    "lactation": "Check lactation status with a reviewer.",
+    "pediatric": "Pediatric review required.",
+    "older": "Older adult review required.",
+    "nsaid": "Review NSAID history.",
+    "anticoagulant": "Review anticoagulant or antiplatelet history.",
+    "steroid": "Review steroid history.",
+    "formulation": "Medication sign-off is disabled in this demo.",
+    "matra": "No approved dose limits on file.",
+    "anupana": "Anupana compatibility is unverified.",
+    "agni": "Review Ama and Agni before any formulation decision.",
+    "season": "Ritucharya review is pending.",
+    "interaction": "Possible medicine combination needs pharmacist review. No interaction has been confirmed."
+  }
+}

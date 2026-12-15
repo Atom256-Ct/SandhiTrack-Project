@@ -91,7 +91,7 @@ main { padding-block: 40px 64px; }
 .caseinfo > div { min-width: 0; }
 .avatar { width: 56px; height: 64px; display: grid; place-items: center; flex-shrink: 0; color: #fff; background: var(--forest); font: 1.65rem Georgia, serif; }
 .caseinfo .kicker { color: var(--muted); }
-.caseinfo small { display: block; margin-top: 4px; font-size: .88rem; color: var(--muted); }
+.caseinfo small { display: block; margin-top: 4px; font-size: .88rem; color: var(--muted); overflow-wrap: anywhere; }
 .case-picker { position: relative; width: fit-content; max-width: 100%; }
 .case-picker::after { content: ""; position: absolute; right: 5px; top: calc(50% - 5px); width: 7px; height: 7px; border: solid var(--forest); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none; }
 .caseinfo select { appearance: none; min-height: 44px; max-width: 100%; width: auto; margin: 0; border: 0; padding: 0 24px 0 0; background: white; color: var(--ink); font: 1.85rem/1.2 Georgia, serif; letter-spacing: -.035em; }
@@ -253,3 +253,12 @@ dialog::backdrop { background: #182f2a80; }
 @media (max-height: 500px) and (max-width: 840px) {
   #nav button { min-height: 44px; flex-direction: row; gap: 6px; }
 }
+
+.notice,.screening,.clinical {border:1px solid #d5dccb;background:#f1f4eb;color:#26473c;border-radius:12px;padding:14px 18px;margin:14px 0}
+.notice{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;margin:0 0 14px}
+.notice select,#language{width:auto;max-width:140px;min-height:36px;margin:0;font-size:14px}
+.screening p,#invitation,.refbox{overflow-wrap:anywhere}
+.clinical summary,details summary{cursor:pointer;font-weight:600}
+.clinical .twocol{margin-top:14px}
+#checkin{width:min(92%,540px);margin:4vh auto}
+#checkin form{display:grid;gap:12px}

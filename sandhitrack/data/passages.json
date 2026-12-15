@@ -6,8 +6,23 @@
     "span": "प्रसारणाकुञ्चनयोः प्रवृत्तिश्च सवेदना",
     "edition": "Maharishi University of Management, Vedic Literature Collection, Charaka 94",
     "url": "https://vedicreserve.miu.edu/charaka/charaka_chikitsa_16_to_30.pdf#page=187",
-    "terms": ["flexion", "extension", "bending", "straightening", "movement pain", "prasaarana", "akunchana", "मोड़ने", "सीधा", "फैलाने", "प्रसारण", "आकुञ्चन"],
-    "concept": "The verse describes pain during extension and flexion."
+    "terms": [
+      "flexion",
+      "extension",
+      "bending",
+      "straightening",
+      "movement pain",
+      "prasaarana",
+      "akunchana",
+      "मोड़ने",
+      "सीधा",
+      "फैलाने",
+      "प्रसारण",
+      "आकुञ्चन"
+    ],
+    "concept": "The verse describes pain during extension and flexion.",
+    "hi": "मोड़ने और सीधा करने में दर्द।",
+    "iast": "prasāraṇākuñcanayoḥ pravṛttiś ca savedanā"
   },
   {
     "id": "SS-NI-1-JOINT",
@@ -16,8 +31,20 @@
     "span": "a painful inflammatory swelling",
     "edition": "Kaviraj Kunja Lal Bhishagratna, Calcutta, 1911",
     "url": "https://lakshminarayanlenasia.com/articles/Bhishagratna-K-K-L-Susruta-Samhita-English-Translation-2.pdf#page=61",
-    "terms": ["joint swelling", "inflamed joint", "inflammatory", "inflammation", "long joint", "sandhigata", "जोड़", "सूजन", "शोथ", "सन्धि"],
-    "concept": "The long-joint passage describes painful swelling."
+    "terms": [
+      "joint swelling",
+      "inflamed joint",
+      "inflammatory",
+      "inflammation",
+      "long joint",
+      "sandhigata",
+      "जोड़",
+      "सूजन",
+      "शोथ",
+      "सन्धि"
+    ],
+    "concept": "The long-joint passage describes painful swelling.",
+    "hi": "जोड़ में दर्द और सूजन।"
   },
   {
     "id": "SS-NI-1-61",
@@ -26,8 +53,19 @@
     "span": "painful swelling in the knee-joints",
     "edition": "Kaviraj Kunja Lal Bhishagratna, Calcutta, 1911",
     "url": "https://lakshminarayanlenasia.com/articles/Bhishagratna-K-K-L-Susruta-Samhita-English-Translation-2.pdf#page=70",
-    "terms": ["knee", "swollen knee", "knee swelling", "synovitis", "kroshtukashirsha", "घुटना", "घुटने", "जानु", "क्रोष्टुकशीर्ष"],
-    "concept": "The Kroshtukashirsha passage describes a painful swelling at the knee."
+    "terms": [
+      "knee",
+      "swollen knee",
+      "knee swelling",
+      "synovitis",
+      "kroshtukashirsha",
+      "घुटना",
+      "घुटने",
+      "जानु",
+      "क्रोष्टुकशीर्ष"
+    ],
+    "concept": "The Kroshtukashirsha passage describes a painful swelling at the knee.",
+    "hi": "घुटनों में दर्द के साथ सूजन।"
   },
   {
     "id": "SS-NI-1-62-63",
@@ -36,7 +74,202 @@
     "span": "legs tremble before starting for a walk",
     "edition": "Kaviraj Kunja Lal Bhishagratna, Calcutta, 1911",
     "url": "https://lakshminarayanlenasia.com/articles/Bhishagratna-K-K-L-Susruta-Samhita-English-Translation-2.pdf#page=71",
-    "terms": ["tremble", "trembling", "walk", "walking", "limp", "limping", "gait", "khanja", "चलना", "चलने", "लंगड़ाना", "कांपना", "काँपना", "खञ्ज"],
-    "concept": "The Khanja passage describes trembling legs when starting to walk."
+    "terms": [
+      "tremble",
+      "trembling",
+      "walk",
+      "walking",
+      "limp",
+      "limping",
+      "gait",
+      "khanja",
+      "चलना",
+      "चलने",
+      "लंगड़ाना",
+      "कांपना",
+      "काँपना",
+      "खञ्ज"
+    ],
+    "concept": "The Khanja passage describes trembling legs when starting to walk.",
+    "hi": "चलने के ढंग का वर्णन।"
+  },
+  {
+    "id": "SS-V3-357",
+    "title": "Sushruta Samhita",
+    "locator": "Uttara Tantra, vol. 3, scan page 357",
+    "span": "dry and frequent coughs",
+    "concept": "This description of cough includes both dryness and frequency.",
+    "terms": [
+      "dry cough",
+      "coughing",
+      "खाँसी",
+      "खांसी",
+      "सूखी",
+      "कास"
+    ],
+    "edition": "Bhishagratna, English edition, vol. 3 · Wikisource scan",
+    "url": "https://en.wikisource.org/wiki/Page:Sushruta_Samhita_Vol_3.djvu/357",
+    "hi": "बार-बार सूखी खाँसी।"
+  },
+  {
+    "id": "SS-V3-271",
+    "title": "Sushruta Samhita",
+    "locator": "Uttara Tantra, vol. 3, scan page 271",
+    "span": "Laboured or difficult breathing",
+    "concept": "A longer list of observations mentions laboured breathing.",
+    "terms": [
+      "breathlessness",
+      "laboured breathing",
+      "सांस",
+      "साँस",
+      "श्वास"
+    ],
+    "edition": "Bhishagratna, English edition, vol. 3 · Wikisource scan",
+    "url": "https://en.wikisource.org/wiki/Page:Sushruta_Samhita_Vol_3.djvu/271",
+    "hi": "साँस लेने में कठिनाई।"
+  },
+  {
+    "id": "SS-V3-387",
+    "title": "Sushruta Samhita",
+    "locator": "Uttara Tantra, vol. 3, scan page 387",
+    "span": "Itching sensation, heaviness of the body",
+    "concept": "The chapter on aversion to food also mentions itching and heaviness.",
+    "terms": [
+      "itch",
+      "itching",
+      "खुजली",
+      "कण्डू",
+      "भारीपन"
+    ],
+    "edition": "Bhishagratna, English edition, vol. 3 · Wikisource scan",
+    "url": "https://en.wikisource.org/wiki/Page:Sushruta_Samhita_Vol_3.djvu/387",
+    "hi": "खुजली और भारीपन।"
+  },
+  {
+    "id": "SS-V3-213",
+    "title": "Sushruta Samhita",
+    "locator": "Uttara Tantra, vol. 3, scan page 213",
+    "span": "insomnia, vertigo, doziness, fatigue",
+    "concept": "The passage lists sleeplessness, dizziness and tiredness in the context of excessive fasting.",
+    "terms": [
+      "sleep",
+      "insomnia",
+      "tired",
+      "चक्कर",
+      "थकान",
+      "नींद",
+      "अनिद्रा"
+    ],
+    "edition": "Bhishagratna, English edition, vol. 3 · Wikisource scan",
+    "url": "https://en.wikisource.org/wiki/Page:Sushruta_Samhita_Vol_3.djvu/213",
+    "hi": "नींद की कठिनाई, चक्कर और थकान।"
+  },
+  {
+    "id": "SS-V2-79",
+    "title": "Sushruta Samhita",
+    "locator": "Nidana Sthana, vol. 2, scan page 79",
+    "span": "excessive sneezing, shortness of breath, headache, nasal speech",
+    "concept": "The passage mentions sneezing and headache in a description of nasal growths.",
+    "terms": [
+      "headache",
+      "sneezing",
+      "sneeze",
+      "सिरदर्द",
+      "छींक",
+      "छींकना"
+    ],
+    "edition": "Bhishagratna, English edition, vol. 2 · Wikisource scan",
+    "url": "https://en.wikisource.org/wiki/Page:Sushruta_Samhita_Vol_2.djvu/79",
+    "hi": "छींक और सिरदर्द।"
+  },
+  {
+    "id": "SS-V3-264",
+    "title": "Sushruta Samhita",
+    "locator": "Uttara Tantra, vol. 3, scan page 264",
+    "span": "rumbling sound in the intestines",
+    "concept": "The passage describes a rumbling sound in the abdomen.",
+    "terms": [
+      "abdominal rumbling",
+      "stomach noises",
+      "digestive sounds",
+      "पेट",
+      "गुड़गुड़ाहट"
+    ],
+    "edition": "Bhishagratna, English edition, vol. 3 · Wikisource scan",
+    "url": "https://en.wikisource.org/wiki/Page:Sushruta_Samhita_Vol_3.djvu/264",
+    "hi": "पेट में गड़गड़ाहट।"
+  },
+  {
+    "id": "SS-NI-1-28",
+    "title": "Sushruta Samhita",
+    "locator": "Nidana Sthana 1.28, first half",
+    "span": "हन्ति सन्धिगतः सन्धीन् शूलशोफौ करोति च",
+    "iast": "hanti sandhigataḥ sandhīn śūlaśophau karoti ca",
+    "hi": "जोड़ों में दर्द और सूजन का उल्लेख।",
+    "concept": "This line describes pain and swelling at the joints.",
+    "url": "https://www.siva.sh/sushruta-samhita/nidana-sthana/1/26-30",
+    "terms": [
+      "joint",
+      "swelling",
+      "शूल",
+      "शोफ",
+      "सन्धिगतः"
+    ],
+    "edition": "Siva.sh Sanskrit transcription"
+  },
+  {
+    "id": "SS-CI-4-1",
+    "title": "Sushruta Samhita",
+    "locator": "Chikitsa Sthana 4.1",
+    "span": "अथातो वातव्याधिचिकित्सितं व्याख्यास्यामः",
+    "iast": "athāto vātavyādhicikitsitaṃ vyākhyāsyāmaḥ",
+    "hi": "वातव्याधि अध्याय का आरम्भ।",
+    "concept": "Opening line introducing the chapter on Vatavyadhi.",
+    "url": "https://www.siva.sh/sushruta-samhita/chikitsa-sthana/4/",
+    "terms": [
+      "vatavyadhi",
+      "वातव्याधि"
+    ],
+    "edition": "Siva.sh Sanskrit transcription"
+  },
+  {
+    "id": "AH-SU-1-6",
+    "title": "Ashtanga Hridaya",
+    "locator": "Sutra Sthana 1.6, second half",
+    "span": "वायुः पित्तं कफश्चेति त्रयो दोषाः समासतः",
+    "iast": "vāyuḥ pittaṃ kaphaś ceti trayo doṣāḥ samāsataḥ",
+    "hi": "वायु, पित्त और कफ तीन दोष हैं।",
+    "concept": "The passage names the three doshas.",
+    "url": "https://www.siva.sh/astanga-hrudaya/sutra-sthana/1/6-10",
+    "terms": [
+      "dosha",
+      "doshas",
+      "tridosha",
+      "vata",
+      "pitta",
+      "kapha",
+      "दोष",
+      "वात",
+      "कफ",
+      "पित्त"
+    ],
+    "edition": "Siva.sh Sanskrit transcription"
+  },
+  {
+    "id": "CCRAS-3-1",
+    "title": "CCRAS research protocols",
+    "locator": "Contents, section 3.1, printed page 153",
+    "span": "Osteoarthritis-Knee Joint (Sandhi-vata)",
+    "iast": "",
+    "hi": "घुटने के संधिवात पर शोध प्रोटोकॉल का शीर्षक।",
+    "concept": "Research protocol heading only. No treatment recommendation.",
+    "url": "https://ccras.nic.in/wp-content/uploads/2024/08/Clinical-Research-Protocols-for-Traditional-Health-Sciences-E.pdf#page=3",
+    "terms": [
+      "osteoarthritis",
+      "protocol",
+      "research",
+      "संधिवात"
+    ],
+    "edition": "CCRAS, Clinical Research Protocols for Traditional Health Sciences"
   }
 ]

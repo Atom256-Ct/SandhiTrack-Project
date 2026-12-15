@@ -58,18 +58,31 @@ async function main() {
     }
     if(process.env.SANDHI_QA_DIR) await page.screenshot({path:path.join(process.env.SANDHI_QA_DIR,"desktop.png")});
     await page.getByRole("button",{name:"+ New case"}).click();
+    await page.getByLabel("Fictional name").fill("Custom Test");
+    await page.getByLabel("Main complaint").selectOption("custom");
+    await page.getByLabel("Describe the complaint").fill("Voice change after rehearsal");
+    await page.getByLabel("This is a fictional").check();
+    await page.getByRole("button",{name:"Create case",exact:true}).click();
+    await page.getByText("Voice change after rehearsal",{exact:false}).waitFor();
+    await page.getByRole("button",{name:"Use sample note"}).click();
+    assert.match(await page.locator("#note").inputValue(),/Voice change after rehearsal/);
+    await page.getByRole("button",{name:"+ New case"}).click();
+    assert.equal(await page.getByLabel("Describe the complaint").isVisible(),false);
     await page.getByLabel("Fictional name").fill("Demo Test");
+    await page.getByLabel("Main complaint").selectOption("Shoulder pain");
     await page.getByLabel("This is a fictional").check();
     await page.getByRole("button",{name:"Create case"}).click();
     await page.waitForFunction(()=>document.querySelector("#caseSelect")?.selectedOptions[0].text==="Demo Test");
     await page.getByRole("button",{name:"Use sample note"}).click();
+    assert.match(await page.locator("#note").inputValue(),/shoulder pain/i);
     if(process.env.SANDHI_TEST_LIVE_MODEL==="1"){
+      await page.getByLabel("Use source context").check();
       await page.getByRole("button",{name:"Prepare draft"}).click({timeout:180000});
       await page.getByText("Draft for review",{exact:true}).waitFor({timeout:180000});
     } else {
       await page.getByRole("button",{name:"Enter manually"}).click();
     }
-    await page.getByLabel("Finding",{exact:true}).fill("Pain when bending the knee.");
+    await page.getByLabel("Finding",{exact:true}).fill("Pain with shoulder flexion.");
     await page.getByLabel("Planned care").fill("Review diary.");
     await account.click();
     await page.getByRole("button",{name:"My profile"}).click();
@@ -109,6 +122,8 @@ async function main() {
     await page.locator("#filter").selectOption("Adverse event");
     assert.equal(await page.locator("#eventList .event").count(),1);
     await page.getByRole("button",{name:"Sources",exact:true}).click();
+    await page.getByRole("button",{name:"Dry cough",exact:true}).click();
+    await page.locator("#results").getByText("dry and frequent coughs",{exact:true}).waitFor();
     await page.getByRole("button",{name:"Knee swelling",exact:true}).click();
     await page.locator("#results").getByText("painful swelling in the knee-joints",{exact:true}).waitFor();
     assert.equal(await page.getByLabel("Search the collection").inputValue(),"Knee swelling");
@@ -138,16 +153,29 @@ async function main() {
     await page.locator("#authForm").getByRole("button",{name:"Sign in",exact:true}).click();
     await page.getByRole("button",{name:"Use sample note"}).waitFor();
     assert.equal(await account.getAttribute("aria-label"),"Account options for Demo practitioner");
+    await page.locator("#language").selectOption("hi");
+    await page.getByRole("button",{name:"अनुवर्ती भेंट",exact:true}).click();
+    await page.locator("#language").selectOption("en");
+    await page.getByRole("button",{name:"Create check-in link"}).click();
+    const invite=await page.locator("#invitation a").getAttribute("href");
+    const participant=await browser.newPage();
+    await participant.goto(invite);
+    await participant.getByLabel("Daily activity").fill("Demo walk in the park.");
+    await participant.getByRole("button",{name:"Send responses"}).click();
+    await participant.getByRole("heading",{name:"Responses sent"}).waitFor();
+    await participant.close();
+    await page.getByRole("button",{name:"Refresh responses"}).click();
+    await page.getByRole("button",{name:"Use latest responses"}).click();
+    assert.equal(await page.getByLabel("Patient-reported function").inputValue(),"Demo walk in the park.");
     await page.goto(url+"/report");
     await page.getByRole("heading",{name:"Retrieval and citation fidelity"}).waitFor();
     if(process.env.SANDHI_REPORT_PDF) await page.pdf({path:process.env.SANDHI_REPORT_PDF,preferCSSPageSize:true,printBackground:true});
     assert.deepEqual(errors,[]);
-    console.log("PASS: case creation, citation review, sign-off, follow-up, adverse event, history, lookup, refusal, persistence, mobile layout and report.");
+    console.log("PASS: participant check-in, language change, case creation, citation review, sign-off, follow-up, adverse event, history, lookup, refusal, persistence, mobile layout and report.");
   } finally {
     if(browser)await browser.close();
     if(app.exitCode===null){const exited=once(app,"exit");app.kill();await exited;}
-    for(const name of fs.readdirSync(dir)){fs.unlinkSync(path.join(dir,name));}
-    fs.rmdirSync(dir);
+    if(path.dirname(dir)===path.resolve(os.tmpdir()) && path.basename(dir).startsWith("sandhitrack-ui-"))fs.rmSync(dir,{recursive:true,force:true});
   }
 }
 main().catch(err=>{console.error(err);process.exitCode=1;});

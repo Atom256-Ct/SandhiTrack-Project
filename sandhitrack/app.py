@@ -15,12 +15,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 import ledger
+import clinical
+import privacy
 import accounts
 from grounding import corpus, lookup, retrieve
-from worker import MODEL_ID, spans
+from worker import MODEL_ID, spans, worker_secret
 
 ROOT = Path(__file__).resolve().parent
-WORKER = "http://127.0.0.1:8742"
+WORKER = os.environ.get("WORKER_URL","http://127.0.0.1:8742").rstrip("/")
 worker_lock = threading.Lock()
 started_worker = None
 
@@ -34,7 +36,7 @@ def drafting_status(start=False):
     with worker_lock:
         if started_worker is not None and started_worker.poll() is None:
             return {"ready":False, "starting":True}
-        if start:
+        if start and WORKER == "http://127.0.0.1:8742":
             configured = os.environ.get("SANDHITRACK_MODEL_DIR")
             choices = [Path(configured)] if configured else [ROOT/"local/AyurParam", Path("D:/Ayurparam")]
             folder = next((p for p in choices if (p/"config.json").is_file()),None)
@@ -50,13 +52,26 @@ def drafting_status(start=False):
     return {"ready":False,"starting":False}
 
 
-def local_worker(path, note=None):
-    req = urllib.request.Request(WORKER + path, data=None if note is None else json.dumps({"note":note}).encode(),
-                                 headers={"Content-Type":"application/json"})
-    # Never route local notes through a configured HTTP proxy.
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+def local_worker(path, note=None, context=None):
+    key = os.environ.get("WORKER_BEARER_SECRET","")
+    remote = not re.fullmatch(r"http://127\.0\.0\.1:\d+",WORKER)
+    if remote and (len(key)<32 or not re.fullmatch(r"https://[a-z0-9.-]+(?::\d+)?",WORKER,re.I)):
+        raise RuntimeError("Remote worker needs HTTPS and a strong secret.")
+    if not remote:
+        key = worker_secret()
+    headers = {"Content-Type":"application/json"}
+    if key:
+        headers["Authorization"] = "Bearer " + key
+    payload = {"note":note,"context":context or []}
+    req = urllib.request.Request(WORKER+path, data=None if note is None else json.dumps(payload,ensure_ascii=False).encode(),headers=headers)
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     try:
-        with opener.open(req, timeout=1 if note is None else 180) as response:
+        with opener.open(req, timeout=2 if note is None else 7) as response:
             data = json.load(response)
     except urllib.error.HTTPError as exc:
         if exc.code == 422:
@@ -79,6 +94,8 @@ def checked_draft(note, raw):
     for value in fields.values():
         if value is not None and value not in allowed:
             raise ValueError("Draft failed the source-span check. Use manual entry.")
+    if len({v["start"] for v in fields.values() if v}) != sum(v is not None for v in fields.values()):
+        raise ValueError("Duplicate draft spans. Use manual entry.")
     return fields
 
 
@@ -98,7 +115,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def dispatch(self, method):
         bound_host = self.server.server_address[0]
-        hosts = ("127.0.0.1","localhost") if bound_host=="127.0.0.1" else (bound_host,)
+        hosts = ("127.0.0.1","localhost") if bound_host in ("127.0.0.1","0.0.0.0") else (bound_host,)
         if self.headers.get("Host","").split(":")[0] not in hosts:
             return self.respond(403, {"error":"Local requests only."})
         p = urlsplit(self.path).path
@@ -107,7 +124,7 @@ class Handler(BaseHTTPRequestHandler):
             user = accounts.practitioner(auth_db,token) if token else None
         if method == "GET" and ((p=="/" and not user) or (p=="/signin" and user)):
             return self.respond(303,b"","text/plain",headers=[("Location","/" if user else "/signin")])
-        if method == "GET" and p in ("/","/signin","/signin.js","/app.js","/styles.css","/mark.svg","/report","/report.css","/sources",
+        if method == "GET" and p in ("/","/signin","/signin.js","/features.js","/checkin.html","/checkin.js","/language.js","/app.js","/styles.css","/mark.svg","/report","/report.css","/sources",
                                      "/app.webmanifest","/app-192.png","/app-512.png","/touch-icon.png","/botanical.webp","/sw.js","/install.js"):
             file = {"/": ROOT/"web/index.html", "/report": ROOT/"docs/technical-clinical-report.html",
                     "/signin": ROOT/"web/signin.html",
@@ -145,6 +162,8 @@ class Handler(BaseHTTPRequestHandler):
                 if https:
                     cookie += "; Secure"
                 return self.respond(200,{"ok":True},headers=[("Set-Cookie",cookie)])
+        if method=="POST" and p=="/api/patient-checkin":
+            return self.respond(201,privacy.checkin(obj))
         if not user:
             return self.respond(401,{"error":"Sign in to open the practitioner workspace."})
         if method=="GET" and p=="/api/session":
@@ -162,44 +181,77 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200, lookup(ledger.required(obj,"query",500)))
         if method == "POST" and p == "/api/candidates":
             return self.respond(200, retrieve(ledger.required(obj,"finding")))
-        with closing(ledger.connection()) as db, db:
+        actor = user["username"]
+        with closing(privacy.workspace(actor)) as db, db:
             if p == "/api/cases" and method == "GET":
-                return self.respond(200, [dict(r) for r in db.execute("SELECT * FROM cases ORDER BY id")])
+                # Existing casebooks store the presenting complaint in the original joint column.
+                return self.respond(200, [dict(r, permissions=privacy.flags(db,r["id"])) for r in db.execute("SELECT *, joint AS complaint FROM cases ORDER BY id")])
             if method == "POST" and p == "/api/cases":
                 if obj.get("synthetic") is not True:
                     raise ValueError("Confirm that this is a fictional case.")
                 name = ledger.required(obj,"name",60)
-                joint = ledger.required(obj,"joint",30)
-                if joint not in ("Right knee","Left knee","Both knees"):
-                    raise ValueError("Select the affected knee.")
+                complaint = ledger.required(obj, "complaint" if "complaint" in obj else "joint", 100)
+                if complaint.casefold() in {"other", "custom"} or any(not c.isprintable() and c not in "\u200c\u200d" for c in complaint):
+                    raise ValueError("Enter the main complaint on one line.")
                 db.execute("BEGIN IMMEDIATE")
                 n = db.execute("SELECT count(*)+1 FROM cases").fetchone()[0]
                 case = f"ST-{n:03d}"
                 db.execute("INSERT INTO cases VALUES(?,?,?,?,?,?)",(case,name,"".join(w[0] for w in name.split()[:2]).upper(),
-                           joint,ledger.required(obj,"age",20),"Synthetic demonstration"))
+                           complaint,ledger.required(obj,"age",20),"Synthetic demonstration"))
+                privacy.audit(db,case,actor,"create")
+                if "permissions" in obj:
+                    privacy.consent(db,case,obj["permissions"],actor)
                 db.commit()
                 return self.respond(201,{"id":case})
-            m = re.fullmatch(r"/api/cases/(ST-\d+)/(timeline|decisions|followup|extract|reject)", p)
+            m = re.fullmatch(r"/api/cases/(ST-\d+)/(timeline|decisions|followup|extract|reject|consent|export|invite|safety)", p)
             if not m:
                 return self.respond(404, {"error":"Unknown route."})
             case, action = m.groups()
             if action in ("decisions","followup"):
                 obj["reviewer"] = f"{user['name']} (@{user['username']})"
             ledger.case_exists(db,case)
+            record = db.execute("SELECT age,name FROM cases WHERE id=?", (case,)).fetchone()
             if method == "GET" and action == "timeline":
-                return self.respond(200,ledger.timeline(db,case))
+                return self.respond(200,ledger.timeline(db,case) if privacy.flags(db,case)["care"] else [])
             if method != "POST":
                 return self.respond(405, {"error":"Method unavailable."})
             if action == "extract":
+                privacy.require(db,case,"care")
                 note = ledger.required(obj,"note",3000)
-                fields = checked_draft(note,local_worker("/extract",note))
-                payload = {"model":MODEL_ID, "fields":fields}
+                screened = clinical.check(obj, record["age"])
+                clean = clinical.scrub(note,record["name"])
+                refs = retrieve(clean) if obj.get("assisted") is True else []
+                context = [r["span"] for r in refs]
+                raw = local_worker("/extract",clean,context) if refs else local_worker("/extract",clean)
+                fields = checked_draft(clean,raw)
+                payload = {"model":MODEL_ID,"fields":fields,"clinical":clinical.explicit_fields(clean),
+                           "safety":screened,"context_ids":[r["id"] for r in refs]}
+                db.execute("BEGIN IMMEDIATE")
+                privacy.require(db,case,"care")
                 id_ = db.execute("INSERT INTO proposals(case_id,note,payload,state,created) VALUES(?,?,?,'draft',?)",
-                                 (case,note,json.dumps(payload,ensure_ascii=False),ledger.stamp())).lastrowid
+                                 (case,privacy.store(note),privacy.store(payload),ledger.stamp())).lastrowid
                 result = {"id":id_, **payload}
+            elif action == "consent":
+                db.execute("BEGIN IMMEDIATE")
+                result = privacy.consent(db,case,obj,actor)
             else:
                 db.execute("BEGIN IMMEDIATE")
-                if action == "decisions":
+                privacy.require(db,case,"followup" if action in ("followup","invite") else "care")
+                if action == "export":
+                    result = privacy.export(db,case)
+                elif action == "invite":
+                    result = privacy.invite(db,case,actor)
+                elif action == "safety":
+                    result = clinical.check(obj,record["age"])
+                elif action == "decisions":
+                    screen = clinical.check(obj,record["age"])
+                    if screen["status"] == "hold":
+                        privacy.audit(db,case,actor,"held decision")
+                        db.commit()
+                        return self.respond(422,{"error":"Medication decisions require signed clinical rules. This demo cannot sign them.", "safety":screen})
+                    if screen["flags"] and obj.get("safety_reviewed") is not True:
+                        raise ValueError("Review and acknowledge the safety flags before signing.")
+                    obj["_screen"] = screen
                     result = {"id":ledger.save_decision(db,case,obj)}
                 elif action == "followup":
                     result = {"ids":ledger.save_followup(db,case,obj)}
@@ -211,6 +263,8 @@ class Handler(BaseHTTPRequestHandler):
                     result = {"rejected":True}
                 else:
                     return self.respond(405, {"error":"Method unavailable."})
+            if action != "consent":
+                privacy.audit(db,case,actor,action)
             db.commit()
             return self.respond(201,result)
 
@@ -235,6 +289,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--port",type=int,default=8741)
     args = parser.parse_args()
+    privacy.use_local_key()
     ledger.initialize()
     server = ThreadingHTTPServer(("127.0.0.1",args.port),Handler)
     print(f"SandhiTrack at http://127.0.0.1:{server.server_port}",flush=True)

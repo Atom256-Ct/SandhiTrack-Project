@@ -3,7 +3,7 @@
 // Pass only the casebook's documented routes and its own session cookie.
 const routes = {
   GET: /^(session|model|cases|sources|cases\/ST-\d+\/timeline)$/,
-  POST: /^(register|signin|signout|profile|cases|lookup|candidates|drafting\/start|cases\/ST-\d+\/(decisions|followup|extract|reject))$/
+  POST: /^(patient-checkin|register|signin|signout|profile|cases|lookup|candidates|drafting\/start|cases\/ST-\d+\/(decisions|followup|extract|reject|safety|consent|export|invite))$/
 };
 
 module.exports = async function bridge(req, res) {
@@ -17,7 +17,7 @@ module.exports = async function bridge(req, res) {
   }
   const session = req.headers.cookie?.match(/(?:^|;\s*)__Host-sandhi_session=([\w-]{43})(?:;|$)/);
   const issuesSession = route === "signin" || route === "register";
-  if (!session && !issuesSession && route !== "signout") {
+  if (!session && !issuesSession && route !== "signout" && route !== "patient-checkin") {
     return fail(401, "Please sign in.");
   }
   let body;
@@ -42,8 +42,9 @@ module.exports = async function bridge(req, res) {
   if (session) headers.Cookie = "sandhi_session=" + session[1];
   try {
     const result = await fetch(url + "/api/" + route, {
-      method: req.method, headers, body, redirect: "error", signal: AbortSignal.timeout(55000)
+      method: req.method, headers, body, redirect: "error", signal: AbortSignal.timeout(route.endsWith("/extract") ? 9000 : 8000)
     });
+    if (result.status === 503 && route.endsWith("/extract")) return fail(503, "Draft unavailable. Enter the visit manually.");
     if (!result.headers.get("content-type")?.startsWith("application/json") || result.status >= 500) {
       return fail(503, "The laptop service is unavailable. Check the connection and try again.");
     }

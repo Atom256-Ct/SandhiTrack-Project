@@ -100,6 +100,36 @@
     "SS-NI-1-62-63"
   ],
   [
+    "en",
+    "Dry cough",
+    "SS-V3-357"
+  ],
+  [
+    "hi",
+    "साँस",
+    "SS-V3-271"
+  ],
+  [
+    "hi",
+    "खुजली",
+    "SS-V3-387"
+  ],
+  [
+    "en",
+    "Sleep difficulty",
+    "SS-V3-213"
+  ],
+  [
+    "hi",
+    "सिरदर्द",
+    "SS-V2-79"
+  ],
+  [
+    "en",
+    "Abdominal rumbling",
+    "SS-V3-264"
+  ],
+  [
     "none",
     "Migraine aura",
     null

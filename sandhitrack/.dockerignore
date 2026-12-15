@@ -1,0 +1,11 @@
+*
+!*.py
+!requirements-api.txt
+!web/
+!web/*
+!data/
+!data/*
+!docs/
+!docs/*
+!scripts/
+!scripts/*.py

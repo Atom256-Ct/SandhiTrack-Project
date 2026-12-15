@@ -1,5 +1,6 @@
-"""Small, offline BM25 index. Return verbatim records, never generated references."""
+"""Offline BM25 and multilingual E5 index. Return verbatim records, never generated references."""
 import json
+import semantic
 import math
 import re
 import unicodedata
@@ -7,7 +8,7 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-STOP = set("a an and are as at by for from in is it of on or the to with which what passage mentions my about these this".split())
+STOP = set("a an and are as at by for from in is it of on or the to with which what passage mentions my about these this पर में से की को का है और के".split())
 
 
 def tokens(text):
@@ -43,8 +44,18 @@ def rank(query, rows, docs, limit):
 
 def retrieve(query, limit=3):
     rows = corpus()
-    docs = [Counter(tokens(" ".join([r["span"], r["concept"], *r["terms"]]))) for r in rows]
-    return rank(query, rows, docs, limit)
+    texts = [" ".join([r["span"], r["concept"], r.get("iast",""), r.get("hi",""), *r["terms"]]) for r in rows]
+    lexical = ranked_matches(query, rows, [Counter(tokens(t)) for t in texts])
+    # Require a lexical anchor to reduce unrelated matches from the small corpus.
+    if not lexical:
+        return []
+    dense = semantic.scores(query, texts)
+    if not dense:
+        return [r for _, r in lexical[:limit]]
+    order = sorted(range(len(rows)), key=lambda i: -dense[i])
+    positions = {rows[i]["id"]: pos for pos, i in enumerate(order,1)}
+    fused = [(1.5/(60+rank) + 1/(60+positions[r["id"]]), r) for rank, (_, r) in enumerate(lexical,1)]
+    return [r for score,r in sorted(fused,key=lambda pair:-pair[0])[:limit]]
 
 
 BOUNDARY = "SandhiTrack can look up wording in its classical source collection. A qualified clinician must review questions about diagnosis, treatment, dosing or safety."

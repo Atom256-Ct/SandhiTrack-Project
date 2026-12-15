@@ -318,5 +318,185 @@
       "plan": "Compare the new entry with the prior visit.",
       "rationale": "The earlier record mentioned swelling."
     }
+  },
+  {
+    "id": "SYN-33",
+    "language": "en",
+    "note": "The headache was present on two afternoons.\nCompare the recorded dates at review.\nThe earlier note had no dates.",
+    "expected": {
+      "finding": "The headache was present on two afternoons.",
+      "plan": "Compare the recorded dates at review.",
+      "rationale": "The earlier note had no dates."
+    }
+  },
+  {
+    "id": "SYN-34",
+    "language": "en",
+    "note": "The patient wants to compare weekday and weekend sleep.\nSleep was interrupted three times last night.\nReview the sleep log together.",
+    "expected": {
+      "finding": "Sleep was interrupted three times last night.",
+      "plan": "Review the sleep log together.",
+      "rationale": "The patient wants to compare weekday and weekend sleep."
+    }
+  },
+  {
+    "id": "SYN-35",
+    "language": "en",
+    "note": "Record the reported impact on speaking.\nA dry cough interrupted a conversation.",
+    "expected": {
+      "finding": "A dry cough interrupted a conversation.",
+      "plan": "Record the reported impact on speaking.",
+      "rationale": ""
+    }
+  },
+  {
+    "id": "SYN-36",
+    "language": "en",
+    "note": "The patient described itching on both forearms.\nThe previous record mentions only the left arm.\nReview the patient's description of the affected areas.",
+    "expected": {
+      "finding": "The patient described itching on both forearms.",
+      "plan": "Review the patient's description of the affected areas.",
+      "rationale": "The previous record mentions only the left arm."
+    }
+  },
+  {
+    "id": "SYN-37",
+    "language": "en",
+    "note": "Compare the timing entries at follow-up.\nThe paper diary and visit history give different times.\nBloating followed the evening meal.",
+    "expected": {
+      "finding": "Bloating followed the evening meal.",
+      "plan": "Compare the timing entries at follow-up.",
+      "rationale": "The paper diary and visit history give different times."
+    }
+  },
+  {
+    "id": "SYN-38",
+    "language": "en",
+    "note": "The patient reported reduced appetite this week.",
+    "expected": {
+      "finding": "The patient reported reduced appetite this week.",
+      "plan": "",
+      "rationale": ""
+    }
+  },
+  {
+    "id": "SYN-39",
+    "language": "en",
+    "note": "Document which activities were affected.\nThe right shoulder felt stiff while dressing.\nThe baseline log includes dressing and reaching.",
+    "expected": {
+      "finding": "The right shoulder felt stiff while dressing.",
+      "plan": "Document which activities were affected.",
+      "rationale": "The baseline log includes dressing and reaching."
+    }
+  },
+  {
+    "id": "SYN-40",
+    "language": "en",
+    "note": "The prior record did not distinguish travel days.\nReview the travel diary.\nThe patient described dizziness on the bus.",
+    "expected": {
+      "finding": "The patient described dizziness on the bus.",
+      "plan": "Review the travel diary.",
+      "rationale": "The prior record did not distinguish travel days."
+    }
+  },
+  {
+    "id": "SYN-41",
+    "language": "en",
+    "note": "Both eyes felt dry after reading.\nConfirm the timing at the next visit.",
+    "expected": {
+      "finding": "Both eyes felt dry after reading.",
+      "plan": "Confirm the timing at the next visit.",
+      "rationale": ""
+    }
+  },
+  {
+    "id": "SYN-42",
+    "language": "en",
+    "note": "The lower back felt uncomfortable after sitting.\nThe patient reported a change in sitting tolerance.\nCompare the current entry with last month's record.",
+    "expected": {
+      "finding": "The lower back felt uncomfortable after sitting.",
+      "plan": "Compare the current entry with last month's record.",
+      "rationale": "The patient reported a change in sitting tolerance."
+    }
+  },
+  {
+    "id": "SYN-43",
+    "language": "en",
+    "note": "Review the morning entries.\nThe patient reported nasal congestion on waking.\nThe timing varies across the recorded days.",
+    "expected": {
+      "finding": "The patient reported nasal congestion on waking.",
+      "plan": "Review the morning entries.",
+      "rationale": "The timing varies across the recorded days."
+    }
+  },
+  {
+    "id": "SYN-44",
+    "language": "en",
+    "note": "The patient described a change in hearing on the left.\nCheck which side was documented last time.",
+    "expected": {
+      "finding": "The patient described a change in hearing on the left.",
+      "plan": "Check which side was documented last time.",
+      "rationale": ""
+    }
+  },
+  {
+    "id": "SYN-45",
+    "language": "hi",
+    "note": "सुबह थकान महसूस हुई।\nअगली मुलाकात में डायरी देखें।\nइससे रोज़ के काम में अंतर समझ आएगा।",
+    "expected": {
+      "finding": "सुबह थकान महसूस हुई।",
+      "plan": "अगली मुलाकात में डायरी देखें।",
+      "rationale": "इससे रोज़ के काम में अंतर समझ आएगा।"
+    }
+  },
+  {
+    "id": "SYN-46",
+    "language": "hi",
+    "note": "पिछली प्रविष्टि से तुलना करें।\nदाहिनी कलाई में दर्द दर्ज हुआ।\nपिछली बार दर्द बाईं ओर था।",
+    "expected": {
+      "finding": "दाहिनी कलाई में दर्द दर्ज हुआ।",
+      "plan": "पिछली प्रविष्टि से तुलना करें।",
+      "rationale": "पिछली बार दर्द बाईं ओर था।"
+    }
+  },
+  {
+    "id": "SYN-47",
+    "language": "hi",
+    "note": "रात में गले में खराश थी।\nअगली बार समय की पुष्टि करें।",
+    "expected": {
+      "finding": "रात में गले में खराश थी।",
+      "plan": "अगली बार समय की पुष्टि करें।",
+      "rationale": ""
+    }
+  },
+  {
+    "id": "SYN-48",
+    "language": "hi",
+    "note": "काम के समय में बदलाव हुआ है।\nदिन में बेचैनी महसूस हुई।\nअगली मुलाकात में काम का विवरण देखें।",
+    "expected": {
+      "finding": "दिन में बेचैनी महसूस हुई।",
+      "plan": "अगली मुलाकात में काम का विवरण देखें।",
+      "rationale": "काम के समय में बदलाव हुआ है।"
+    }
+  },
+  {
+    "id": "SYN-49",
+    "language": "hi",
+    "note": "पेट में दर्द की शिकायत थी।\nपहले की प्रविष्टि में दिनों की संख्या नहीं है।\nडायरी में दर्ज दिन गिनें।",
+    "expected": {
+      "finding": "पेट में दर्द की शिकायत थी।",
+      "plan": "डायरी में दर्ज दिन गिनें।",
+      "rationale": "पहले की प्रविष्टि में दिनों की संख्या नहीं है।"
+    }
+  },
+  {
+    "id": "SYN-50",
+    "language": "hi",
+    "note": "बाएँ टखने में सूजन बताई गई।",
+    "expected": {
+      "finding": "बाएँ टखने में सूजन बताई गई।",
+      "plan": "",
+      "rationale": ""
+    }
   }
 ]
