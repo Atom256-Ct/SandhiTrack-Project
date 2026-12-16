@@ -134,7 +134,8 @@ textarea { display: block; min-height: 80px; resize: vertical; }
 textarea:focus, input:focus { border-color: var(--forest); }
 ::placeholder { color: #65756c; opacity: 1; }
 .age-band { white-space: nowrap; }
-.note-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.note-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.note-heading .actionrow { margin-top: 0; }
 .note-heading label { font: inherit; margin: 0; }
 .note-heading .quiet { flex-shrink: 0; }
 .notearea { min-height: 152px; line-height: 1.65; }

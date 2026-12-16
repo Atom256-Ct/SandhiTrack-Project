@@ -25,6 +25,24 @@ function sandhiDemoNote() {
   "Samprapti shows Asthi-Majja Vata prakopa with Sandhishoola; monitor GI tolerability because of concurrent NSAID use."
  ].join("\n");
 }
+const DEMO_NOTES = {
+ demoCase: sandhiDemoNote,
+ demoHindi: () => [
+  "62-year-old patient with दक्षिण जानु सन्धिगत वात, तीव्र शूल (3/3), आटोप एवं प्रातः स्तम्भ। मन्दाग्नि।",
+  "योजना: योगराज गुग्गुलु 500 mg दिन में दो बार उष्ण जल अनुपान के साथ तथा महानारायण तैल बाह्य अभ्यङ्ग।",
+  "सम्प्राप्ति: वात प्रकोप व अस्थि-मज्जा दृष्टि।"
+ ].join("\n"),
+ demoClean: () => [
+  "52-year-old female with Vata-Pitta Janu Sandhigata Vata, mild Sandhishoola and morning Stambha, Samagni, Nirama.",
+  "Plan: Dashamoola Kwatha 40 ml BD before meals and Ksheerabala Taila external Abhyanga for 3 weeks.",
+  "Samprapti: Vata anulomana and Sandhi snehana."
+ ].join("\n"),
+ demoSafety: () => [
+  "64-year-old male with Janu Sandhigata Vata and atrial fibrillation on Warfarin 5 mg OD.",
+  "Plan: Oral Mahanarayana Taila 15 ml BD and Yogaraja Guggulu 3 g BD with Ushna Jala.",
+  "Samprapti: Vata prakopa in Janu sandhi."
+ ].join("\n")
+};
 function formState() { return state.forms[state.id] ||= {case:{},follow:{}}; }
 const current = () => state.cases.find(c=>c.id===state.id);
 const decision = () => state.events.filter(e=>e.kind==="Decision").sort((a,b)=>b.id-a.id)[0];
@@ -102,7 +120,7 @@ function reviewForm(f) {
 function caseView() {
  if(current().permissions?.care===false)return '<div class="grid"><section class="card"><h2>Case permissions</h2><p data-copy>Care documentation is off.</p></section>'+side()+'</div>';
  const f=formState().case;
- return `<div class="grid"><form id="decisionForm" class="stack"><section class="card"><div class="note-heading"><h2><label for="note">Consultation note</label></h2>${f.review?"":`<div class="actionrow">${btn("demoCase","Sandhigata Vata demo","quiet")}${btn("example","Use sample note","quiet")}</div>`}</div>
+ return `<div class="grid"><form id="decisionForm" class="stack"><section class="card"><div class="note-heading"><h2><label for="note">Consultation note</label></h2>${f.review?"":`<div class="actionrow">${btn("demoCase","Sandhigata Vata demo","quiet")}${btn("demoHindi","Hindi / Sanskrit demo","quiet")}${btn("demoClean","Vata-Pitta clean demo","quiet")}${btn("demoSafety","Safety block demo","quiet")}${btn("example","Use sample note","quiet")}</div>`}</div>
  <textarea id="note" class="notearea" name="note" maxlength="3000" placeholder="What did you observe? Record the plan and your reason for it." required ${f.review?"readonly":""}>${esc(f.note)}</textarea>
  ${clinicalChips(f)}
  <div class="row"><p class="helper">Fictional observations only.</p><span id="count" class="stamp">${(f.note||"").length}/3000</span></div>
@@ -216,7 +234,7 @@ document.addEventListener("click", async e=>{
  try {
   if(["invite","reload","import","screen","export","exportCsv"].includes(act))await featureAction(act,caseId,f);
   if(act==="example"){f.note=sampleNote();f.message="";render();$("note").focus();}
-  if(act==="demoCase"){f.note=sandhiDemoNote();f.assisted=true;f.message="";render();$("note").focus();}
+  if(DEMO_NOTES[act]){f.note=DEMO_NOTES[act]();f.assisted=true;f.message="";render();$("note").focus();}
   if(act==="manual"||act==="extract"){
    const note=(f.note||"").trim();if(!note)throw Error("Enter a fictional note or use the sample first.");
    f.note=note;f.message="";
