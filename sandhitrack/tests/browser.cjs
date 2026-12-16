@@ -95,9 +95,25 @@ async function main() {
     await page.getByLabel("This is a fictional").check();
     await page.getByRole("button",{name:"Create case"}).click();
     await page.waitForFunction(()=>document.querySelector("#caseSelect")?.selectedOptions[0].text==="Demo Test");
-    await page.getByRole("button",{name:"Sandhigata Vata demo"}).click();
-    assert.match(await page.locator("#note").inputValue(),/Yogaraja Guggulu 500 mg BD/);
-    assert.equal(await page.getByLabel("Use source context for drafting").isChecked(),true);
+    const demos=[
+      ["Sandhigata Vata demo",/Vata-Kapha/],
+      ["Hindi / Sanskrit demo",/दक्षिण जानु/],
+      ["Vata-Pitta clean demo",/Vata-Pitta/],
+      ["Safety block demo",/atrial fibrillation/]
+    ];
+    for(const [label,expected] of demos){
+      await page.getByRole("button",{name:label,exact:true}).click();
+      assert.match(await page.locator("#note").inputValue(),expected);
+      assert.equal(await page.getByLabel("Use source context for drafting").isChecked(),true);
+    }
+    for(const lang of ["hi","sa"]){
+      await page.locator("#language").selectOption(lang);
+      const labels=await page.locator('.note-heading [data-act^="demo"]').allTextContents();
+      assert.equal(labels.length,demos.length);
+      assert.ok(labels.every(label=>/[ऀ-ॿ]/.test(label)));
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"Demo buttons overflow");
+    }
+    await page.locator("#language").selectOption("en");
     await page.getByRole("button",{name:"Use sample note"}).click();
     assert.match(await page.locator("#note").inputValue(),/shoulder pain/i);
     if(process.env.SANDHI_TEST_LIVE_MODEL==="1"){
@@ -134,6 +150,13 @@ async function main() {
     await page.getByLabel("I checked the quoted passage").check();
     assert.equal(await page.getByLabel("Reviewer name").inputValue(),"Demo practitioner");
     await page.getByLabel("I reviewed the source note").check();
+    // Simulate one review reminder, then let the real server check the next submission.
+    await page.route("**/api/cases/*/safety",route=>route.fulfill({
+      json:{status:"review",flags:[{message:"Fictional review reminder."}]}
+    }),{times:1});
+    await page.getByRole("button",{name:"Sign decision"}).click();
+    await page.locator('input[name="safety_reviewed"]:focus').waitFor({timeout:5000});
+    await page.locator('input[name="safety_reviewed"]').check();
     await page.getByRole("button",{name:"Sign decision"}).click();
     await page.getByRole("heading",{name:"Visit history"}).waitFor();
     await page.getByText("View signed entry",{exact:true}).click();
