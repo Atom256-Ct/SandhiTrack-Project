@@ -95,7 +95,7 @@ main { padding-block: 40px 64px; }
 .case-picker { position: relative; width: fit-content; max-width: 100%; }
 .case-picker::after { content: ""; position: absolute; right: 5px; top: calc(50% - 5px); width: 7px; height: 7px; border: solid var(--forest); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none; }
 .caseinfo select { appearance: none; min-height: 44px; max-width: 100%; width: auto; margin: 0; border: 0; padding: 0 24px 0 0; background: white; color: var(--ink); font: 1.35rem/1.25 Georgia, serif; letter-spacing: -.02em; }
-.caseinfo select option { background: white; color: var(--ink); font: 0.95rem/1.4 system-ui, -apple-system, sans-serif; letter-spacing: normal; }
+.caseinfo select option { background: white; color: var(--ink); font: 0.95rem/1.4 Georgia, serif; letter-spacing: normal; }
 .trend { padding: 16px 24px; display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 0 16px; align-content: center; background: var(--sage); }
 .trend .kicker { color: #405246; grid-column: 1/-1; }
 .trend-score { display: flex; align-items: baseline; gap: 4px; font-variant-numeric: tabular-nums; }
