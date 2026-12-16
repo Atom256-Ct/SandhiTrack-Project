@@ -256,7 +256,7 @@ document.addEventListener("submit",async e=>{
   if(form.id==="decisionForm"){const f=formState().case;
    f.safety=await api("cases/"+id+"/safety",{...data,note:f.note});
    $("flags").innerHTML=reviewText(f.safety);
-   if(f.safety.status==="hold"||(f.safety.flags.length&&!data.safety_reviewed)){$("flags").scrollIntoView({block:"center"});throw Error(f.safety.hold_reason||"Check the review flags before signing.");}
+   if(f.safety.status==="hold"||(f.safety.flags.length&&!data.safety_reviewed)){$("flags").scrollIntoView({block:"center"});if(f.safety.status!=="hold"&&form.elements.safety_reviewed)form.elements.safety_reviewed.focus();throw Error(f.safety.hold_reason||"Check the review flags before signing.");}
    await api("cases/"+id+"/decisions",{...data,safety_reviewed:!!data.safety_reviewed,note:f.note,proposal_id:f.proposal??null,revises:f.revises,confirmed:!!data.confirmed,support_confirmed:!!data.support_confirmed});
    state.forms[id].case={};if(id===state.id){if(state.view!=="timeline")history.pushState(null,"","#timeline");state.view="timeline";await refreshCase(id);}notify("Decision signed. Your entry is in visit history.");}
   if(form.id==="followForm"){const request_id=formState().follow.request_id ||= crypto.randomUUID();await api("cases/"+id+"/followup",{...data,request_id,decision_id:decision().id,pain:data.pain===""?null:Number(data.pain),ae:!!data.ae});
