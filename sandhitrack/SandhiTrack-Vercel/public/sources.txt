@@ -1,6 +1,6 @@
 # Classical source register
 
-The 26 records in `passages.json` cover three classical texts and a CCRAS protocol heading. The Sources tab and the citation picker search this local collection. Optional assisted drafting supplies up to three retrieved spans as background. Only the visit note can populate a draft. Coverage is limited and some complaints have no relevant excerpt. Each entry has one short source span, an edition-specific locator, a project-written English gloss (`concept`), and search terms in English and Indian languages. The search terms and gloss are editorial metadata. Each source describes a historical observation. A clinician must separately establish any modern diagnosis and decide whether a passage supports a specific claim.
+The 26 records used by the hosted laptop cover three classical texts and a CCRAS protocol heading. The Sources tab and the citation picker search this local collection. Optional assisted drafting supplies up to three retrieved spans as background. Only the visit note can populate a draft. Coverage is limited and some complaints have no relevant excerpt. Each entry has one short source span, an edition-specific locator, a project-written English gloss (`concept`), and search terms in English and Indian languages. The search terms and gloss are editorial metadata. Each source describes a historical observation. A clinician must separately establish any modern diagnosis and decide whether a passage supports a specific claim.
 
 | Entry | Edition and transcription notes |
 |---|---|
@@ -49,3 +49,20 @@ The English and Hindi descriptions are editorial summaries. The context in each 
 - [AH-NI-2-14 · Ashtanga Hridaya, Nidana Sthana 2.14, first half](https://www.siva.sh/astanga-hrudaya/nidana-sthana/2/11-15)
 - [AH-NI-2-15 · Ashtanga Hridaya, Nidana Sthana 2.15, first half](https://www.siva.sh/astanga-hrudaya/nidana-sthana/2/11-15)
 - [AH-SU-4-9 · Ashtanga Hridaya, Sutra Sthana 4.9, opening compound](https://www.siva.sh/astanga-hrudaya/sutra-sthana/4/6-10)
+
+## Additional references in the project checkout
+
+The extended checkout has 38 records. The following 12 supplemental entries include editorial summaries. Their transcriptions and attributions require review. They are excluded from the 26-record hosted library and its benchmark.
+
+- [CS-CI-28-37-FULL](https://vedicreserve.miu.edu/charaka/charaka_chikitsa_16_to_30.pdf#page=187) — Chikitsa Sthana 28.37, full verse
+- [CS-CI-28-75](https://vedicreserve.miu.edu/charaka/charaka_chikitsa_16_to_30.pdf#page=193) — Chikitsa Sthana 28.75–76
+- [AH-NI-15-14](https://www.siva.sh/astanga-hrudaya/nidana-sthana/15/) — Nidana Sthana 15.14
+- [AH-CI-21-22](https://www.siva.sh/astanga-hrudaya/chikitsa-sthana/21/) — Chikitsa Sthana 21.22–23
+- [SS-CI-4-12](https://www.siva.sh/sushruta-samhita/chikitsa-sthana/4/) — Chikitsa Sthana 4.12
+- [AFI-YG-GUGGULU](https://ccras.nic.in/) — Part I, Section 5 (Guggulu), Yogaraja Guggulu
+- [AFI-MR-KWATHA](https://ccras.nic.in/) — Part I, Section 4 (Kwatha Churna), Maharasnadi Kwatha
+- [AFI-MN-TAILA](https://ccras.nic.in/) — Part I, Section 8 (Taila), Mahanarayana Taila
+- [CCRAS-SHALLAKI](https://ccras.nic.in/wp-content/uploads/2024/08/Clinical-Research-Protocols-for-Traditional-Health-Sciences-E.pdf#page=3) — Sandhigata Vata (Osteoarthritis) Botanical Reference, Shallaki
+- [CCRAS-ASHWA](https://ccras.nic.in/) — Balya & Brimhana Dravya Monograph, Ashwagandha
+- [CS-SU-26-AMA](https://vedicreserve.miu.edu/charaka/charaka_chikitsa_16_to_30.pdf#page=187) — Vimana & Chikitsa Agni-Ama Principle (Samprapti Assessment)
+- [CCRAS-PATHYA](https://ccras.nic.in/wp-content/uploads/2024/08/Clinical-Research-Protocols-for-Traditional-Health-Sciences-E.pdf#page=3) — Sandhigata Vata Pathya-Apathya & Lifestyle Guidelines

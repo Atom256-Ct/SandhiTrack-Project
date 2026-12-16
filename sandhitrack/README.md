@@ -131,12 +131,12 @@ The optional browser smoke test uses Node 18+, Playwright and Chromium. With Pla
 | `POST /api/cases/{id}/followup` (and `/api/v1/.../followups`, `/outcomes`, `/adverse-events`) | Append linked delivery, outcome (WOMAC/KOOS/Lakshana) and adverse-event records |
 | `GET /api/cases/{id}/timeline` (and `/api/v1/cases/{id}/timeline`) | Read retained signed events in visit-date order |
 
-## Team & Competition Eligibility (Fill Before Submission)
+## Team & Competition Eligibility
 
-- **Team Leader:** `[TEAM_LEADER_NAME]` (`[EMAIL_OR_HANDLE]`)
-- **Ayurveda Clinical Lead (NCISM):** `[AYURVEDA_LEAD_NAME]` — `[BAMS / MD (Ayurveda) / PhD (Ayurveda)]`, `[NCISM_RECOGNIZED_INSTITUTION]` *(upload student ID / affiliation letter on registration)*
-- **Engineering / AI / Research:** `[ENGINEER_1_NAME]`, `[ENGINEER_2_NAME]`
-- **Hosted Demo URL:** `[HOSTED_VERCEL_URL]` (or `https://sandhitrack-project-sandhitrack.vercel.app/`)
+- **Team Leader:** Aryan Dixit (`connectaryandixit@gmail.com`)
+- **Ayurveda Clinical Lead (NCISM):** Utkarsh Anil — BAMS, **Javitri Institute of Ayurvedic Medical Sciences & Hospital**
+- **Engineering / AI / Systems:** Aryan Dixit, Kartikey
+- **Hosted Demo URL:** https://sandhitrack-project-sandhitrack.vercel.app/
 
 The hosted laptop uses the [SandhiTrack runtime](https://github.com/Atom256-Ct/SandhiTrack/tree/666a06d) and its 26-record library. The report and evaluation results refer to that runtime. This checkout also contains unvalidated experimental review rules and supplemental records. Do not use them to make clinical decisions.
 
