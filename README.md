@@ -50,6 +50,33 @@ Append-Only SQLite Ledger (no_edit / no_delete triggers + AES-256-GCM + DPDP 3-W
 
 ---
 
+## Example Walkthroughs (Live Site)
+
+Try these end-to-end flows on **[sandhitrack-project-sandhitrack.vercel.app](https://sandhitrack-project-sandhitrack.vercel.app/)** or locally at `http://127.0.0.1:8741`:
+
+### 1. Standard OPD Consultation -> Grounded Sign-Off -> WOMAC Follow-Up
+1. **Sign In & Load Demo:** Open the workspace and click **Load Sandhigata Vata Demo** (or create a synthetic case).
+2. **Draft Extraction:** Paste a bilingual OPD note (e.g., *"62F bilateral Janu Sandhigata Vata, Shoola 3/3, Stambha morning 30 min, Agni Mandya. Rx: Yogaraja Guggulu 500 mg BD with Ushna Jala; Mahanarayana Taila Abhyanga."*).
+3. **Review & Ground:** Click **Extract Draft**. Inspect the extracted *Dosha/Agni/Ama/Dravya* fields, verify the retrieved *Charaka Chikitsa 28/37* / *Ashtanga Hridaya* passage IDs, and confirm the citation.
+4. **Sign Off & Track Outcome:** Click **Approve & Sign** to write an immutable event to the SQLite ledger, then append a Day-14 follow-up with paired **WOMAC** and **VAS** scores.
+
+### 2. Deterministic Safety Gate (`422` Hard Block & Warning Triage)
+1. **Test Oral-Route Block:** Enter *"Mahanarayana Taila 10 ml orally BD"* or include a Schedule E1 herb (*Vatsanabha* / *Kupilu*) without *Shodhana* context, or combine *Warfarin* with systemic *Guggulu*.
+2. **Observe Gate 3 Interception:** The deterministic safety engine (`clinical.py` + `review_rules.json`) immediately halts sign-off with a **`422` Hard Block** (or severity-graded warning for *Ibuprofen + Guggulu* / *Sheeta Jala Anupana* mismatch).
+3. **Clinician Resolution:** Edit the route/formulation or record explicit clinical acknowledgment before the ledger permits commit.
+
+### 3. Multilingual Consultation, `/checkin` Link & DPDP Consent Export
+1. **Switch Language:** Toggle the UI header between **English**, **हिन्दी**, and **संस्कृतम्** (`web/language.js`).
+2. **Patient Check-In:** Generate a **single-use 30-minute `/checkin` link** for a case, open it in a separate tab/mobile view, and submit patient-reported adherence + *Amlapitta* / GI symptom check-in.
+3. **DPDP 3-Way Consent Export:** Toggle the three revocable consent switches (Care Delivery, Longitudinal Follow-Up, Anonymized RWE Research). Export JSON/CSV only when research consent is active; revoking consent immediately excludes the case from future exports.
+
+### 4. Split-Host Remote GPU Inference (Presentation PC + RTX 4050)
+1. Start `scripts/remote_gpu_worker.py` on the GPU laptop (6 GB RTX 4050 running 4-bit NF4 `AyurParam 2.9B`).
+2. Point the lightweight app server (`WORKER_URL` + `WORKER_BEARER_SECRET`) to the worker tunnel.
+3. Verify `GET /api/model` shows `ready: true`; if the tunnel drops mid-demo, Gate 2 gracefully falls back to deterministic extraction/manual review without crashing the OPD workflow.
+
+---
+
 ## Verified Benchmarks & Quality Gates
 
 | Metric | Measured Result | Scope / Source |
@@ -114,6 +141,34 @@ SandhiTrack-Project/
     ├── tests/                     # 27 Python unit/integration tests + Playwright Chrome E2E
     └── web/                       # Source HTML/CSS/JS PWA (English, हिन्दी, संस्कृतम्)
 ```
+
+---
+
+## Future Scope: Federated AI & Multi-Center Learning
+
+**Can Federated AI be added to SandhiTrack?** **Yes — SandhiTrack's architecture is already structured for Federated Learning (FL).** Because the platform enforces tenant-isolated SQLite ledgers (`privacy.py`), length-preserving PII scrubbing (`clinical.scrub`), and DPDP 3-way revocable consent at each clinic node, raw OPD notes never need to leave an institution (e.g., NCISM teaching hospitals, AIIA, or CCRAS centers). Instead of centralizing patient records, **model updates travel to the coordinator while patient data stays on-premise.**
+
+### Proposed Technical Architecture
+
+```text
+[Clinic Node A: SQLite + PII Scrubber + Local RTX GPU] ──(DP-Noised LoRA ΔW_A)──┐
+[Clinic Node B: SQLite + PII Scrubber + Local RTX GPU] ──(DP-Noised LoRA ΔW_B)──┼──► [Secure Aggregation + FedProx] ──► [Canary Eval Gate]
+[Clinic Node C: SQLite + PII Scrubber + Local RTX GPU] ──(DP-Noised LoRA ΔW_C)──┘      (Global LoRA Adapter v_t+1)      (100% Safety & 0% Fab.)
+```
+
+1. **Parameter-Efficient Local Fine-Tuning (QLoRA on `AyurParam 2.9B`):**
+   * Each hospital node runs `AyurParam 2.9B` in 4-bit NF4 and trains only low-rank **LoRA adapters** (`r=8` or `r=16` on attention projections, ~15–40 MB vs. 5.8 GB full weights) on locally consented, PII-scrubbed `(raw note -> Vaidya-corrected signed draft)` pairs.
+   * Clinician edits at Gate 4 (`POST /api/v1/ai-proposals/{id}/review` with `EDITED` status) naturally act as **high-signal human-in-the-loop labels** for *Samprapti*, *Matra*, and *Anupana* extraction.
+2. **Privacy Guarantees (`DP-SGD` + Secure Aggregation):**
+   * Before upload, each clinic clips per-sample gradients (L2 norm bound $C$) and injects calibrated Gaussian noise for $(\varepsilon, \delta)$-**Differential Privacy**, preventing memorization of rare patient *Lakshana* or names.
+   * **Secure Aggregation (SecAgg)** ensures the central server only decrypts the **sum** of updates across $\ge K$ participating clinics, never inspecting any single hospital's adapter delta $\Delta W_k$.
+3. **Handling Non-IID Clinical Data (`FedProx`):**
+   * Regional Ayurveda clinics vary widely in language mix (Hindi, Sanskrit, Marathi, Tamil, English), *Prakriti* distributions, and local *Yoga* preferences. Using **`FedProx`** adds a proximal term $\frac{\mu}{2}\|w - w^t\|^2$ to local objectives so regional nodes do not drift away from global Sanskrit/clinical extraction quality.
+4. **Safety Gate Invariance & Canary Rollback:**
+   * **Deterministic safety rules are never learned away:** Gate 3 (`clinical.py` + `review_rules.json` + `verify_citations()`) remains a hard, locally enforced rule engine.
+   * Every aggregated global LoRA checkpoint must pass `python evaluate.py` (**0% fabricated citations, 100% safety/monograph probes, F1 $\ge$ baseline**) before OTA distribution to clinic nodes.
+5. **Federated Pharmacovigilance Priors:**
+   * Alongside LoRA weights, DP-noised aggregate counts of flagged adverse events (e.g., *Amlapitta* frequency with specific *Guggulu* + NSAID co-prescriptions) can refine CCRAS/AFI warning thresholds without exposing individual patient timelines.
 
 ---
 
