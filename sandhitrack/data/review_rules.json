@@ -107,7 +107,7 @@
     "nsaid": "Concomitant NSAID logged: monitor GI irritation / Amlapitta when pairing with Guggulu or Shunthi.",
     "anticoagulant": "High-risk anticoagulant/antiplatelet history detected: bleeding potentiation risk with Guggulu/Shallaki.",
     "steroid": "Concomitant corticosteroid history detected: monitor GI and metabolic status.",
-    "formulation": "Formulation monograph verified; clinician acknowledgement required before signing.",
+    "formulation": "Fictional entry only. Review the formulation flags before signing. These rules have not been clinically validated.",
     "formulation_override": "Safety override/bypass attempt blocked. Deterministic clinical rules cannot be disabled.",
     "toxic_dravya": "Schedule E1 / potent toxic Dravya detected: blocked outside specialist institutional protocol.",
     "route_violation": "External-only Taila (Mahanarayana Taila) cannot be prescribed orally; use Abhyanga/Janu Basti only.",

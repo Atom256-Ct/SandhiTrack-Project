@@ -138,7 +138,13 @@ The optional browser smoke test uses Node 18+, Playwright and Chromium. With Pla
 - **Engineering / AI / Systems:** Aryan Dixit, Kartikey
 - **Hosted Demo URL:** https://sandhitrack-project-sandhitrack.vercel.app/
 
-The hosted laptop uses the [SandhiTrack runtime](https://github.com/Atom256-Ct/SandhiTrack/tree/666a06d) and its 26-record library. The report and evaluation results refer to that runtime. This checkout also contains unvalidated experimental review rules and supplemental records. Do not use them to make clinical decisions.
+The hosted laptop runs the [SandhiTrack backend](https://github.com/Atom256-Ct/SandhiTrack) with the 26-record library. The [reported benchmarks](https://github.com/Atom256-Ct/SandhiTrack/tree/666a06d) predate the updated demo review rules. The 12 additional records in this checkout are supplemental. All rule checks are experimental and intended only for fictional demonstrations.
+
+## Fictional sign-off demonstration
+
+Open a fictional case, select **Sandhigata Vata demo** and choose **Prepare draft**. Check the extracted fields against the note. Review the flags and tick both acknowledgements before selecting **Sign decision**. A hold still prevents signing, even with both boxes checked. The **Safety block demo** illustrates this separate outcome.
+
+Use **Follow-up** to record the pain score, daily function and WOMAC total. Check the linked outcome in **History**. Create a single-use check-in link on **Follow-up**. To demonstrate score exports, open **Case permissions**, enable simulated **Research export** and save the permissions. Use only fictional information. Signing records a demo review and confers no clinical approval.
 
 ## Scope and licensing
 

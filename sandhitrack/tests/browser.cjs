@@ -7,6 +7,104 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");
+// This only runs inside the disposable browser test casebook.
+async function verifyDemoWalkthrough(page,browser,url){
+  const click=name=>page.getByRole("button",{name,exact:true}).click();
+  const responseFor=path=>page.waitForResponse(r=>r.url().endsWith("/"+path)&&r.request().method()==="POST",{timeout:20000});
+  await page.goto(url);
+  await page.getByRole("button",{name:"Sandhigata Vata demo"}).waitFor();
+  await click("Sandhigata Vata demo");
+  const extraction=responseFor("extract");
+  await click("Prepare draft");
+  const result=await extraction;
+  assert.equal(result.status(),201);
+  const draft=await result.json();
+  assert.equal(draft.safety.status,"review");
+  assert.ok(draft.safety.flags.length);
+  await page.locator("#reviewSection").waitFor();
+  for(const field of ["finding","plan","rationale"]){
+    const value=await page.locator('textarea[name="'+field+'"]').inputValue();
+    assert.ok(value && (await page.locator("#note").inputValue()).includes(value),field);
+  }
+  const acceptNote=page.locator('[name="confirmed"]');
+  const acceptReview=page.locator('[name="safety_reviewed"]');
+  assert.equal(await acceptReview.isChecked(),false);
+  assert.equal(await acceptNote.isChecked(),false);
+  const decisionPath=url+"/api/cases/ST-001/decisions";
+  const formData=()=>page.locator("#decisionForm").evaluate(form=>Object.fromEntries(new FormData(form)));
+  const pending={...await formData(),proposal_id:draft.id,revises:1};
+  for(const [confirmed,safety_reviewed] of [[false,true],[true,false]]){
+    const blocked=await page.request.post(decisionPath,{data:{...pending,confirmed,safety_reviewed}});
+    assert.equal(blocked.status(),400);
+    assert.match((await blocked.json()).error,/review/i);
+  }
+  await acceptNote.check();
+  const safety=responseFor("safety");
+  await click("Sign decision");
+  assert.equal((await (await safety).json()).status,"review");
+  await page.locator('input[name="safety_reviewed"]:focus').waitFor({timeout:5000});
+  await acceptReview.check();
+  const sign=responseFor("decisions");
+  await click("Sign decision");
+  const signed=await sign;
+  assert.equal(signed.status(),201);
+  const decision=(await signed.json()).id;
+  await page.getByRole("heading",{name:"Visit history"}).waitFor();
+  await click("Follow-up");
+  await page.getByLabel("Care actually received").fill("Fictional diary reviewed.");
+  await page.getByLabel("Reported pain").fill("3");
+  await page.getByLabel("Patient-reported function").fill("Fictional walk.");
+  await page.getByText("Outcome scores",{exact:true}).click();
+  await page.locator('[name="womac"]').fill("42");
+  const follow=responseFor("followup");
+  await click("Record follow-up");
+  assert.equal((await follow).status(),201);
+  await page.getByRole("heading",{name:"Visit history"}).waitFor();
+  const history=await (await page.request.get(url+"/api/cases/ST-001/timeline")).json();
+  assert.ok(history.some(e=>e.id===decision&&e.payload.origin==="Reviewed AyurParam draft"));
+  assert.ok(history.some(e=>e.kind==="Outcome"&&e.payload.decision_id===decision&&e.payload.womac===42&&e.payload.pain===3));
+  await click("Follow-up");
+  await click("Create check-in link");
+  const participant=await browser.newPage();
+  await participant.goto(await page.locator("#invitation a").getAttribute("href"));
+  await participant.getByLabel("Daily activity").fill("Fictional walk.");
+  await participant.getByRole("button",{name:"Send responses"}).click();
+  await participant.getByRole("heading",{name:"Responses sent"}).waitFor();
+  await participant.close();
+  await click("Visit notes");
+  const openPermissions=async()=>{
+    if(!await page.locator("#permissionsForm").isVisible())await page.locator("#content").getByText("Case permissions",{exact:true}).click();
+  };
+  await openPermissions();
+  assert.equal(await page.locator('[data-act="exportCsv"]').count(),0);
+  await page.locator('#permissionsForm [name="rwe"]').check();
+  const consent=responseFor("consent");
+  await click("Save permissions");
+  assert.equal((await consent).status(),201);
+  await page.locator('[data-act="exportCsv"]').waitFor({state:"attached"});
+  await openPermissions();
+  for(const label of ["Export scores","Export CSV"]){
+    const downloaded=page.waitForEvent("download");
+    await click(label);
+    const file=await downloaded;
+    const text=fs.readFileSync(await file.path(),"utf8");
+    if(label==="Export scores")assert.ok(JSON.parse(text).outcomes.some(row=>row.womac===42&&row.pain===3));
+    else assert.match(text,/,3,42,/);
+    await file.delete();
+  }
+  await click("Safety block demo");
+  const held=responseFor("extract");
+  await click("Prepare draft");
+  assert.equal((await (await held).json()).safety.status,"hold");
+  await page.locator('.screening [role="alert"]').waitFor();
+  const refused=await page.request.post(decisionPath,{data:{
+    ...await formData(),revises:decision,confirmed:true,safety_reviewed:true
+  }});
+  assert.equal(refused.status(),422);
+  assert.equal((await refused.json()).safety.status,"hold");
+  console.log("PASS: GPU demo review, acknowledgement, sign-off, linked scores, history, check-in, consent-gated exports and safety hold.");
+}
+
 async function main() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sandhitrack-ui-"));
   const app = spawn(process.env.PYTHON || "python", ["-u", "app.py", "--port", "0"], {
@@ -230,6 +328,7 @@ async function main() {
     await page.getByRole("button",{name:"Refresh responses"}).click();
     await page.getByRole("button",{name:"Use latest responses"}).click();
     assert.equal(await page.getByLabel("Patient-reported function").inputValue(),"Demo walk in the park.");
+    if(process.env.SANDHI_TEST_LIVE_MODEL==="1")await verifyDemoWalkthrough(page,browser,url);
     await page.goto(url+"/report");
     await page.getByRole("heading",{name:"Retrieval and citation fidelity"}).waitFor();
     if(process.env.SANDHI_REPORT_PDF) await page.pdf({path:process.env.SANDHI_REPORT_PDF,preferCSSPageSize:true,printBackground:true});
